@@ -1,5 +1,7 @@
+import json
 from collections.abc import Callable, Iterator
 from pathlib import Path
+from urllib.parse import urlencode
 
 import pytest
 from e2e_utils import StreamlitRunner
@@ -23,7 +25,7 @@ def open_app(
     request: pytest.FixtureRequest,
     page: Page,
     streamlit_runners: dict[Path, StreamlitRunner],
-) -> Callable[[], None]:
+) -> Callable[..., None]:
     marker = request.node.get_closest_marker("app")
     if marker is None:
         raise pytest.UsageError(f"Mark {request.node.nodeid} with `pytest.mark.app`.")
@@ -37,8 +39,10 @@ def open_app(
 
     server_url = streamlit_runners[path].server_url
 
-    def open_app() -> None:
-        page.goto(server_url)
+    # Generic apps pass the `kwargs` query parameter to their component.
+    def open_app(**kwargs) -> None:
+        query = "?" + urlencode({"kwargs": json.dumps(kwargs)}) if kwargs else ""
+        page.goto(server_url + query)
 
         expect(page.get_by_role("tree").first).to_be_visible()
 

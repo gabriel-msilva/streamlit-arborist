@@ -19,6 +19,10 @@ def component(page: Page) -> Locator:
     return page.get_by_test_id(COMPONENT_TEST_ID)
 
 
+def row(page: Page, label: str) -> Locator:
+    return component(page).get_by_role("treeitem", name=label)
+
+
 def checkbox(page: Page, node_id: str) -> Locator:
     return component(page).locator(f'input[data-node-id="{node_id}"]')
 
@@ -35,17 +39,14 @@ def switch_to_dark_theme(page: Page):
     dialog = page.get_by_role("dialog")
     dialog.get_by_text("Use system setting").click()
     page.get_by_role("option", name="Dark").click()
-    page.keyboard.press("Escape")
+
+    # Escape can close the theme dropdown instead of the dialog.
+    dialog.get_by_role("button", name="Close").click()
 
     expect(dialog).to_be_hidden()
 
 
 # Demo app helpers, until its tests use their own apps.
-
-
-def tree_view_component(page: Page) -> Locator:
-    """The first streamlit-arborist component on the page (the tree_view widget)."""
-    return component(page).first
 
 
 def tree_checkbox_component(page: Page) -> Locator:
