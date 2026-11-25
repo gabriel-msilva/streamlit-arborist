@@ -9,13 +9,21 @@ def validate(data: list[dict]):
 
 
 def test_that_accepts_valid_tree():
-    validate([{"id": "1"}, {"id": 0, "children": [{"id": "2", "children": []}]}])
+    validate([{"id": "1"}, {"id": "2", "children": [{"id": "2.1", "children": []}]}])
 
 
-@pytest.mark.parametrize("node", [{"name": "No ID"}, {"id": None}, {"id": ""}])
-def test_that_raises_on_missing_id(node: dict):
-    with pytest.raises(ValueError, match="has no 'id'"):
-        validate([node])
+def test_that_accepts_tuple_children():
+    validate([{"id": "1", "children": ({"id": "1.1"},)}])
+
+
+def test_that_raises_on_missing_id():
+    with pytest.raises(ValueError, match="has no 'id' key"):
+        validate([{"name": "No ID"}])
+
+
+def test_that_raises_on_empty_id():
+    with pytest.raises(ValueError, match="has an empty 'id'"):
+        validate([{"id": ""}])
 
 
 @pytest.mark.parametrize(
@@ -23,7 +31,6 @@ def test_that_raises_on_missing_id(node: dict):
     [
         [{"id": "1"}, {"id": "1"}],
         [{"id": "1", "children": [{"id": "1"}]}],
-        [{"id": 1}, {"id": "1"}],
     ],
 )
 def test_that_raises_on_duplicate_id(data: list[dict]):
@@ -31,8 +38,17 @@ def test_that_raises_on_duplicate_id(data: list[dict]):
         validate(data)
 
 
+@pytest.mark.parametrize(
+    "node_id, type_name",
+    [(None, "NoneType"), (0, "int"), (1, "int"), (1.5, "float"), (True, "bool")],
+)
+def test_that_raises_on_non_string_id(node_id, type_name: str):
+    with pytest.raises(TypeError, match=f"must be a string, not {type_name}"):
+        validate([{"id": node_id}])
+
+
 def test_that_raises_on_invalid_children():
-    with pytest.raises(TypeError, match="must be a list"):
+    with pytest.raises(TypeError, match="must be a list or tuple"):
         validate([{"id": "1", "children": "2"}])
 
 

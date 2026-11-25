@@ -4,27 +4,39 @@ from streamlit.string_util import validate_icon_or_emoji
 
 
 def validate_data(data: list[dict], id_accessor: str, children_accessor: str) -> None:
-    """Raise if a node has no ID, two nodes share an ID, or children aren't a list."""
     seen: set[str] = set()
 
     def visit(nodes: list[dict]) -> None:
         for node in nodes:
-            raw_id = node.get(id_accessor)
-            if raw_id is None or raw_id == "":
+            if id_accessor not in node:
                 raise ValueError(
-                    f"Node {reprlib.repr(node)} has no {id_accessor!r} key."
+                    f"Node has no {id_accessor!r} key: {reprlib.repr(node)}"
                 )
 
-            node_id = str(raw_id)
+            node_id = node[id_accessor]
+
+            # react-arborist only supports string IDs
+            # e.g. `selection` never matches a number, and ID `0` throws.
+            if not isinstance(node_id, str):
+                raise TypeError(
+                    f"Node ID {node_id!r} must be a string, not {type(node_id).__name__}."
+                )
+
+            if not node_id:
+                raise ValueError(
+                    f"Node has an empty {id_accessor!r}: {reprlib.repr(node)}"
+                )
+
             if node_id in seen:
                 raise ValueError(f"Duplicate node ID {node_id!r}.")
 
             seen.add(node_id)
 
+            # Tuples are serialized as JSON arrays too
             children = node.get(children_accessor)
-            if children is not None and not isinstance(children, list):
+            if children is not None and not isinstance(children, (list, tuple)):
                 raise TypeError(
-                    f"The {children_accessor!r} of node {node_id!r} must be a list,"
+                    f"The {children_accessor!r} of node {node_id!r} must be a list or tuple,"
                     f" not {type(children).__name__}."
                 )
 

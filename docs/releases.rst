@@ -17,10 +17,10 @@ Version 0.5.0 (unreleased)
   under ``"selected"`` for :py:func:`tree_view`, and ``"checked"`` for :py:func:`tree_checkbox`,
   instead of the value itself.
   The return values are unchanged.
-* **Breaking:** :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if
-  a node has no ID or two nodes have the same ID, and :py:exc:`TypeError` if a node's children
-  aren't a list.
-  IDs are compared as strings, so ``1`` and ``"1"`` are the same ID.
+* **Breaking:** Node IDs must be strings.
+  :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
+  no ID, an empty ID, or the same ID as another node.
+  They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
 

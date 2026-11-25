@@ -57,7 +57,7 @@ def tree_view(
     ----------
     data : list of dict
         A list of dictionaries representing the tree data.
-        Each dictionary must have an `id` key.
+        Each dictionary must have an `id` key with a unique, non-empty string.
         Optional keys are `name` for display (otherwise uses `id`), and `children` for
         child nodes.
 
@@ -115,7 +115,7 @@ def tree_view(
     open_by_default : bool, default True
         Whether all nodes should be open when rendered.
 
-    selection : str or int, optional
+    selection : str, optional
         The node `id` to select and scroll when rendered.
 
     select_internal_nodes : bool, default False
@@ -156,7 +156,7 @@ def tree_view(
     in the tree.
     Each node should have the following keys:
 
-    * ``id`` (required)
+    * ``id``: unique string (required)
     * ``name``: string to display (optional), and
     * ``children``: list of nested nodes (optional)
 
@@ -259,7 +259,7 @@ def tree_checkbox(
     ----------
     data : list of dict
         A list of dictionaries representing the tree data.
-        Each dictionary must have an `id` key.
+        Each dictionary must have an `id` key with a unique, non-empty string.
         Optional keys are `name` for display (otherwise uses `id`), and `children` for
         child nodes.
 

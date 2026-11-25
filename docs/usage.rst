@@ -28,7 +28,7 @@ Data
 The data should be a list of dictionaries, where each dictionary represents a node in the tree.
 Each node should have the following keys:
 
-* ``id`` (required)
+* ``id``: unique string (required)
 * ``name``: string to display (optional), and
 * ``children``: list of nested nodes (optional)
 
