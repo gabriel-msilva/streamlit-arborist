@@ -1,4 +1,3 @@
-import json
 import re
 from pathlib import Path
 
@@ -44,42 +43,3 @@ def switch_to_dark_theme(page: Page):
     dialog.get_by_role("button", name="Close").click()
 
     expect(dialog).to_be_hidden()
-
-
-# Demo app helpers, until its tests use their own apps.
-
-
-def tree_checkbox_component(page: Page) -> Locator:
-    """The second streamlit-arborist component on the page (the tree_checkbox widget)."""
-    return component(page).nth(1)
-
-
-def tree_checkbox_input(page: Page, node_id: str) -> Locator:
-    """Locate the underlying <input type=checkbox> for a tree_checkbox node by id."""
-    return tree_checkbox_component(page).locator(f'input[data-node-id="{node_id}"]')
-
-
-def checkbox_chevron(page: Page, node_id: str) -> Locator:
-    """Locate the chevron span for an internal tree_checkbox node by id."""
-    return tree_checkbox_component(page).locator(f'[data-chevron-id="{node_id}"]')
-
-
-def toggle_checked(page: Page, node_id: str):
-    """Toggle a node id in the sidebar's "Checked" st.multiselect."""
-    multiselect = page.get_by_label("Checked", exact=True)
-    multiselect.click()
-    page.get_by_role("option", name=node_id, exact=True).click()
-    page.keyboard.press("Escape")
-
-
-def assert_tree_view_value_equals(expected: dict | None, page: Page):
-    """Read the JSON code block following 'Returned value (tree_view):' in the demo."""
-    json_block = page.locator("pre code").nth(1)
-    expected_text = "None" if expected is None else json.dumps(expected, indent=2)
-    expect(json_block).to_have_text(expected_text)
-
-
-def assert_checkbox_value_equals(expected: list, page: Page):
-    """Read the JSON code block following 'Returned value (tree_checkbox):' in the demo."""
-    json_block = page.locator("pre code").nth(3)
-    expect(json_block).to_have_text(json.dumps(expected, indent=2))

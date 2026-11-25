@@ -1,26 +1,33 @@
 import pytest
-from helpers import (
-    DEMO_APP,
-    NODE_STATES,
-    assert_checkbox_value_equals,
-    assert_tree_view_value_equals,
-    checkbox_chevron,
-    switch_to_dark_theme,
-    toggle_checked,
-    tree_checkbox_component,
-    tree_checkbox_input,
-)
+from helpers import checkbox, expect_value, row, switch_to_dark_theme
 from playwright.sync_api import Page, expect
 
-pytestmark = pytest.mark.app(DEMO_APP)
+pytestmark = pytest.mark.app("tree_checkbox.py")
 
+DATA = [
+    {"id": "1", "name": "Unread"},
+    {"id": "2", "name": "Threads"},
+    {
+        "id": "3",
+        "name": "Chat Rooms",
+        "children": [
+            {"id": "c1", "name": "General"},
+            {"id": "c2", "name": "Random"},
+            {"id": "c3", "name": "Open Source Projects"},
+        ],
+    },
+    {
+        "id": "4",
+        "name": "Direct Messages",
+        "children": [
+            {"id": "d1", "name": "Alice"},
+            {"id": "d2", "name": "Bob"},
+            {"id": "d3", "name": "Charlie"},
+        ],
+    },
+]
 
-# Until these tests use their own app.
-@pytest.fixture(autouse=True)
-def _open_demo_app(page: Page, open_app):
-    open_app()
-    expect(page.get_by_role("tree")).to_have_count(2)
-
+CHAT_ROOMS = ["3", "c1", "c2", "c3"]
 
 CHEVRON_HOVER_COLORS = {
     "light": "rgba(151, 166, 195, 0.25)",
@@ -28,184 +35,145 @@ CHEVRON_HOVER_COLORS = {
 }
 
 
-def test_should_return_default_value(page: Page):
-    assert_checkbox_value_equals([], page)
+def test_that_returns_empty_list_by_default(page: Page, open_app):
+    open_app(data=DATA)
+
+    expect_value(page, [])
 
 
-def test_that_seed_leaf_returns_only_that_leaf(page: Page):
-    toggle_checked(page, "c1")
+def test_that_checked_leaf_is_checked(page: Page, open_app):
+    open_app(data=DATA, checked=["c1"])
 
-    assert_checkbox_value_equals(["c1"], page)
-    expect(tree_checkbox_input(page, "c1")).to_be_checked()
-
-
-def test_that_seed_parent_cascades_to_subtree(page: Page):
-    toggle_checked(page, "3")
-
-    assert_checkbox_value_equals(["3", "c1", "c2", "c3"], page)
-    for node_id in ("3", "c1", "c2", "c3"):
-        expect(tree_checkbox_input(page, node_id)).to_be_checked()
+    expect(checkbox(page, "c1")).to_be_checked()
+    expect_value(page, ["c1"])
 
 
-def test_that_check_parent_cascades_down(page: Page):
-    parent_checkbox = tree_checkbox_input(page, "3")
+def test_that_checked_parent_cascades_down(page: Page, open_app):
+    open_app(data=DATA, checked=["3"])
 
-    expect(parent_checkbox).not_to_be_checked()
+    for node_id in CHAT_ROOMS:
+        expect(checkbox(page, node_id)).to_be_checked()
 
-    parent_checkbox.click()
-
-    expected = ["3", "c1", "c2", "c3"]
-    for node_id in expected:
-        expect(tree_checkbox_input(page, node_id)).to_be_checked()
-
-    assert_checkbox_value_equals(expected, page)
+    expect_value(page, CHAT_ROOMS)
 
 
-def test_that_uncheck_leaf_makes_parent_indeterminate(page: Page):
-    parent_checkbox = tree_checkbox_input(page, "3")
-    parent_checkbox.click()  # check the parent; cascades down
+def test_that_checking_parent_cascades_down(page: Page, open_app):
+    open_app(data=DATA)
 
-    for node_id in ("3", "c1", "c2", "c3"):
-        expect(tree_checkbox_input(page, node_id)).to_be_checked()
+    checkbox(page, "3").click()
 
-    # Uncheck one leaf
-    tree_checkbox_input(page, "c1").click()
+    for node_id in CHAT_ROOMS:
+        expect(checkbox(page, node_id)).to_be_checked()
 
-    expect(tree_checkbox_input(page, "3")).not_to_be_checked()
-    expect(tree_checkbox_input(page, "3")).to_have_js_property("indeterminate", True)
-
-    expect(tree_checkbox_input(page, "c1")).not_to_be_checked()
-
-    expect(tree_checkbox_input(page, "c2")).to_be_checked()
-    expect(tree_checkbox_input(page, "c3")).to_be_checked()
-
-    assert_checkbox_value_equals(["c2", "c3"], page)
+    expect_value(page, CHAT_ROOMS)
 
 
-def test_that_uncheck_all_leaves_makes_parent_unchecked(page: Page):
-    tree_checkbox_input(page, "3").click()  # cascade-down
+def test_that_unchecking_child_makes_parent_indeterminate(page: Page, open_app):
+    open_app(data=DATA, checked=["3"])
 
-    for leaf in ("c1", "c2", "c3"):
-        tree_checkbox_input(page, leaf).click()
+    checkbox(page, "c1").click()
 
-    parent_checkbox = tree_checkbox_input(page, "3")
-
-    expect(parent_checkbox).not_to_be_checked()
-    expect(parent_checkbox).to_have_js_property("indeterminate", False)
-    assert_checkbox_value_equals([], page)
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect(checkbox(page, "3")).to_have_js_property("indeterminate", True)
+    expect(checkbox(page, "c1")).not_to_be_checked()
+    expect_value(page, ["c2", "c3"])
 
 
-def test_that_leaf_row_click_toggles_check(page: Page):
-    # Click anywhere on a leaf row toggles its check.
-    leaf_row = tree_checkbox_component(page).get_by_role("treeitem", name="Unread")
-    leaf_checkbox = tree_checkbox_input(page, "1")
+def test_that_unchecking_all_children_unchecks_parent(page: Page, open_app):
+    open_app(data=DATA, checked=["3"])
 
-    expect(leaf_checkbox).not_to_be_checked()
+    for node_id in ("c1", "c2", "c3"):
+        checkbox(page, node_id).click()
 
-    leaf_row.click()
-
-    expect(leaf_checkbox).to_be_checked()
-    assert_checkbox_value_equals(["1"], page)
-
-    leaf_row.click()
-
-    expect(leaf_checkbox).not_to_be_checked()
-    assert_checkbox_value_equals([], page)
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect(checkbox(page, "3")).to_have_js_property("indeterminate", False)
+    expect_value(page, [])
 
 
-def test_that_internal_row_click_toggles_check_with_cascade(page: Page):
-    internal_row = tree_checkbox_component(page).get_by_role(
-        "treeitem", name="Chat Rooms"
-    )
-    inner_div = internal_row.locator("div").first
+def test_that_leaf_row_click_toggles_check(page: Page, open_app):
+    open_app(data=DATA)
+    unread = row(page, "Unread")
 
-    expect(tree_checkbox_input(page, "3")).not_to_be_checked()
-    # Open state unchanged because the chevron is the only open/close affordance.
-    expect(inner_div).to_have_class(NODE_STATES["isOpen"])
+    unread.click()
 
-    internal_row.click()
+    expect(checkbox(page, "1")).to_be_checked()
+    expect_value(page, ["1"])
 
-    for node_id in ("3", "c1", "c2", "c3"):
-        expect(tree_checkbox_input(page, node_id)).to_be_checked()
-    expect(inner_div).to_have_class(NODE_STATES["isOpen"])
-    assert_checkbox_value_equals(["3", "c1", "c2", "c3"], page)
+    unread.click()
+
+    expect(checkbox(page, "1")).not_to_be_checked()
+    expect_value(page, [])
 
 
-def test_that_space_key_toggles_focused_row(page: Page):
-    # Keyboard accessibility: clicking a row both checks AND focuses it; Space
-    # then toggles the focused row's check.
-    leaf_row = tree_checkbox_component(page).get_by_role("treeitem", name="Unread")
-    leaf_checkbox = tree_checkbox_input(page, "1")
+def test_that_internal_row_click_checks_without_toggling_open(page: Page, open_app):
+    open_app(data=DATA)
+    chat_rooms = row(page, "Chat Rooms")
 
-    leaf_row.click()
+    chat_rooms.click()
 
-    expect(leaf_checkbox).to_be_checked()
-    expect(leaf_row).to_have_attribute("aria-selected", "true")
+    for node_id in CHAT_ROOMS:
+        expect(checkbox(page, node_id)).to_be_checked()
 
-    tree_checkbox_component(page).get_by_role("tree").press(" ")
-
-    expect(leaf_checkbox).not_to_be_checked()
-    assert_checkbox_value_equals([], page)
+    expect(chat_rooms).to_have_attribute("aria-expanded", "true")
+    expect_value(page, CHAT_ROOMS)
 
 
-def test_that_internal_row_double_click_checks_and_toggles_open(page: Page):
-    internal_row = tree_checkbox_component(page).get_by_role(
-        "treeitem", name="Direct Messages"
-    )
-    inner_div = internal_row.locator("div").first
+def test_that_space_toggles_focused_row(page: Page, open_app):
+    open_app(data=DATA)
+    unread = row(page, "Unread")
 
-    expect(tree_checkbox_input(page, "4")).not_to_be_checked()
-    expect(inner_div).to_have_class(NODE_STATES["isOpen"])
+    # Clicking a row checks and focuses it.
+    unread.click()
 
-    internal_row.dblclick()
+    expect(checkbox(page, "1")).to_be_checked()
 
-    expect(tree_checkbox_input(page, "4")).to_be_checked()
-    expect(inner_div).to_have_class(NODE_STATES["isClosed"])
+    page.get_by_role("tree").press(" ")
 
-    # Children are no longer in the DOM (collapsed), so assert via the
-    # Python-side return value instead of locating their checkboxes.
-    assert_checkbox_value_equals(["4", "d1", "d2", "d3"], page)
+    expect(checkbox(page, "1")).not_to_be_checked()
+    expect_value(page, [])
 
 
-def test_that_leaf_row_double_click_only_toggles_check(page: Page):
-    # Leaves have no open/close to toggle, so dblclick is equivalent to a
-    # single click: the check ends up toggled once, not zero times.
-    leaf_row = tree_checkbox_component(page).get_by_role("treeitem", name="Threads")
-    leaf_checkbox = tree_checkbox_input(page, "2")
+def test_that_internal_row_double_click_checks_and_toggles_open(page: Page, open_app):
+    open_app(data=DATA)
+    direct_messages = row(page, "Direct Messages")
 
-    expect(leaf_checkbox).not_to_be_checked()
+    direct_messages.dblclick()
 
-    leaf_row.dblclick()
+    expect(checkbox(page, "4")).to_be_checked()
+    expect(direct_messages).to_have_attribute("aria-expanded", "false")
 
-    expect(leaf_checkbox).to_be_checked()
-    assert_checkbox_value_equals(["2"], page)
+    # The children are collapsed, so check them through the value.
+    expect_value(page, ["4", "d1", "d2", "d3"])
 
 
-def test_that_chevron_click_only_toggles_open(page: Page):
-    chevron = checkbox_chevron(page, "3")
-    internal_row = tree_checkbox_component(page).get_by_role(
-        "treeitem", name="Chat Rooms"
-    )
-    inner_div = internal_row.locator("div").first
+def test_that_leaf_row_double_click_checks_once(page: Page, open_app):
+    open_app(data=DATA)
 
-    expect(inner_div).to_have_class(NODE_STATES["isOpen"])
-    expect(chevron).to_have_attribute("data-open", "true")
+    row(page, "Threads").dblclick()
+
+    expect(checkbox(page, "2")).to_be_checked()
+    expect_value(page, ["2"])
+
+
+def test_that_chevron_click_only_toggles_open(page: Page, open_app):
+    open_app(data=DATA)
+    chat_rooms = row(page, "Chat Rooms")
+    chevron = chat_rooms.get_by_role("button")
 
     chevron.click()
 
-    expect(inner_div).to_have_class(NODE_STATES["isClosed"])
-    expect(chevron).to_have_attribute("data-open", "false")
-    expect(tree_checkbox_input(page, "3")).not_to_be_checked()
-    assert_checkbox_value_equals([], page)
+    expect(chat_rooms).to_have_attribute("aria-expanded", "false")
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect_value(page, [])
 
     chevron.click()
 
-    expect(inner_div).to_have_class(NODE_STATES["isOpen"])
-    expect(chevron).to_have_attribute("data-open", "true")
+    expect(chat_rooms).to_have_attribute("aria-expanded", "true")
 
 
-def test_that_chevron_hover_follows_theme(page: Page):
-    chevron = checkbox_chevron(page, "3")
+def test_that_chevron_hover_follows_theme(page: Page, open_app):
+    open_app(data=DATA)
+    chevron = row(page, "Chat Rooms").get_by_role("button")
 
     chevron.hover()
 
@@ -217,11 +185,11 @@ def test_that_chevron_hover_follows_theme(page: Page):
     expect(chevron).to_have_css("background-color", CHEVRON_HOVER_COLORS["dark"])
 
 
-def test_that_components_are_independent(page: Page):
-    assert_tree_view_value_equals(None, page)
-    assert_checkbox_value_equals([], page)
+@pytest.mark.app("two_components.py")
+def test_that_components_are_independent(page: Page, open_app):
+    open_app()
 
-    tree_checkbox_input(page, "c2").click()
+    page.get_by_role("tree").nth(1).get_by_role("treeitem", name="a").click()
 
-    assert_tree_view_value_equals(None, page)
-    assert_checkbox_value_equals(["c2"], page)
+    expect_value(page, ["a"], label="Tree checkbox value")
+    expect_value(page, None, label="Tree view value")
