@@ -51,8 +51,14 @@ directory exists when it starts.
 
 ## Testing
 
+Unit tests in [tests/](./tests/) cover the Python logic without a browser:
+
+```sh
+uv run pytest tests
+```
+
 End-to-end tests in [e2e/](./e2e/) use `pytest` and Playwright.
-They use the built frontend assets, so keep `mise run frontend` running, and run:
+They use the built frontend assets, so keep `mise run frontend` running, and run all tests with:
 
 ```sh
 mise run tests
@@ -67,6 +73,33 @@ To test the built frontend headlessly in Firefox and Chromium, as CI does:
 mise run build
 uv run pytest --browser firefox --browser chromium
 ```
+
+### Writing end-to-end tests
+
+Each test module opens a Streamlit app from [e2e/apps/](./e2e/apps/), named by the `app` marker.
+The `open_app` fixture starts the app's server once per session and opens it in the browser.
+
+The [tree_view.py](./e2e/apps/tree_view.py) and [tree_checkbox.py](./e2e/apps/tree_checkbox.py)
+apps pass the arguments of `open_app()` to their component and show its value as `Value: ...`,
+so each test states its inputs:
+
+```python
+pytestmark = pytest.mark.app("tree_view.py")
+
+
+def test_that_returns_selected_node(page: Page, open_app):
+    open_app(data=[{"id": "1", "name": "Unread"}])
+
+    row(page, "Unread").click()
+
+    expect_value(page, {"id": "1", "name": "Unread"})
+```
+
+For scenarios that rerun the app, like changing `data`, add a small app to `e2e/apps/`.
+Show its values in captions like `Value: ...`, so tests can find them with `expect_value()`.
+
+[helpers.py](./e2e/helpers.py) locates rows by label and values by text, never by position.
+The [demo app](./app/example.py) only has a smoke test, so changing its layout doesn't break tests.
 
 ## Linting
 
