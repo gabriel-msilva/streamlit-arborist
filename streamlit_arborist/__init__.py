@@ -3,8 +3,8 @@ from collections.abc import Callable
 
 import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
-from streamlit.string_util import validate_icon_or_emoji
 
+from streamlit_arborist._validation import normalize_icons, validate_data
 from streamlit_arborist._version import get_version_dict
 
 __version__ = get_version_dict()["version"]
@@ -184,7 +184,8 @@ def tree_view(
     >>> from streamlit_arborist import tree_view
     >>> tree_view(data)
     """
-    icons = _normalize_icons(icons or {})
+    validate_data(data, id_accessor, children_accessor)
+    icons = normalize_icons(icons or {})
 
     result = _get_component()(
         data={
@@ -368,7 +369,8 @@ def tree_checkbox(
     >>> tree_checkbox(data, checked=["1"])
     ['1', '1.1', '1.2']
     """
-    icons = _normalize_icons(icons or {})
+    validate_data(data, id_accessor, children_accessor)
+    icons = normalize_icons(icons or {})
     checked = list(checked) if checked else []
 
     result = _get_component()(
@@ -407,13 +409,3 @@ def tree_checkbox(
 
 def _noop() -> None:
     pass
-
-
-def _normalize_icons(icons: dict) -> dict:
-    result = {}
-
-    for key in ("open", "closed", "leaf"):
-        value = icons.get(key) or None  # `None` over empty string
-        result[key] = validate_icon_or_emoji(value)
-
-    return result

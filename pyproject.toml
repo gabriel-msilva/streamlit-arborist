@@ -65,7 +65,7 @@ versionfile-sdist = "streamlit_arborist/_version.py"
 versionfile-wheel = "streamlit_arborist/_version.py"
 
 [tool.pytest.ini_options]
-testpaths = ["e2e"]
+testpaths = ["tests", "e2e"]
 addopts = "-vv"
 
 [tool.ruff]
