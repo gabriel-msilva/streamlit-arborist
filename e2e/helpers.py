@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 from playwright.sync_api import Locator, Page, expect
@@ -7,11 +6,6 @@ DEMO_APP = Path(__file__).parents[1] / "app" / "example.py"
 
 # Test ID of the element hosting each component's shadow root.
 COMPONENT_TEST_ID = "stBidiComponentIsolated"
-
-NODE_STATES = {
-    "isOpen": re.compile(r"\bisOpen\b"),
-    "isClosed": re.compile(r"\bisClosed\b"),
-}
 
 
 def component(page: Page) -> Locator:

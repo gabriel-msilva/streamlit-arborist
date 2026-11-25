@@ -1,11 +1,11 @@
 import pytest
-from helpers import NODE_STATES, component
+from helpers import component, row
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.app("tree_view_data.py")
 
 
-def test_changed_data_rerenders_tree(page: Page, open_app):
+def test_that_changed_data_rerenders_tree(page: Page, open_app):
     open_app()
     tree = component(page)
 
@@ -15,18 +15,16 @@ def test_changed_data_rerenders_tree(page: Page, open_app):
     expect(tree.get_by_text("New child")).to_be_visible()
 
 
-def test_changed_data_keeps_open_state(page: Page, open_app):
+def test_that_changed_data_keeps_open_state(page: Page, open_app):
     open_app()
-    tree = component(page)
-    parent = tree.get_by_role("treeitem", level=1).first
-    inner_div = parent.locator("div")
+    data = row(page, "Data")
 
-    parent.click()
+    data.click()
 
-    expect(inner_div).to_have_class(NODE_STATES["isClosed"])
+    expect(data).to_have_attribute("aria-expanded", "false")
 
     page.get_by_text("Replace data").click()
+    updated_data = row(page, "Updated data")
 
-    expect(tree.get_by_text("Updated data")).to_be_visible()
-    expect(inner_div).to_have_class(NODE_STATES["isClosed"])
-    expect(tree.get_by_text("New child")).to_have_count(0)
+    expect(updated_data).to_have_attribute("aria-expanded", "false")
+    expect(component(page).get_by_text("New child")).to_have_count(0)

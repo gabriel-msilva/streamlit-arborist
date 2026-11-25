@@ -5,7 +5,7 @@ from playwright.sync_api import Page, expect
 pytestmark = pytest.mark.app("tree_checkbox_wide.py")
 
 
-def test_checked_state_survives_sidebar_toggle(page: Page, open_app):
+def test_that_checked_state_survives_sidebar_toggle(page: Page, open_app):
     open_app()
     child = checkbox(page, "child")
     child.check()
@@ -31,7 +31,7 @@ def test_checked_state_survives_sidebar_toggle(page: Page, open_app):
     expect_value(page, ["data", "child"])
 
 
-def test_checked_state_survives_rerun(page: Page, open_app):
+def test_that_checked_state_survives_rerun(page: Page, open_app):
     open_app()
     child = checkbox(page, "child")
     child.check()
@@ -45,7 +45,7 @@ def test_checked_state_survives_rerun(page: Page, open_app):
     expect_value(page, ["data", "child"])
 
 
-def test_changed_data_reseeds_checked_state(page: Page, open_app):
+def test_that_changed_data_reseeds_checked_state(page: Page, open_app):
     open_app()
     child = checkbox(page, "child")
     child.check()
@@ -58,7 +58,7 @@ def test_changed_data_reseeds_checked_state(page: Page, open_app):
     expect_value(page, [])
 
 
-def test_changed_data_rerenders_tree(page: Page, open_app):
+def test_that_changed_data_rerenders_tree(page: Page, open_app):
     open_app()
     new_child = checkbox(page, "new")
 
