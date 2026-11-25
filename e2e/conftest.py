@@ -1,87 +1,45 @@
-import json
-import re
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
 from e2e_utils import StreamlitRunner
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import Page, expect
 
-ROOT_DIRECTORY = Path(__file__).parents[1].absolute()
-EXAMPLE_FILE = ROOT_DIRECTORY / "app" / "example.py"
-
-# Test ID of the element hosting each component's shadow root.
-COMPONENT_TEST_ID = "stBidiComponentIsolated"
-
-NODE_STATES = {
-    "isOpen": re.compile(r"\bisOpen\b"),
-    "isClosed": re.compile(r"\bisClosed\b"),
-}
+APPS_DIRECTORY = Path(__file__).parent / "apps"
 
 
-@pytest.fixture(autouse=True, scope="session")
-def streamlit_app():
-    with StreamlitRunner(EXAMPLE_FILE) as runner:
-        yield runner
+@pytest.fixture(scope="session")
+def streamlit_runners() -> Iterator[dict[Path, StreamlitRunner]]:
+    runners: dict[Path, StreamlitRunner] = {}
+
+    yield runners
+
+    for runner in runners.values():
+        runner.stop()
 
 
-@pytest.fixture(autouse=True, scope="function")
-def go_to_app(page: Page, streamlit_app: StreamlitRunner):
-    page.goto(streamlit_app.server_url)
+@pytest.fixture
+def open_app(
+    request: pytest.FixtureRequest,
+    page: Page,
+    streamlit_runners: dict[Path, StreamlitRunner],
+) -> Callable[[], None]:
+    marker = request.node.get_closest_marker("app")
+    if marker is None:
+        raise pytest.UsageError(f"Mark {request.node.nodeid} with `pytest.mark.app`.")
 
-    # Wait for the two streamlit-arborist components to load and be visible.
-    expect(tree_view_component(page).get_by_role("tree")).to_be_visible()
-    expect(tree_checkbox_component(page).get_by_role("tree")).to_be_visible()
+    # Start each app's server once per session.
+    path = APPS_DIRECTORY / marker.args[0]
+    if path not in streamlit_runners:
+        runner = StreamlitRunner(path)
+        runner.start()
+        streamlit_runners[path] = runner
 
+    server_url = streamlit_runners[path].server_url
 
-def tree_view_component(page: Page) -> Locator:
-    """The first streamlit-arborist component on the page (the tree_view widget)."""
-    return page.get_by_test_id(COMPONENT_TEST_ID).first
+    def open_app() -> None:
+        page.goto(server_url)
 
+        expect(page.get_by_role("tree").first).to_be_visible()
 
-def tree_checkbox_component(page: Page) -> Locator:
-    """The second streamlit-arborist component on the page (the tree_checkbox widget)."""
-    return page.get_by_test_id(COMPONENT_TEST_ID).nth(1)
-
-
-def tree_checkbox_input(page: Page, node_id: str) -> Locator:
-    """Locate the underlying <input type=checkbox> for a tree_checkbox node by id."""
-    return tree_checkbox_component(page).locator(f'input[data-node-id="{node_id}"]')
-
-
-def checkbox_chevron(page: Page, node_id: str) -> Locator:
-    """Locate the chevron span for an internal tree_checkbox node by id."""
-    return tree_checkbox_component(page).locator(f'[data-chevron-id="{node_id}"]')
-
-
-def toggle_checked(page: Page, node_id: str):
-    """Toggle a node id in the sidebar's "Checked" st.multiselect."""
-    multiselect = page.get_by_label("Checked", exact=True)
-    multiselect.click()
-    page.get_by_role("option", name=node_id, exact=True).click()
-    page.keyboard.press("Escape")
-
-
-def switch_to_dark_theme(page: Page):
-    """Choose the dark theme in Streamlit's settings dialog."""
-    page.get_by_test_id("stMainMenu").click()
-    page.get_by_text("Settings").click()
-
-    dialog = page.get_by_role("dialog")
-    dialog.get_by_text("Use system setting").click()
-    page.get_by_role("option", name="Dark").click()
-    page.keyboard.press("Escape")
-
-    expect(dialog).to_be_hidden()
-
-
-def assert_tree_view_value_equals(expected: dict | None, page: Page):
-    """Read the JSON code block following 'Returned value (tree_view):' in the demo."""
-    json_block = page.locator("pre code").nth(1)
-    expected_text = "None" if expected is None else json.dumps(expected, indent=2)
-    expect(json_block).to_have_text(expected_text)
-
-
-def assert_checkbox_value_equals(expected: list, page: Page):
-    """Read the JSON code block following 'Returned value (tree_checkbox):' in the demo."""
-    json_block = page.locator("pre code").nth(3)
-    expect(json_block).to_have_text(json.dumps(expected, indent=2))
+    return open_app

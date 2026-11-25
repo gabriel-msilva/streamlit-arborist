@@ -1,4 +1,6 @@
-from conftest import (
+import pytest
+from helpers import (
+    DEMO_APP,
     NODE_STATES,
     assert_checkbox_value_equals,
     assert_tree_view_value_equals,
@@ -9,6 +11,16 @@ from conftest import (
     tree_checkbox_input,
 )
 from playwright.sync_api import Page, expect
+
+pytestmark = pytest.mark.app(DEMO_APP)
+
+
+# Until these tests use their own app.
+@pytest.fixture(autouse=True)
+def _open_demo_app(page: Page, open_app):
+    open_app()
+    expect(page.get_by_role("tree")).to_have_count(2)
+
 
 CHEVRON_HOVER_COLORS = {
     "light": "rgba(151, 166, 195, 0.25)",

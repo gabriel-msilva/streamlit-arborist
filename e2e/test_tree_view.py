@@ -1,13 +1,24 @@
 import re
 
 import pytest
-from conftest import (
+from helpers import (
+    DEMO_APP,
     NODE_STATES,
     assert_tree_view_value_equals,
     switch_to_dark_theme,
     tree_view_component,
 )
 from playwright.sync_api import Page, expect
+
+pytestmark = pytest.mark.app(DEMO_APP)
+
+
+# Until these tests use their own app.
+@pytest.fixture(autouse=True)
+def _open_demo_app(page: Page, open_app):
+    open_app()
+    expect(page.get_by_role("tree")).to_have_count(2)
+
 
 COLORS = {
     "background": "rgba(0, 0, 0, 0)",

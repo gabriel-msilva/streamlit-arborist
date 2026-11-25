@@ -1,31 +1,12 @@
-from pathlib import Path
-
 import pytest
-from conftest import COMPONENT_TEST_ID, NODE_STATES
-from e2e_utils import StreamlitRunner
-from playwright.sync_api import Locator, Page, expect
+from helpers import NODE_STATES, component
+from playwright.sync_api import Page, expect
 
-DATA_APP_FILE = Path(__file__).with_name("tree_view_data_app.py")
-
-
-@pytest.fixture(scope="module")
-def tree_view_data_app():
-    with StreamlitRunner(DATA_APP_FILE) as runner:
-        yield runner
+pytestmark = pytest.mark.app("tree_view_data.py")
 
 
-@pytest.fixture(autouse=True)
-def go_to_app(page: Page, tree_view_data_app: StreamlitRunner):
-    """Override the conftest fixture to open the data-change app instead of the demo."""
-    page.goto(tree_view_data_app.server_url)
-    expect(component(page).get_by_role("tree")).to_be_visible()
-
-
-def component(page: Page) -> Locator:
-    return page.get_by_test_id(COMPONENT_TEST_ID)
-
-
-def test_changed_data_rerenders_tree(page: Page):
+def test_changed_data_rerenders_tree(page: Page, open_app):
+    open_app()
     tree = component(page)
 
     page.get_by_text("Replace data").click()
@@ -34,7 +15,8 @@ def test_changed_data_rerenders_tree(page: Page):
     expect(tree.get_by_text("New child")).to_be_visible()
 
 
-def test_changed_data_keeps_open_state(page: Page):
+def test_changed_data_keeps_open_state(page: Page, open_app):
+    open_app()
     tree = component(page)
     parent = tree.get_by_role("treeitem", level=1).first
     inner_div = parent.locator("div")
