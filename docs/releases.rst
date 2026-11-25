@@ -21,7 +21,10 @@ Version 0.5.0 (unreleased)
   :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
+* :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
 * Fixed :py:func:`tree_view` returning ``None`` on the first run when ``selection`` is set.
+* Fixed :py:func:`tree_checkbox` returning ``checked`` as passed on the first run, without the
+  cascaded IDs.
 * Fixed :py:func:`tree_view` returning the selected node's outdated data after ``data`` changes.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.

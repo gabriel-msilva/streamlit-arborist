@@ -4,6 +4,7 @@ from collections.abc import Callable
 import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
 
+from streamlit_arborist._cascade import cascade_checked
 from streamlit_arborist._validation import index_nodes, normalize_icons
 from streamlit_arborist._version import get_version_dict
 
@@ -349,7 +350,7 @@ def tree_checkbox(
     -------
     list of str
         IDs of every node that is **fully** checked, including internal nodes whose
-        children are all checked.
+        children are all checked, in tree order.
         Indeterminate nodes are omitted.
 
     Examples
@@ -372,9 +373,11 @@ def tree_checkbox(
     >>> tree_checkbox(data, checked=["1"])
     ['1', '1.1', '1.2']
     """
-    index_nodes(data, id_accessor, children_accessor)
+    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
     icons = normalize_icons(icons or {})
-    checked = list(checked) if checked else []
+
+    cascaded = cascade_checked(data, checked or [], id_accessor, children_accessor)
+    checked = [node_id for node_id in nodes_by_id if node_id in cascaded]
 
     result = _get_component()(
         data={
@@ -407,7 +410,11 @@ def tree_checkbox(
         on_checked_change=on_change or _noop,
     )
 
-    return result.get("checked", checked)
+    # The result is empty when there's no script run context.
+    # The frontend may not have sent the IDs for changed `data` yet, so drop unknown IDs.
+    result_checked = set(result.get("checked", checked))
+
+    return [node_id for node_id in nodes_by_id if node_id in result_checked]
 
 
 def _noop() -> None:

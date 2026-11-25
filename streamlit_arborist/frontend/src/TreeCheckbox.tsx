@@ -37,7 +37,7 @@ function TreeCheckbox({
     setChecked(c)
     setIndeterminate(i)
 
-    setStateValue("checked", Array.from(c).sort())
+    setStateValue("checked", inTreeOrder(c, index))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index])
 
@@ -52,7 +52,7 @@ function TreeCheckbox({
       setChecked(draftChecked)
       setIndeterminate(draftIndet)
 
-      setStateValue("checked", Array.from(draftChecked).sort())
+      setStateValue("checked", inTreeOrder(draftChecked, index))
     },
     [checked, indeterminate, index, setStateValue],
   )
@@ -224,6 +224,10 @@ function cascadeUp(
 
     current = index.parentOf.get(current) ?? null
   }
+}
+
+function inTreeOrder(ids: Set<string>, index: TreeIndex): string[] {
+  return index.allIds.filter((id) => ids.has(id))
 }
 
 function seedState(

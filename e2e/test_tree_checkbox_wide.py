@@ -38,7 +38,7 @@ def test_checked_state_survives_sidebar_toggle(page: Page):
     child.check()
 
     expect(child).to_be_checked()
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
     sidebar = page.get_by_test_id("stSidebar")
     sidebar.hover()
@@ -49,33 +49,33 @@ def test_checked_state_survives_sidebar_toggle(page: Page):
     expand_button = page.get_by_test_id("stExpandSidebarButton")
     expect(expand_button).to_be_visible()
     expect(child).to_be_checked()
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
     expand_button.click()
 
     expect(expand_button).to_be_hidden()
     expect(child).to_be_checked()
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
 
 def test_checked_state_survives_rerun(page: Page):
     child = child_checkbox(page)
     child.check()
 
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
     page.get_by_role("slider", name="Test").press("ArrowRight")
 
     expect(page.get_by_text("Test value: 1", exact=True)).to_be_visible()
     expect(child).to_be_checked()
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
 
 def test_changed_data_reseeds_checked_state(page: Page):
     child = child_checkbox(page)
     child.check()
 
-    assert_value_equals("['child', 'data']", page)
+    assert_value_equals("['data', 'child']", page)
 
     page.get_by_text("Replace data").click()
 
