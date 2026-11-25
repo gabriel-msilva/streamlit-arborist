@@ -13,14 +13,16 @@ Version 0.5.0 (unreleased)
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
 * **Breaking:** Requires Streamlit 1.52.0 or later and Python 3.10 or later.
-* **Breaking:** With a ``key``, ``st.session_state[key]`` holds a dict with the component's value
-  under ``"selected"`` for :py:func:`tree_view`, and ``"checked"`` for :py:func:`tree_checkbox`,
-  instead of the value itself.
+* **Breaking:** With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
+  For :py:func:`tree_view`, it has the selected node's ID under ``"selected"``.
+  For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
   The return values are unchanged.
 * **Breaking:** Node IDs must be strings.
   :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
+* Fixed :py:func:`tree_view` returning ``None`` on the first run when ``selection`` is set.
+* Fixed :py:func:`tree_view` returning the selected node's outdated data after ``data`` changes.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
 

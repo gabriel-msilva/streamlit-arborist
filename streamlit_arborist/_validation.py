@@ -3,8 +3,10 @@ import reprlib
 from streamlit.string_util import validate_icon_or_emoji
 
 
-def validate_data(data: list[dict], id_accessor: str, children_accessor: str) -> None:
-    seen: set[str] = set()
+def index_nodes(
+    data: list[dict], id_accessor: str, children_accessor: str
+) -> dict[str, dict]:
+    nodes_by_id: dict[str, dict] = {}
 
     def visit(nodes: list[dict]) -> None:
         for node in nodes:
@@ -27,10 +29,10 @@ def validate_data(data: list[dict], id_accessor: str, children_accessor: str) ->
                     f"Node has an empty {id_accessor!r}: {reprlib.repr(node)}"
                 )
 
-            if node_id in seen:
+            if node_id in nodes_by_id:
                 raise ValueError(f"Duplicate node ID {node_id!r}.")
 
-            seen.add(node_id)
+            nodes_by_id[node_id] = node
 
             # Tuples are serialized as JSON arrays too
             children = node.get(children_accessor)
@@ -43,6 +45,8 @@ def validate_data(data: list[dict], id_accessor: str, children_accessor: str) ->
             visit(children or [])
 
     visit(data)
+
+    return nodes_by_id
 
 
 def normalize_icons(icons: dict) -> dict:

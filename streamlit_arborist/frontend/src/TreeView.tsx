@@ -40,7 +40,7 @@ function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactEl
       // Event handlers
       onSelect={(nodes) => {
         if (nodes.length !== 0) {
-          setStateValue("selected", nodes[0].data)
+          setStateValue("selected", nodes[0].id)
         }
       }}
       // Selection

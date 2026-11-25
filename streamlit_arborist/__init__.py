@@ -4,7 +4,7 @@ from collections.abc import Callable
 import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
 
-from streamlit_arborist._validation import normalize_icons, validate_data
+from streamlit_arborist._validation import index_nodes, normalize_icons
 from streamlit_arborist._version import get_version_dict
 
 __version__ = get_version_dict()["version"]
@@ -117,6 +117,7 @@ def tree_view(
 
     selection : str, optional
         The node `id` to select and scroll when rendered.
+        Until the user selects another node, the component returns this node.
 
     select_internal_nodes : bool, default False
         If False, clicking an internal node only toggles open/closed.
@@ -184,7 +185,7 @@ def tree_view(
     >>> from streamlit_arborist import tree_view
     >>> tree_view(data)
     """
-    validate_data(data, id_accessor, children_accessor)
+    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
     icons = normalize_icons(icons or {})
 
     result = _get_component()(
@@ -215,12 +216,14 @@ def tree_view(
         },
         # Streamlit
         key=key,
-        default={"selected": None},
+        default={"selected": selection},
         on_selected_change=on_change or _noop,
     )
 
     # The result is empty when there's no script run context.
-    return result.get("selected")
+    selected_id = result.get("selected", selection)
+
+    return nodes_by_id.get(selected_id)
 
 
 def tree_checkbox(
@@ -369,7 +372,7 @@ def tree_checkbox(
     >>> tree_checkbox(data, checked=["1"])
     ['1', '1.1', '1.2']
     """
-    validate_data(data, id_accessor, children_accessor)
+    index_nodes(data, id_accessor, children_accessor)
     icons = normalize_icons(icons or {})
     checked = list(checked) if checked else []
 

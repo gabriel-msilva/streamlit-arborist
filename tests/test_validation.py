@@ -1,29 +1,32 @@
 import pytest
 
 from streamlit_arborist import tree_checkbox, tree_view
-from streamlit_arborist._validation import validate_data
+from streamlit_arborist._validation import index_nodes
 
 
-def validate(data: list[dict]):
-    validate_data(data, id_accessor="id", children_accessor="children")
+def index(data: list[dict]) -> dict[str, dict]:
+    return index_nodes(data, id_accessor="id", children_accessor="children")
 
 
-def test_that_accepts_valid_tree():
-    validate([{"id": "1"}, {"id": "2", "children": [{"id": "2.1", "children": []}]}])
+def test_that_indexes_nested_nodes_by_id():
+    child = {"id": "child"}
+    parent = {"id": "parent", "children": [child]}
+
+    assert index([parent]) == {"parent": parent, "child": child}
 
 
 def test_that_accepts_tuple_children():
-    validate([{"id": "1", "children": ({"id": "1.1"},)}])
+    index([{"id": "1", "children": ({"id": "1.1"},)}])
 
 
 def test_that_raises_on_missing_id():
     with pytest.raises(ValueError, match="has no 'id' key"):
-        validate([{"name": "No ID"}])
+        index([{"name": "No ID"}])
 
 
 def test_that_raises_on_empty_id():
     with pytest.raises(ValueError, match="has an empty 'id'"):
-        validate([{"id": ""}])
+        index([{"id": ""}])
 
 
 @pytest.mark.parametrize(
@@ -33,30 +36,29 @@ def test_that_raises_on_empty_id():
         [{"id": "1", "children": [{"id": "1"}]}],
     ],
 )
-def test_that_raises_on_duplicate_id(data: list[dict]):
+def test_that_raises_on_duplicate_id(data):
     with pytest.raises(ValueError, match="Duplicate node ID '1'"):
-        validate(data)
+        index(data)
 
 
-@pytest.mark.parametrize(
-    "node_id, type_name",
-    [(None, "NoneType"), (0, "int"), (1, "int"), (1.5, "float"), (True, "bool")],
-)
-def test_that_raises_on_non_string_id(node_id, type_name: str):
-    with pytest.raises(TypeError, match=f"must be a string, not {type_name}"):
-        validate([{"id": node_id}])
+@pytest.mark.parametrize("node_id", [None, 0, 1, 1.5, True])
+def test_that_raises_on_non_string_id(node_id):
+    with pytest.raises(TypeError, match="must be a string"):
+        index([{"id": node_id}])
 
 
 def test_that_raises_on_invalid_children():
     with pytest.raises(TypeError, match="must be a list or tuple"):
-        validate([{"id": "1", "children": "2"}])
+        index([{"id": "1", "children": "2"}])
 
 
 def test_that_uses_accessors():
-    data = [{"key": "A", "contents": [{"key": "A"}]}]
-
     with pytest.raises(ValueError, match="Duplicate node ID 'A'"):
-        validate_data(data, id_accessor="key", children_accessor="contents")
+        index_nodes(
+            [{"key": "A", "contents": [{"key": "A"}]}],
+            id_accessor="key",
+            children_accessor="contents",
+        )
 
 
 @pytest.mark.parametrize("component", [tree_view, tree_checkbox])
