@@ -9,8 +9,10 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 ├── streamlit_arborist/
 │   ├── __init__.py      # Python API
 │   └── frontend/src/    # React components
-├── app/                 # Demo app, also used by the end-to-end tests
+├── app/                 # Demo app
+├── tests/               # Unit tests
 ├── e2e/                 # End-to-end tests
+│   └── apps/            # Streamlit apps the end-to-end tests open
 └── docs/                # Sphinx documentation and release notes
 ```
 
@@ -32,10 +34,13 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 
 - Prefer the [headless test run](./CONTRIBUTING.md#testing) to `mise run tests`.
 - Run `mise run frontend:build` after frontend changes, or the tests use stale assets.
-- [conftest.py](./e2e/conftest.py) finds elements in [example.py](./app/example.py) by position.
-  Changing the demo app's layout can break tests.
-- Test other scenarios with a small app,
+- Test Python logic, like validation and cascading, with unit tests in [tests/](./tests/).
+- In end-to-end tests, pass the component's arguments to `open_app()`,
+  like [test_tree_view.py](./e2e/test_tree_view.py).
+  Add a small app to `e2e/apps/` only for scenarios that rerun the app,
   like [test_tree_view_data.py](./e2e/test_tree_view_data.py).
+  See [Writing end-to-end tests](./CONTRIBUTING.md#writing-end-to-end-tests).
+- Locate elements with [helpers.py](./e2e/helpers.py), by label or text, never by position.
 - Wait with `expect()`, never with `wait_for_timeout()` or `time.sleep()`.
 
 ## Writing documentation
