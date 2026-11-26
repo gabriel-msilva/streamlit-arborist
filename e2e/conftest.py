@@ -44,6 +44,7 @@ def open_app(
         query = "?" + urlencode({"kwargs": json.dumps(kwargs)}) if kwargs else ""
         page.goto(server_url + query)
 
-        expect(page.get_by_role("tree").first).to_be_visible()
+        # The first run of an app in a fresh environment, like in CI, can take over 5 seconds.
+        expect(page.get_by_role("tree").first).to_be_visible(timeout=30_000)
 
     return open_app
