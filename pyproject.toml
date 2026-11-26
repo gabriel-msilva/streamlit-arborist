@@ -68,7 +68,9 @@ versionfile-wheel = "streamlit_arborist/_version.py"
 [tool.pytest.ini_options]
 testpaths = ["tests", "e2e"]
 addopts = "-vv --strict-markers"
-markers = ["app(path): Streamlit app for `open_app` to open, relative to `e2e/apps/`"]
+markers = [
+  "app(path, theme='light'): Streamlit app for `open_app` to open, relative to `e2e/apps/`",
+]
 
 [tool.ruff]
 target-version = "py310"

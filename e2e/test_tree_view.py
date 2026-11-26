@@ -1,7 +1,7 @@
 import re
 
 import pytest
-from helpers import component, expect_value, row, switch_to_dark_theme
+from helpers import component, expect_value, row
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.app("tree_view.py")
@@ -134,11 +134,11 @@ def test_that_hovered_node_is_highlighted(page: Page, open_app):
     expect(unread).to_have_css("background-color", COLORS["background"])
 
 
-def test_that_highlights_follow_theme(page: Page, open_app):
+@pytest.mark.app("tree_view.py", theme="dark")
+def test_that_highlights_follow_dark_theme(page: Page, open_app):
     open_app(data=DATA)
     unread = row(page, "Unread")
 
-    switch_to_dark_theme(page)
     unread.locator("div").hover()
 
     expect(unread.locator("div")).to_have_css("background-color", DARK_COLORS["hover"])

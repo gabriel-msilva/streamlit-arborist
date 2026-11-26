@@ -11,8 +11,9 @@ import requests
 
 
 class StreamlitRunner:
-    def __init__(self, script_path: Path):
+    def __init__(self, script_path: Path, config: dict[str, str]):
         self.script_path = script_path
+        self.config = config
         self.port = _find_free_port()
         self.server_url = f"http://localhost:{self.port}"
 
@@ -34,6 +35,7 @@ class StreamlitRunner:
                 "--server.headless=true",
                 "--browser.gatherUsageStats=false",
                 "--global.developmentMode=false",
+                *(f"--{name}={value}" for name, value in self.config.items()),
             ],
             stdout=self._output,
             stderr=subprocess.STDOUT,

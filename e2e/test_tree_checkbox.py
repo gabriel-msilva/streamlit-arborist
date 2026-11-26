@@ -1,5 +1,5 @@
 import pytest
-from helpers import checkbox, expect_value, row, switch_to_dark_theme
+from helpers import checkbox, expect_value, row
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.app("tree_checkbox.py")
@@ -171,7 +171,7 @@ def test_that_chevron_click_only_toggles_open(page: Page, open_app):
     expect(chat_rooms).to_have_attribute("aria-expanded", "true")
 
 
-def test_that_chevron_hover_follows_theme(page: Page, open_app):
+def test_that_hovered_chevron_is_highlighted(page: Page, open_app):
     open_app(data=DATA)
     chevron = row(page, "Chat Rooms").get_by_role("button")
 
@@ -179,7 +179,12 @@ def test_that_chevron_hover_follows_theme(page: Page, open_app):
 
     expect(chevron).to_have_css("background-color", CHEVRON_HOVER_COLORS["light"])
 
-    switch_to_dark_theme(page)
+
+@pytest.mark.app("tree_checkbox.py", theme="dark")
+def test_that_chevron_highlight_follows_dark_theme(page: Page, open_app):
+    open_app(data=DATA)
+    chevron = row(page, "Chat Rooms").get_by_role("button")
+
     chevron.hover()
 
     expect(chevron).to_have_css("background-color", CHEVRON_HOVER_COLORS["dark"])

@@ -9,10 +9,24 @@ from playwright.sync_api import Page, expect
 
 APPS_DIRECTORY = Path(__file__).parent / "apps"
 
+# Streamlit 1.52's default themes, pinned so colors don't change with newer defaults.
+THEMES = {
+    "light": {
+        "theme.base": "light",
+        "theme.backgroundColor": "#ffffff",
+        "theme.secondaryBackgroundColor": "#f0f2f6",
+    },
+    "dark": {
+        "theme.base": "dark",
+        "theme.backgroundColor": "#0e1117",
+        "theme.secondaryBackgroundColor": "#262730",
+    },
+}
+
 
 @pytest.fixture(scope="session")
-def streamlit_runners() -> Iterator[dict[Path, StreamlitRunner]]:
-    runners: dict[Path, StreamlitRunner] = {}
+def streamlit_runners() -> Iterator[dict[tuple[Path, str], StreamlitRunner]]:
+    runners: dict[tuple[Path, str], StreamlitRunner] = {}
 
     yield runners
 
@@ -24,20 +38,22 @@ def streamlit_runners() -> Iterator[dict[Path, StreamlitRunner]]:
 def open_app(
     request: pytest.FixtureRequest,
     page: Page,
-    streamlit_runners: dict[Path, StreamlitRunner],
+    streamlit_runners: dict[tuple[Path, str], StreamlitRunner],
 ) -> Callable[..., None]:
     marker = request.node.get_closest_marker("app")
     if marker is None:
         raise pytest.UsageError(f"Mark {request.node.nodeid} with `pytest.mark.app`.")
 
-    # Start each app's server once per session.
     path = APPS_DIRECTORY / marker.args[0]
-    if path not in streamlit_runners:
-        runner = StreamlitRunner(path)
-        runner.start()
-        streamlit_runners[path] = runner
+    theme = marker.kwargs.get("theme", "light")
 
-    server_url = streamlit_runners[path].server_url
+    # Start each app's server once per session and theme.
+    if (path, theme) not in streamlit_runners:
+        runner = StreamlitRunner(path, config=THEMES[theme])
+        runner.start()
+        streamlit_runners[path, theme] = runner
+
+    server_url = streamlit_runners[path, theme].server_url
 
     # Generic apps pass the `kwargs` query parameter to their component.
     def open_app(**kwargs) -> None:

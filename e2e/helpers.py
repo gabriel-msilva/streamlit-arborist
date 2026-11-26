@@ -22,18 +22,3 @@ def checkbox(page: Page, node_id: str) -> Locator:
 
 def expect_value(page: Page, expected: object, label: str = "Value"):
     expect(page.get_by_text(f"{label}: {expected!r}", exact=True)).to_be_visible()
-
-
-def switch_to_dark_theme(page: Page):
-    """Choose the dark theme in Streamlit's settings dialog."""
-    page.get_by_test_id("stMainMenu").click()
-    page.get_by_text("Settings").click()
-
-    dialog = page.get_by_role("dialog")
-    dialog.get_by_text("Use system setting").click()
-    page.get_by_role("option", name="Dark").click()
-
-    # Escape can close the theme dropdown instead of the dialog.
-    dialog.get_by_role("button", name="Close").click()
-
-    expect(dialog).to_be_hidden()
