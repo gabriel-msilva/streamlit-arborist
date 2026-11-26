@@ -78,6 +78,8 @@ uv run pytest --browser firefox --browser chromium
 
 Each test module opens a Streamlit app from [e2e/apps/](./e2e/apps/), named by the `app` marker.
 The `open_app` fixture starts the app's server once per session and opens it in the browser.
+Servers use a pinned light theme, so colors don't change with Streamlit's defaults.
+Test the dark theme with `pytest.mark.app("tree_view.py", theme="dark")`.
 
 The [tree_view.py](./e2e/apps/tree_view.py) and [tree_checkbox.py](./e2e/apps/tree_checkbox.py)
 apps pass the arguments of `open_app()` to their component and show its value as `Value: ...`,
