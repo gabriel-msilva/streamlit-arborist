@@ -13,6 +13,7 @@ Version 0.5.0 (unreleased)
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
 * **Breaking:** Requires Streamlit 1.52.0 or later and Python 3.10 or later.
+* Added support for Python 3.14.
 * **Breaking:** With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
   For :py:func:`tree_view`, it has the selected node's ID under ``"selected"``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
