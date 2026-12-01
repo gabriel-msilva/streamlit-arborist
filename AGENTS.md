@@ -23,7 +23,9 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
   and `args["snake_case_name"]` in `TreeView.tsx` or `TreeCheckbox.tsx`.
 - Keep parameters shared by both components in sync.
 - Add an end-to-end test, and an example to [usage.rst](./docs/usage.rst) if useful.
-- Add every user-facing change, including fixes, to [releases.rst](./docs/releases.rst).
+- Add every user-facing change, including fixes, to [releases.rst](./docs/releases.rst),
+  in the section for its kind, listed in [Releasing](./CONTRIBUTING.md#releasing):
+  `FEAT` goes in Enhancements, or API changes if it can break code, and `FIX` in Bug fixes.
 
 ## Code
 
