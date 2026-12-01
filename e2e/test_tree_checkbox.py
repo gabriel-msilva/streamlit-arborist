@@ -133,6 +133,22 @@ def test_that_space_toggles_focused_row(page: Page, open_app):
     expect_value(page, [])
 
 
+def test_that_space_on_internal_row_only_toggles_check(page: Page, open_app):
+    open_app(data=DATA)
+    chat_rooms = row(page, "Chat Rooms")
+
+    # Clicking a row checks and focuses it.
+    chat_rooms.click()
+
+    expect(checkbox(page, "3")).to_be_checked()
+
+    page.get_by_role("tree").press(" ")
+
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect(chat_rooms).to_have_attribute("aria-expanded", "true")
+    expect_value(page, [])
+
+
 def test_that_internal_row_double_click_checks_and_toggles_open(page: Page, open_app):
     open_app(data=DATA)
     direct_messages = row(page, "Direct Messages")

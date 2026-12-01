@@ -95,7 +95,8 @@ function TreeCheckbox({
   )
 
   return (
-    <div onKeyDown={handleKeyDown}>
+    // Capture Space before react-arborist, which would also open or close internal rows.
+    <div onKeyDownCapture={handleKeyDown}>
       <Tree
         ref={treeRef}
         data={data}
