@@ -21,7 +21,8 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 - Update the signature and docstring in [`__init__.py`](./streamlit_arborist/__init__.py),
   the `data` passed to the component,
   and `args["snake_case_name"]` in `TreeView.tsx` or `TreeCheckbox.tsx`.
-- Keep parameters shared by both components in sync.
+- Keep parameters shared by both components in sync,
+  and pass shared react-arborist props in `sharedTreeProps()` in `shared.tsx`.
 - Add an end-to-end test, and an example to [usage.rst](./docs/usage.rst) if useful.
 - Add every user-facing change, including fixes, to [releases.rst](./docs/releases.rst),
   in the section for its kind, listed in [Releasing](./CONTRIBUTING.md#releasing):
