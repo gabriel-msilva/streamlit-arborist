@@ -2,7 +2,13 @@ import clsx from "clsx"
 import React, { useEffect, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
-import { ComponentProps, Icons, renderIcon, useStableValue } from "./shared"
+import {
+  ComponentProps,
+  Icons,
+  renderIcon,
+  sharedTreeProps,
+  useStableValue,
+} from "./shared"
 import styles from "./arborist.module.css"
 
 function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
@@ -75,31 +81,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
     <div onKeyDownCapture={handleKeyDown}>
-      <Tree
-        ref={treeRef}
-        data={data}
-        // Sizes
-        rowHeight={args["row_height"]}
-        overscanCount={args["overscan_count"]}
-        width={args["width"]}
-        height={args["height"]}
-        indent={args["indent"]}
-        paddingTop={args["padding_top"]}
-        paddingBottom={args["padding_bottom"]}
-        padding={args["padding"]}
-        // Config
-        childrenAccessor={args["children_accessor"]}
-        idAccessor={args["id_accessor"]}
-        openByDefault={args["open_by_default"]}
-        disableMultiSelection={true}
-        disableEdit={true}
-        disableDrag={true}
-        disableDrop={true}
-        // Open State
-        initialOpenState={args["initial_open_state"]}
-        // Search
-        searchTerm={args["search_term"]}
-      >
+      <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
         {renderNode}
       </Tree>
     </div>

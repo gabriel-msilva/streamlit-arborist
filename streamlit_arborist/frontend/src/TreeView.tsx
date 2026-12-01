@@ -2,7 +2,13 @@ import clsx from "clsx"
 import React, { useRef } from "react"
 import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
 
-import { ComponentProps, Icons, renderIcon, useStableValue } from "./shared"
+import {
+  ComponentProps,
+  Icons,
+  renderIcon,
+  sharedTreeProps,
+  useStableValue,
+} from "./shared"
 import styles from "./arborist.module.css"
 
 function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
@@ -41,34 +47,12 @@ function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
 
   return (
     <Tree
+      {...sharedTreeProps(args)}
       data={data}
-      // Sizes
-      rowHeight={args["row_height"]}
-      overscanCount={args["overscan_count"]}
-      width={args["width"]}
-      height={args["height"]}
-      indent={args["indent"]}
-      paddingTop={args["padding_top"]}
-      paddingBottom={args["padding_bottom"]}
-      padding={args["padding"]}
-      // Config
-      childrenAccessor={args["children_accessor"]}
-      idAccessor={args["id_accessor"]}
-      openByDefault={args["open_by_default"]}
-      disableMultiSelection={true}
       disableSelect={selectInternalNodes ? false : isInternal}
-      disableEdit={true}
-      disableDrag={true}
-      disableDrop={true}
-      // Event handlers
+      selection={args["selection"]}
       onSelect={handleSelect}
       onActivate={handleActivate}
-      // Selection
-      selection={args["selection"]}
-      // Open State
-      initialOpenState={args["initial_open_state"]}
-      // Search
-      searchTerm={args["search_term"]}
     >
       {renderNode}
     </Tree>

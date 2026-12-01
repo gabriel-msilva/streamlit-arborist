@@ -31,6 +31,32 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
   )
 }
 
+// Props that both trees pass to react-arborist.
+export function sharedTreeProps(args: Record<string, any>) {
+  return {
+    // Sizes
+    rowHeight: args["row_height"],
+    overscanCount: args["overscan_count"],
+    width: args["width"],
+    height: args["height"],
+    indent: args["indent"],
+    paddingTop: args["padding_top"],
+    paddingBottom: args["padding_bottom"],
+    padding: args["padding"],
+    // Config
+    childrenAccessor: args["children_accessor"],
+    idAccessor: args["id_accessor"],
+    openByDefault: args["open_by_default"],
+    initialOpenState: args["initial_open_state"],
+    searchTerm: args["search_term"],
+    // Only single selection, and no editing or drag and drop
+    disableMultiSelection: true,
+    disableEdit: true,
+    disableDrag: true,
+    disableDrop: true,
+  }
+}
+
 // Streamlit parses all args again when any of them changes, so unchanged values
 // get new object identities. Keep the previous reference while the contents are
 // unchanged so memos and effects don't re-run.
