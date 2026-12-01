@@ -210,3 +210,19 @@ def test_that_labels_default_to_id_accessor(page: Page, open_app):
     # The text, not the accessible name, which includes the checkbox's label
     expect(row(page, "parent")).to_contain_text("parent")
     expect(row(page, "child")).to_contain_text("child")
+
+
+@pytest.mark.parametrize(
+    "checked, expected",
+    [([], ["1"]), (["3"], ["1", *CHAT_ROOMS])],
+)
+def test_that_loading_doesnt_rerun_app(
+    page: Page, open_app, checked: list[str], expected: list[str]
+):
+    open_app(data=DATA, checked=checked)
+
+    row(page, "Unread").click()
+
+    # The click is the second run, after the first one that loaded the app.
+    expect_value(page, expected)
+    expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()

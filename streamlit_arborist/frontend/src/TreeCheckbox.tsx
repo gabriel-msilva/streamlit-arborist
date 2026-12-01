@@ -24,6 +24,17 @@ function TreeCheckbox({
   const [checked, setChecked] = useState<Set<string>>(() => new Set())
   const [indeterminate, setIndeterminate] = useState<Set<string>>(() => new Set())
 
+  // Python starts from `checked`, so only send changes from it to avoid reruns.
+  const sentRef = useRef<string[]>(seed)
+  const sendChecked = (ids: Set<string>, index: TreeIndex) => {
+    const value = inTreeOrder(ids, index)
+
+    if (!arraysEqual(value, sentRef.current)) {
+      sentRef.current = value
+      setStateValue("checked", value)
+    }
+  }
+
   // Seed initial state once per index (i.e. once per `data` change).
   // The `checked` prop is treated as initial-only: re-sends from Streamlit do not
   // overwrite frontend state mid-session.
@@ -37,7 +48,7 @@ function TreeCheckbox({
     setChecked(c)
     setIndeterminate(i)
 
-    setStateValue("checked", inTreeOrder(c, index))
+    sendChecked(c, index)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index])
 
@@ -52,8 +63,10 @@ function TreeCheckbox({
       setChecked(draftChecked)
       setIndeterminate(draftIndet)
 
-      setStateValue("checked", inTreeOrder(draftChecked, index))
+      sendChecked(draftChecked, index)
     },
+    // `sendChecked` changes with `setStateValue`.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [checked, indeterminate, index, setStateValue],
   )
 
@@ -228,6 +241,10 @@ function cascadeUp(
 
 function inTreeOrder(ids: Set<string>, index: TreeIndex): string[] {
   return index.allIds.filter((id) => ids.has(id))
+}
+
+function arraysEqual(a: string[], b: string[]): boolean {
+  return a.length === b.length && a.every((value, i) => value === b[i])
 }
 
 function seedState(

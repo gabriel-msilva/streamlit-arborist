@@ -46,7 +46,7 @@ Bug fixes
 * Fixed :py:func:`tree_view` returning the selected node's outdated data after ``data`` changes.
 * Fixed :py:func:`tree_view` returning the previously selected node after ``selection`` changes
   to ``None``.
-* Fixed :py:func:`tree_view` rerunning the app once after it loads.
+* Fixed :py:func:`tree_view` and :py:func:`tree_checkbox` rerunning the app once after they load.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
 
