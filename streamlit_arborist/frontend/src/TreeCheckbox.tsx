@@ -337,7 +337,7 @@ function NodeRow({
         onToggle={() => onToggle(node.id)}
       />
       {renderIcon(node, icons)}
-      {node.data.name || node.data.id}
+      {node.data.name || node.id}
     </div>
   )
 }

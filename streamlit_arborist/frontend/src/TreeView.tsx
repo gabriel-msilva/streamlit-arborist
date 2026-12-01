@@ -109,10 +109,10 @@ function NodeRow({ rendererProps, theme, icons, selectInternalNodes }: NodeRowPr
           node.toggle()
         }}
       >
-        {node.data.name || node.data.id}
+        {node.data.name || node.id}
       </span>
     ) : (
-      node.data.name || node.data.id
+      node.data.name || node.id
     )
 
   return (

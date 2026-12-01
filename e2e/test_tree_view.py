@@ -204,3 +204,14 @@ def test_that_selection_selects_node(page: Page, open_app):
     expect(unread).to_have_attribute("aria-selected", "true")
     expect(unread.locator("div")).to_have_css("background-color", COLORS["selected"])
     expect_value(page, DATA[0])
+
+
+def test_that_labels_default_to_id_accessor(page: Page, open_app):
+    open_app(
+        data=[{"key": "parent", "contents": [{"key": "child"}]}],
+        id_accessor="key",
+        children_accessor="contents",
+    )
+
+    expect(row(page, "parent")).to_contain_text("parent")
+    expect(row(page, "child")).to_contain_text("child")

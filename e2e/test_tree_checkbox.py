@@ -198,3 +198,15 @@ def test_that_components_are_independent(page: Page, open_app):
 
     expect_value(page, ["a"], label="Tree checkbox value")
     expect_value(page, None, label="Tree view value")
+
+
+def test_that_labels_default_to_id_accessor(page: Page, open_app):
+    open_app(
+        data=[{"key": "parent", "contents": [{"key": "child"}]}],
+        id_accessor="key",
+        children_accessor="contents",
+    )
+
+    # The text, not the accessible name, which includes the checkbox's label
+    expect(row(page, "parent")).to_contain_text("parent")
+    expect(row(page, "child")).to_contain_text("child")
