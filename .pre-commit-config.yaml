@@ -36,6 +36,25 @@ repos:
     hooks:
       - id: prettier
 
+  # Lint: TypeScript
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v10.16.0
+    hooks:
+      - id: eslint
+        files: ^streamlit_arborist/frontend/src/
+        # The hook's default `types: [javascript]` would skip TypeScript files
+        types: [file]
+        types_or: [ts, tsx]
+        args:
+          [--config, streamlit_arborist/frontend/eslint.config.cjs, --max-warnings, "0"]
+        # Bump these by hand: `pre-commit autoupdate` only updates `rev`
+        additional_dependencies:
+          - eslint@10.16.0
+          - "@eslint/js@10.0.1"
+          - typescript-eslint@8.74.0
+          - eslint-plugin-react-hooks@7.1.1
+          - typescript@6.0.3
+
   # Lint: YAML
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.37.1
