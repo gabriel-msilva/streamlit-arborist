@@ -28,6 +28,8 @@ API changes
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
+* :py:func:`tree_view` raises :py:exc:`ValueError` if ``selection`` is an internal node and
+  ``select_internal_nodes`` is ``False``, instead of selecting it.
 
 Dependencies
 ~~~~~~~~~~~~

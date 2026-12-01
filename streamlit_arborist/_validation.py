@@ -49,6 +49,24 @@ def index_nodes(
     return nodes_by_id
 
 
+def validate_selection(
+    selection: str | None,
+    nodes_by_id: dict[str, dict],
+    children_accessor: str,
+    select_internal_nodes: bool,
+) -> None:
+    node = nodes_by_id.get(selection) if selection is not None else None
+
+    # react-arborist considers a node with a children list internal, even an empty one.
+    is_internal = node is not None and node.get(children_accessor) is not None
+
+    if is_internal and not select_internal_nodes:
+        raise ValueError(
+            f"Selection {selection!r} is an internal node."
+            " Set `select_internal_nodes=True` to select it."
+        )
+
+
 def normalize_icons(icons: dict) -> dict:
     result = {}
 

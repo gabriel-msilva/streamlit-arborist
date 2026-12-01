@@ -5,7 +5,11 @@ import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
 
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
-from streamlit_arborist._validation import index_nodes, normalize_icons
+from streamlit_arborist._validation import (
+    index_nodes,
+    normalize_icons,
+    validate_selection,
+)
 from streamlit_arborist._version import get_version_dict
 
 __version__ = get_version_dict()["version"]
@@ -119,6 +123,7 @@ def tree_view(
     selection : str, optional
         The node `id` to select and scroll when rendered.
         Until the user selects another node, the component returns this node.
+        It must be a leaf node, unless `select_internal_nodes` is True.
 
     select_internal_nodes : bool, default False
         If False, clicking an internal node only toggles open/closed.
@@ -187,6 +192,7 @@ def tree_view(
     >>> tree_view(data)
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
+    validate_selection(selection, nodes_by_id, children_accessor, select_internal_nodes)
     icons = normalize_icons(icons or {})
 
     result = _get_component()(

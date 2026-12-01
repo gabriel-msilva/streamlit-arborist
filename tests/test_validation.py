@@ -65,3 +65,11 @@ def test_that_uses_accessors():
 def test_that_components_validate_data(component):
     with pytest.raises(ValueError, match="Duplicate node ID"):
         component([{"id": "1"}, {"id": "1"}])
+
+
+@pytest.mark.parametrize("children", [[{"id": "child"}], []])
+def test_that_tree_view_raises_on_internal_selection(children: list[dict]):
+    data = [{"id": "parent", "children": children}]
+
+    with pytest.raises(ValueError, match="'parent' is an internal node"):
+        tree_view(data, selection="parent")

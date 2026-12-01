@@ -227,3 +227,10 @@ def test_that_loading_doesnt_rerun_app(page: Page, open_app, selection: str | No
     # The click is the second run, after the first one that loaded the app.
     expect_value(page, DATA[1])
     expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
+
+
+def test_that_selection_selects_internal_node_if_allowed(page: Page, open_app):
+    open_app(data=DATA, selection="3", select_internal_nodes=True)
+
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "true")
+    expect_value(page, DATA[2])
