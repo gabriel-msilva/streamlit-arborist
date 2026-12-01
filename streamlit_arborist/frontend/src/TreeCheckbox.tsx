@@ -1,6 +1,6 @@
 import clsx from "clsx"
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { NodeRendererProps, Tree, TreeApi } from "react-arborist"
+import React, { useEffect, useRef, useState } from "react"
+import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { ComponentProps, Icons, renderIcon, useStableValue } from "./shared"
 import styles from "./arborist.module.css"
@@ -8,65 +8,48 @@ import styles from "./arborist.module.css"
 function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
-  const childrenAccessor = args["children_accessor"]
-  const idAccessor = args["id_accessor"]
-  const seed = args["checked"] as string[]
 
-  const index = useMemo(
-    () => buildTreeIndex(data, childrenAccessor, idAccessor),
-    [data, childrenAccessor, idAccessor],
-  )
+  // Python sends `checked` cascaded and in tree order, with its indeterminate nodes.
+  const seed = useStableValue(args["checked"] as string[])
+  const seedIndeterminate = useStableValue(args["indeterminate"] as string[])
 
-  const [checked, setChecked] = useState<Set<string>>(() => new Set())
-  const [indeterminate, setIndeterminate] = useState<Set<string>>(() => new Set())
+  const [checked, setChecked] = useState(() => new Set(seed))
+  const [indeterminate, setIndeterminate] = useState(() => new Set(seedIndeterminate))
+
+  // Reset to `checked` when `data` changes, but not when only `checked` changes,
+  // so reruns don't overwrite the user's checks.
+  const [prevData, setPrevData] = useState(data)
+  if (data !== prevData) {
+    setPrevData(data)
+    setChecked(new Set(seed))
+    setIndeterminate(new Set(seedIndeterminate))
+  }
+
+  const treeRef = useRef<TreeApi<any> | undefined>(undefined)
 
   // Python starts from `checked`, so only send changes from it to avoid reruns.
   const sentRef = useRef<string[]>(seed)
-  const sendChecked = (ids: Set<string>, index: TreeIndex) => {
-    const value = inTreeOrder(ids, index)
+  useEffect(() => {
+    const root = treeRef.current?.root
+    if (!root) return
 
+    const value = inTreeOrder(checked, root)
     if (!arraysEqual(value, sentRef.current)) {
       sentRef.current = value
       setStateValue("checked", value)
     }
+  }, [checked, setStateValue])
+
+  const toggleNode = (node: NodeApi<any>) => {
+    const nextChecked = new Set(checked)
+    const nextIndeterminate = new Set(indeterminate)
+
+    cascadeDown(node, !checked.has(node.id), nextChecked, nextIndeterminate)
+    cascadeUp(node, nextChecked, nextIndeterminate)
+
+    setChecked(nextChecked)
+    setIndeterminate(nextIndeterminate)
   }
-
-  // Seed initial state once per index (i.e. once per `data` change).
-  // The `checked` prop is treated as initial-only: re-sends from Streamlit do not
-  // overwrite frontend state mid-session.
-  const seededRef = useRef<TreeIndex | null>(null)
-  useEffect(() => {
-    if (seededRef.current === index) return
-
-    seededRef.current = index
-    const { checked: c, indeterminate: i } = seedState(seed, index)
-
-    setChecked(c)
-    setIndeterminate(i)
-
-    sendChecked(c, index)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [index])
-
-  const toggleNode = useCallback(
-    (id: string) => {
-      const draftChecked = new Set(checked)
-      const draftIndet = new Set(indeterminate)
-      const willCheck = !draftChecked.has(id)
-
-      cascadeDown(id, willCheck, index, draftChecked, draftIndet)
-      cascadeUp(id, index, draftChecked, draftIndet)
-      setChecked(draftChecked)
-      setIndeterminate(draftIndet)
-
-      sendChecked(draftChecked, index)
-    },
-    // `sendChecked` changes with `setStateValue`.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [checked, indeterminate, index, setStateValue],
-  )
-
-  const treeRef = useRef<TreeApi<any> | undefined>(undefined)
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== " ") return
@@ -76,7 +59,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
 
     e.preventDefault()
     e.stopPropagation()
-    toggleNode(focused.id)
+    toggleNode(focused)
   }
 
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
@@ -105,8 +88,8 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
         paddingBottom={args["padding_bottom"]}
         padding={args["padding"]}
         // Config
-        childrenAccessor={childrenAccessor}
-        idAccessor={idAccessor}
+        childrenAccessor={args["children_accessor"]}
+        idAccessor={args["id_accessor"]}
         openByDefault={args["open_by_default"]}
         disableMultiSelection={true}
         disableEdit={true}
@@ -123,142 +106,63 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   )
 }
 
-interface TreeIndex {
-  parentOf: Map<string, string | null>
-  childrenOf: Map<string, string[]>
-  allIds: string[]
-}
-
-function buildTreeIndex(
-  data: any[] | undefined,
-  childrenAccessor: string,
-  idAccessor: string,
-): TreeIndex {
-  const parentOf = new Map<string, string | null>()
-  const childrenOf = new Map<string, string[]>()
-  const allIds: string[] = []
-
-  const visit = (nodes: any[] | undefined, parent: string | null) => {
-    if (!nodes) return
-
-    for (const node of nodes) {
-      const id = String(node[idAccessor])
-      if (parentOf.has(id)) {
-        console.warn(`streamlit-arborist: duplicate node id "${id}"`)
-      }
-
-      parentOf.set(id, parent)
-      allIds.push(id)
-
-      const children = node[childrenAccessor]
-      if (Array.isArray(children) && children.length > 0) {
-        childrenOf.set(
-          id,
-          children.map((c: any) => String(c[idAccessor])),
-        )
-        visit(children, id)
-      } else {
-        childrenOf.set(id, [])
-      }
-    }
-  }
-
-  visit(data, null)
-
-  return { parentOf, childrenOf, allIds }
-}
-
-// Walk a subtree in data order and apply a mutation to every children (including the root).
-// Operates over the data index, not NodeApi, so it works for collapsed/off-screen nodes.
+// react-arborist builds `children` for collapsed and filtered-out nodes too.
 function cascadeDown(
-  rootId: string,
+  node: NodeApi<any>,
   willCheck: boolean,
-  index: TreeIndex,
   checked: Set<string>,
   indeterminate: Set<string>,
 ) {
-  const stack = [rootId]
+  if (willCheck) {
+    checked.add(node.id)
+  } else {
+    checked.delete(node.id)
+  }
 
-  while (stack.length > 0) {
-    const id = stack.pop()!
+  indeterminate.delete(node.id)
 
-    if (willCheck) {
-      checked.add(id)
-    } else {
-      checked.delete(id)
-    }
-
-    indeterminate.delete(id)
-
-    const children = index.childrenOf.get(id) || []
-    for (const k of children) stack.push(k)
+  for (const child of node.children ?? []) {
+    cascadeDown(child, willCheck, checked, indeterminate)
   }
 }
 
 function cascadeUp(
-  startId: string,
-  index: TreeIndex,
+  node: NodeApi<any>,
   checked: Set<string>,
   indeterminate: Set<string>,
 ) {
-  let current = index.parentOf.get(startId) ?? null
+  for (let parent = node.parent; parent && !parent.isRoot; parent = parent.parent) {
+    const children = parent.children ?? []
+    const allChecked = children.every((child) => checked.has(child.id))
+    const anyChecked = children.some(
+      (child) => checked.has(child.id) || indeterminate.has(child.id),
+    )
 
-  while (current !== null) {
-    const children = index.childrenOf.get(current) || []
-
-    let allChecked = children.length > 0
-    let anyChecked = false
-    let anyIndeterminate = false
-
-    for (const k of children) {
-      if (checked.has(k)) {
-        anyChecked = true
-      } else {
-        allChecked = false
-      }
-
-      if (indeterminate.has(k)) anyIndeterminate = true
-    }
+    checked.delete(parent.id)
+    indeterminate.delete(parent.id)
 
     if (allChecked) {
-      checked.add(current)
-      indeterminate.delete(current)
-    } else if (!anyChecked && !anyIndeterminate) {
-      checked.delete(current)
-      indeterminate.delete(current)
-    } else {
-      checked.delete(current)
-      indeterminate.add(current)
+      checked.add(parent.id)
+    } else if (anyChecked) {
+      indeterminate.add(parent.id)
     }
-
-    current = index.parentOf.get(current) ?? null
   }
 }
 
-function inTreeOrder(ids: Set<string>, index: TreeIndex): string[] {
-  return index.allIds.filter((id) => ids.has(id))
+function inTreeOrder(ids: Set<string>, root: NodeApi<any>): string[] {
+  const result: string[] = []
+  const visit = (node: NodeApi<any>) => {
+    if (ids.has(node.id)) result.push(node.id)
+    node.children?.forEach(visit)
+  }
+
+  root.children?.forEach(visit)
+
+  return result
 }
 
 function arraysEqual(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((value, i) => value === b[i])
-}
-
-function seedState(
-  seedIds: string[],
-  index: TreeIndex,
-): { checked: Set<string>; indeterminate: Set<string> } {
-  const checked = new Set<string>()
-  const indeterminate = new Set<string>()
-
-  for (const id of seedIds) {
-    if (index.parentOf.has(id)) cascadeDown(id, true, index, checked, indeterminate)
-  }
-
-  for (const id of seedIds) {
-    if (index.parentOf.has(id)) cascadeUp(id, index, checked, indeterminate)
-  }
-
-  return { checked, indeterminate }
 }
 
 interface NodeRowProps {
@@ -266,7 +170,7 @@ interface NodeRowProps {
   icons: Icons
   isChecked: boolean
   isIndeterminate: boolean
-  onToggle: (id: string) => void
+  onToggle: (node: NodeApi<any>) => void
 }
 
 function NodeRow({
@@ -291,7 +195,7 @@ function NodeRow({
     // double-click handler can add open/close on top of it.
     // (net effect: double-click toggles check AND open/close)
     if (e.detail === 2) return
-    onToggle(node.id)
+    onToggle(node)
   }
 
   const handleRowDoubleClick = (e: React.MouseEvent) => {
@@ -330,7 +234,7 @@ function NodeRow({
         nodeId={node.id}
         checked={isChecked}
         indeterminate={isIndeterminate}
-        onToggle={() => onToggle(node.id)}
+        onToggle={() => onToggle(node)}
       />
       {renderIcon(node, icons)}
       {node.data.name || node.id}

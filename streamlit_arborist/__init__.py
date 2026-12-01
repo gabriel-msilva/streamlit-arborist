@@ -4,7 +4,7 @@ from collections.abc import Callable
 import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
 
-from streamlit_arborist._cascade import cascade_checked
+from streamlit_arborist._cascade import cascade_checked, find_indeterminate
 from streamlit_arborist._validation import index_nodes, normalize_icons
 from streamlit_arborist._version import get_version_dict
 
@@ -378,6 +378,7 @@ def tree_checkbox(
 
     cascaded = cascade_checked(data, checked or [], id_accessor, children_accessor)
     checked = [node_id for node_id in nodes_by_id if node_id in cascaded]
+    indeterminate = find_indeterminate(data, cascaded, id_accessor, children_accessor)
 
     result = _get_component()(
         data={
@@ -399,6 +400,7 @@ def tree_checkbox(
             "open_by_default": open_by_default,
             # Selection
             "checked": checked,
+            "indeterminate": sorted(indeterminate),
             # Open State
             "initial_open_state": initial_open_state,
             # Search

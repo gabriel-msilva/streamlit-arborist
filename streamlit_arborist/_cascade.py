@@ -27,3 +27,28 @@ def cascade_checked(
         visit(node, False)
 
     return result
+
+
+def find_indeterminate(
+    data: list[dict],
+    checked: set[str],
+    id_accessor: str,
+    children_accessor: str,
+) -> set[str]:
+    result: set[str] = set()
+
+    def visit(node: dict) -> bool:
+        # A list, not a generator, so `any()` doesn't skip the remaining children.
+        children = node.get(children_accessor) or []
+        has_checked_descendant = any([visit(child) for child in children])
+
+        node_id = node[id_accessor]
+        if has_checked_descendant and node_id not in checked:
+            result.add(node_id)
+
+        return has_checked_descendant or node_id in checked
+
+    for node in data:
+        visit(node)
+
+    return result

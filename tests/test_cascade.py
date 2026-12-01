@@ -1,4 +1,4 @@
-from streamlit_arborist._cascade import cascade_checked
+from streamlit_arborist._cascade import cascade_checked, find_indeterminate
 
 DATA = [
     {"id": "leaf"},
@@ -59,3 +59,23 @@ def test_that_checks_empty_internal_node_only_when_given():
 
 def test_that_ignores_unknown_ids():
     assert cascade(["unknown"]) == set()
+
+
+def indeterminate(checked: list[str]) -> set[str]:
+    return find_indeterminate(
+        DATA, cascade(checked), id_accessor="id", children_accessor="children"
+    )
+
+
+def test_that_partly_checked_ancestors_are_indeterminate():
+    assert indeterminate(["grandchild 1"]) == {"inner", "parent"}
+
+
+def test_that_checked_nodes_arent_indeterminate():
+    assert indeterminate(["inner"]) == {"parent"}
+    assert indeterminate(["parent"]) == set()
+
+
+def test_that_nothing_is_indeterminate_without_checked_nodes():
+    assert indeterminate([]) == set()
+    assert indeterminate(["leaf"]) == set()
