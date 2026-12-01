@@ -1,6 +1,6 @@
 import clsx from "clsx"
-import React, { useState } from "react"
-import { NodeRendererProps, Tree } from "react-arborist"
+import React, { useRef, useState } from "react"
+import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
 
 import { ComponentProps, Icons, Theme, renderIcon, useStableValue } from "./shared"
 import styles from "./arborist.module.css"
@@ -8,6 +8,19 @@ import styles from "./arborist.module.css"
 function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
+
+  // Python starts from `selection`, so only send changes from it to avoid reruns.
+  const selectedRef = useRef<string | null>(args["selection"] ?? null)
+  const handleSelect = (nodes: NodeApi<any>[]) => {
+    // An empty list means deselected, e.g. after `selection` changed to `None`.
+    const selected = nodes[0]?.id ?? null
+
+    if (selected !== selectedRef.current) {
+      selectedRef.current = selected
+      setStateValue("selected", selected)
+    }
+  }
+
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
     <NodeRow
       rendererProps={rendererProps}
@@ -38,11 +51,7 @@ function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactEl
       disableDrag={true}
       disableDrop={true}
       // Event handlers
-      onSelect={(nodes) => {
-        if (nodes.length !== 0) {
-          setStateValue("selected", nodes[0].id)
-        }
-      }}
+      onSelect={handleSelect}
       // Selection
       selection={args["selection"]}
       // Open State

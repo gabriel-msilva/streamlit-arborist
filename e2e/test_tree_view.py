@@ -215,3 +215,14 @@ def test_that_labels_default_to_id_accessor(page: Page, open_app):
 
     expect(row(page, "parent")).to_contain_text("parent")
     expect(row(page, "child")).to_contain_text("child")
+
+
+@pytest.mark.parametrize("selection", [None, "1"])
+def test_that_loading_doesnt_rerun_app(page: Page, open_app, selection: str | None):
+    open_app(data=DATA, selection=selection)
+
+    row(page, "Threads").click()
+
+    # The click is the second run, after the first one that loaded the app.
+    expect_value(page, DATA[1])
+    expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
