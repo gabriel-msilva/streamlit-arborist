@@ -8,6 +8,16 @@ import styles from "./arborist.module.css"
 function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
+  const selectInternalNodes = args["select_internal_nodes"] as boolean
+
+  // Like react-arborist, nodes with a children list are internal, even an empty one.
+  const isInternal = (nodeData: any) =>
+    Array.isArray(nodeData[args["children_accessor"]])
+
+  // react-arborist activates a node on click, after selecting it if it's selectable.
+  const handleActivate = (node: NodeApi<any>) => {
+    if (node.isInternal && !selectInternalNodes) node.toggle()
+  }
 
   // Python starts from `selection`, so only send changes from it to avoid reruns.
   const selectedRef = useRef<string | null>(args["selection"] ?? null)
@@ -25,7 +35,7 @@ function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
     <NodeRow
       rendererProps={rendererProps}
       icons={icons}
-      selectInternalNodes={args["select_internal_nodes"]}
+      selectInternalNodes={selectInternalNodes}
     />
   )
 
@@ -46,11 +56,13 @@ function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
       idAccessor={args["id_accessor"]}
       openByDefault={args["open_by_default"]}
       disableMultiSelection={true}
+      disableSelect={selectInternalNodes ? false : isInternal}
       disableEdit={true}
       disableDrag={true}
       disableDrop={true}
       // Event handlers
       onSelect={handleSelect}
+      onActivate={handleActivate}
       // Selection
       selection={args["selection"]}
       // Open State
@@ -71,13 +83,6 @@ interface NodeRowProps {
 
 function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
-
-  const handleRowClick = (e: React.MouseEvent) => {
-    if (node.isInternal && !selectInternalNodes) {
-      e.stopPropagation()
-      node.toggle()
-    }
-  }
 
   const handleIconClick = (e: React.MouseEvent) => {
     if (node.isInternal) {
@@ -120,7 +125,6 @@ function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
       className={clsx(styles.node, styles.viewNode, node.state)}
       ref={dragHandle}
       style={style}
-      onClick={handleRowClick}
     >
       {iconElement}
       {labelElement}
