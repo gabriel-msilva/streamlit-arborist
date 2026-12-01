@@ -63,6 +63,14 @@ def test_that_checked_parent_cascades_down(page: Page, open_app):
     expect_value(page, CHAT_ROOMS)
 
 
+def test_that_partly_checked_parent_is_indeterminate(page: Page, open_app):
+    open_app(data=DATA, checked=["c1"])
+
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect(checkbox(page, "3")).to_have_js_property("indeterminate", True)
+    expect_value(page, ["c1"])
+
+
 def test_that_checking_parent_cascades_down(page: Page, open_app):
     open_app(data=DATA)
 
