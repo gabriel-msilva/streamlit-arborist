@@ -87,6 +87,7 @@ def test_that_selected_node_is_highlighted(page: Page, open_app):
 
     expect(general).to_have_attribute("aria-selected", "true")
     expect(general.locator("div")).to_have_css("background-color", COLORS["selected"])
+    expect(general.locator("div")).to_have_css("font-weight", "700")
 
 
 def test_that_internal_node_label_selects_and_icon_toggles(page: Page, open_app):

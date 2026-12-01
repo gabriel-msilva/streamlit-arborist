@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from helpers import checkbox, expect_value, row
 from playwright.sync_api import Page, expect
@@ -29,9 +31,13 @@ DATA = [
 
 CHAT_ROOMS = ["3", "c1", "c2", "c3"]
 
-CHEVRON_HOVER_COLORS = {
-    "light": "rgba(151, 166, 195, 0.25)",
-    "dark": "rgba(172, 177, 195, 0.25)",
+COLORS = {
+    "hover": "rgba(151, 166, 195, 0.15)",
+    "selected": "rgba(151, 166, 195, 0.25)",
+}
+
+DARK_COLORS = {
+    "selected": "rgba(172, 177, 195, 0.25)",
 }
 
 
@@ -193,7 +199,36 @@ def test_that_hovered_chevron_is_highlighted(page: Page, open_app):
 
     chevron.hover()
 
-    expect(chevron).to_have_css("background-color", CHEVRON_HOVER_COLORS["light"])
+    expect(chevron).to_have_css("background-color", COLORS["selected"])
+
+
+def test_that_hovered_row_is_highlighted(page: Page, open_app):
+    open_app(data=DATA)
+    unread = row(page, "Unread").locator("div")
+
+    unread.hover()
+
+    expect(unread).to_have_css("background-color", COLORS["hover"])
+
+
+def test_that_clicked_row_is_highlighted(page: Page, open_app):
+    open_app(data=DATA)
+    unread = row(page, "Unread")
+
+    unread.click()
+    page.mouse.move(0, 0)
+
+    expect(unread).to_have_attribute("aria-selected", "true")
+    expect(unread.locator("div")).to_have_css("background-color", COLORS["selected"])
+
+
+def test_that_chevron_turns_when_open(page: Page, open_app):
+    open_app(data=DATA, initial_open_state={"4": False})
+    open_chevron = row(page, "Chat Rooms").get_by_role("button").locator("span")
+    closed_chevron = row(page, "Direct Messages").get_by_role("button").locator("span")
+
+    expect(open_chevron).to_have_css("transform", re.compile(r"^matrix"))
+    expect(closed_chevron).to_have_css("transform", "none")
 
 
 @pytest.mark.app("tree_checkbox.py", theme="dark")
@@ -203,7 +238,7 @@ def test_that_chevron_highlight_follows_dark_theme(page: Page, open_app):
 
     chevron.hover()
 
-    expect(chevron).to_have_css("background-color", CHEVRON_HOVER_COLORS["dark"])
+    expect(chevron).to_have_css("background-color", DARK_COLORS["selected"])
 
 
 @pytest.mark.app("two_components.py")
