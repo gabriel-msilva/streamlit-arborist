@@ -2,14 +2,10 @@ import clsx from "clsx"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
-import { ComponentProps, Icons, Theme, renderIcon, useStableValue } from "./shared"
+import { ComponentProps, Icons, renderIcon, useStableValue } from "./shared"
 import styles from "./arborist.module.css"
 
-function TreeCheckbox({
-  args,
-  theme,
-  setStateValue,
-}: ComponentProps): React.ReactElement {
+function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
   const childrenAccessor = args["children_accessor"]
@@ -86,7 +82,6 @@ function TreeCheckbox({
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
     <NodeRow
       rendererProps={rendererProps}
-      theme={theme}
       icons={icons}
       isChecked={checked.has(rendererProps.node.id)}
       isIndeterminate={indeterminate.has(rendererProps.node.id)}
@@ -268,7 +263,6 @@ function seedState(
 
 interface NodeRowProps {
   rendererProps: NodeRendererProps<any>
-  theme: Theme
   icons: Icons
   isChecked: boolean
   isIndeterminate: boolean
@@ -277,19 +271,12 @@ interface NodeRowProps {
 
 function NodeRow({
   rendererProps,
-  theme,
   icons,
   isChecked,
   isIndeterminate,
   onToggle,
 }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
-  const [isHover, setHover] = useState(false)
-
-  const hoverStyle: React.CSSProperties = { backgroundColor: theme.darkenedBgMix15 }
-  const selectedStyle: React.CSSProperties = {
-    backgroundColor: theme.darkenedBgMix25,
-  }
 
   const handleRowClick = (e: React.MouseEvent) => {
     // Click toggles the check (cascade for internals). We DON'T stop propagation here:
@@ -317,15 +304,12 @@ function NodeRow({
   const chevronElement = node.isInternal ? (
     <span
       className={styles.chevron}
-      style={{ "--chevron-hover-color": theme.darkenedBgMix25 } as React.CSSProperties}
       onClick={(e) => {
         e.stopPropagation()
         node.toggle()
       }}
       role="button"
       aria-label={node.isOpen ? "Collapse" : "Expand"}
-      data-chevron-id={node.id}
-      data-open={node.isOpen}
     >
       <span className="material-symbols-rounded">chevron_forward</span>
     </span>
@@ -337,13 +321,7 @@ function NodeRow({
     <div
       className={clsx(styles.node, node.state)}
       ref={dragHandle}
-      style={{
-        ...style,
-        ...(isHover ? hoverStyle : {}),
-        ...(node.isSelected ? selectedStyle : {}),
-      }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      style={style}
       onClick={handleRowClick}
       onDoubleClick={handleRowDoubleClick}
     >

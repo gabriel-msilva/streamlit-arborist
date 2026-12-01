@@ -37,6 +37,19 @@
   display: flex;
 }
 
+.node:hover {
+  background-color: var(--arborist-hover-color);
+}
+
+/* After `:hover`, so selected rows keep their color when hovered */
+[aria-selected="true"] > .node {
+  background-color: var(--arborist-selected-color);
+}
+
+[aria-selected="true"] > .viewNode {
+  font-weight: bold;
+}
+
 .checkboxWrapper {
   align-items: center;
   display: inline-flex;
@@ -95,7 +108,7 @@
 }
 
 .chevron:hover {
-  background-color: var(--chevron-hover-color);
+  background-color: var(--arborist-selected-color);
 }
 
 .chevron > span {
@@ -103,7 +116,7 @@
   transition: transform 0.15s ease;
 }
 
-.chevron[data-open="true"] > span {
+[aria-expanded="true"] .chevron > span {
   transform: rotate(90deg);
 }
 

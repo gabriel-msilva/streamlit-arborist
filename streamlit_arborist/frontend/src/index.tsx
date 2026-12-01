@@ -3,7 +3,7 @@ import React, { StrictMode } from "react"
 import { createRoot, Root } from "react-dom/client"
 
 import "./material-symbols.css"
-import { ComponentProps, getTheme } from "./shared"
+import { ComponentProps, setThemeVariables } from "./shared"
 import TreeCheckbox from "./TreeCheckbox"
 import TreeView from "./TreeView"
 
@@ -42,10 +42,11 @@ const renderer: FrontendRenderer<Record<string, unknown>, Record<string, any>> =
 
   // The theme's CSS custom properties are set on an ancestor of the shadow host.
   const host = parentElement instanceof ShadowRoot ? parentElement.host : parentElement
+  setThemeVariables(rootElement as HTMLElement, host)
 
   reactRoot.render(
     <StrictMode>
-      <Router args={data} theme={getTheme(host)} setStateValue={setStateValue} />
+      <Router args={data} setStateValue={setStateValue} />
     </StrictMode>,
   )
 

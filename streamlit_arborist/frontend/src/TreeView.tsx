@@ -1,11 +1,11 @@
 import clsx from "clsx"
-import React, { useRef, useState } from "react"
+import React, { useRef } from "react"
 import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
 
-import { ComponentProps, Icons, Theme, renderIcon, useStableValue } from "./shared"
+import { ComponentProps, Icons, renderIcon, useStableValue } from "./shared"
 import styles from "./arborist.module.css"
 
-function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactElement {
+function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
 
@@ -24,7 +24,6 @@ function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactEl
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
     <NodeRow
       rendererProps={rendererProps}
-      theme={theme}
       icons={icons}
       selectInternalNodes={args["select_internal_nodes"]}
     />
@@ -66,20 +65,12 @@ function TreeView({ args, theme, setStateValue }: ComponentProps): React.ReactEl
 
 interface NodeRowProps {
   rendererProps: NodeRendererProps<any>
-  theme: Theme
   icons: Icons
   selectInternalNodes: boolean
 }
 
-function NodeRow({ rendererProps, theme, icons, selectInternalNodes }: NodeRowProps) {
+function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
-  const [isHover, setHover] = useState(false)
-
-  const hoverStyle: React.CSSProperties = { backgroundColor: theme.darkenedBgMix15 }
-  const selectedStyle: React.CSSProperties = {
-    backgroundColor: theme.darkenedBgMix25,
-    fontWeight: "bold",
-  }
 
   const handleRowClick = (e: React.MouseEvent) => {
     if (node.isInternal && !selectInternalNodes) {
@@ -126,15 +117,9 @@ function NodeRow({ rendererProps, theme, icons, selectInternalNodes }: NodeRowPr
 
   return (
     <div
-      className={clsx(styles.node, node.state)}
+      className={clsx(styles.node, styles.viewNode, node.state)}
       ref={dragHandle}
-      style={{
-        ...style,
-        ...(isHover ? hoverStyle : {}),
-        ...(node.isSelected ? selectedStyle : {}),
-      }}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
+      style={style}
       onClick={handleRowClick}
     >
       {iconElement}

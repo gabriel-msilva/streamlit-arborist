@@ -7,19 +7,13 @@ import styles from "./arborist.module.css"
 
 export interface ComponentProps {
   args: Record<string, any>
-  theme: Theme
   setStateValue: FrontendRendererArgs["setStateValue"]
 }
 
-// Theme colors that Streamlit derives but doesn't expose to v2 components.
-export interface Theme {
-  darkenedBgMix15: string
-  darkenedBgMix25: string
-}
-
-// Same derivation as `computeDerivedColors` in Streamlit's `getColors.ts`.
-export function getTheme(element: Element): Theme {
-  const style = getComputedStyle(element)
+// Set the theme colors that Streamlit derives but doesn't expose to v2 components as CSS
+// variables, with the same derivation as `computeDerivedColors` in Streamlit's `getColors.ts`.
+export function setThemeVariables(element: HTMLElement, themeElement: Element) {
+  const style = getComputedStyle(themeElement)
   const bgColor = style.getPropertyValue("--st-background-color")
   const secondaryBg = style.getPropertyValue("--st-secondary-background-color")
 
@@ -27,10 +21,14 @@ export function getTheme(element: Element): Theme {
   const darkenedBgMix100 =
     getLuminance(bgColor) > 0.5 ? darken(bgMix, 0.3) : lighten(bgMix, 0.6)
 
-  return {
-    darkenedBgMix15: transparentize(darkenedBgMix100, 0.85),
-    darkenedBgMix25: transparentize(darkenedBgMix100, 0.75),
-  }
+  element.style.setProperty(
+    "--arborist-hover-color",
+    transparentize(darkenedBgMix100, 0.85),
+  )
+  element.style.setProperty(
+    "--arborist-selected-color",
+    transparentize(darkenedBgMix100, 0.75),
+  )
 }
 
 // Streamlit parses all args again when any of them changes, so unchanged values
