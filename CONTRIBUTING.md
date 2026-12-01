@@ -167,7 +167,17 @@ the imperative mood, for example `FIX: Re-render tree_view when data changes`.
 The package version comes from the Git tag.
 Pushing a tag makes CI build the package and publish it to PyPI.
 
-1. Add the changes to [docs/releases.rst](./docs/releases.rst) under `Version X.Y.Z (unreleased)`.
+1. Add the changes to [docs/releases.rst](./docs/releases.rst) under `Version X.Y.Z (unreleased)`,
+   in these sections, in this order, leaving out empty ones:
+
+   | Section      | Changes                                                      |
+   | ------------ | ------------------------------------------------------------ |
+   | Enhancements | New features and parameters                                  |
+   | API changes  | Changes to existing behavior that can break code             |
+   | Deprecations | Features that still work but will be removed                 |
+   | Dependencies | New required versions of Streamlit or Python, or new support |
+   | Bug fixes    | Fixes, starting with "Fixed"                                 |
+
 2. To publish a release candidate, tag the branch's latest commit with `X.Y.ZrcN` and push the tag.
 3. When the release is ready, replace `(unreleased)` with the release date, and update the version
    pinned in [app/requirements.txt](./app/requirements.txt) for the demo app.
@@ -175,4 +185,4 @@ Pushing a tag makes CI build the package and publish it to PyPI.
    [GitHub release](https://github.com/gabriel-msilva/streamlit-arborist/releases/new)
    with a new `X.Y.Z` tag on `main`, using the version as the title.
    Write the notes in Markdown as a **Full Changelog** link comparing with the previous version,
-   followed by a `## Changes` section with the version's entries from `docs/releases.rst`.
+   followed by the version's sections from `docs/releases.rst` as `##` headings.

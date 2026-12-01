@@ -6,23 +6,38 @@ Release Notes
 
 .. currentmodule:: streamlit_arborist
 
-Version 0.5.0 (unreleased)
+Version 1.0.0 (unreleased)
 --------------------------
+
+Enhancements
+~~~~~~~~~~~~
 
 * Migrated :py:func:`tree_view` and :py:func:`tree_checkbox` to Streamlit's `custom components v2
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
-* **Breaking:** Requires Streamlit 1.52.0 or later and Python 3.10 or later.
-* Added support for Python 3.14.
-* **Breaking:** With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
+
+API changes
+~~~~~~~~~~~
+
+* With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
   For :py:func:`tree_view`, it has the selected node's ID under ``"selected"``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
-  The return values are unchanged.
-* **Breaking:** Node IDs must be strings.
+  The functions still return the value itself.
+* Node IDs must be strings.
   :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
+
+Dependencies
+~~~~~~~~~~~~
+
+* Requires Streamlit 1.52.0 or later and Python 3.10 or later.
+* Added support for Python 3.14.
+
+Bug fixes
+~~~~~~~~~
+
 * Fixed :py:func:`tree_view` and :py:func:`tree_checkbox` showing empty labels for nodes without a
   ``name`` when ``id_accessor`` isn't ``"id"``.
 * Fixed :py:func:`tree_view` returning ``None`` on the first run when ``selection`` is set.
@@ -35,6 +50,9 @@ Version 0.5.0 (unreleased)
 Version 0.4.1 (2026-10-14)
 --------------------------
 
+Bug fixes
+~~~~~~~~~
+
 * Fixed :py:func:`tree_checkbox` resetting checked nodes when the component is resized,
   e.g. when toggling the sidebar with ``layout="wide"``
   (`#9 <https://github.com/gabriel-msilva/streamlit-arborist/issues/9>`_).
@@ -45,11 +63,17 @@ Version 0.4.1 (2026-10-14)
 Version 0.4.0 (2026-06-19)
 --------------------------
 
+Enhancements
+~~~~~~~~~~~~
+
 * Added :py:func:`tree_checkbox` component for checkbox-based multi-select with cascading
   parent/child semantics.
 
 Version 0.3.0 (2026-02-11)
 --------------------------
+
+Enhancements
+~~~~~~~~~~~~
 
 * Added support to select internal nodes in :py:func:`tree_view`.
   When ``select_internal_nodes=True``, the behavior of internal nodes changes:
@@ -60,6 +84,9 @@ Version 0.3.0 (2026-02-11)
 
 Version 0.2.1 (2025-08-24)
 --------------------------
+
+Enhancements
+~~~~~~~~~~~~
 
 * Added support to `Material Symbols <https://fonts.google.com/icons?icon.style=Rounded>`_
   (rounded style) icons.
