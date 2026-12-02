@@ -33,7 +33,9 @@ def _get_component():
 # See `TreeProps` type in the react-arborist package:
 # https://github.com/brimdata/react-arborist/blob/v3.4.0/packages/react-arborist/src/types/tree-props.ts
 def tree_select(
+    label: str,
     data: list[dict],
+    *,
     icons: dict[str, str] | None = None,
     # Sizes
     row_height: int = 24,
@@ -65,6 +67,11 @@ def tree_select(
 
     Parameters
     ----------
+    label : str
+        A short label explaining to the user what the tree is for.
+        It's shown above the tree, like the labels of other Streamlit widgets, and names the
+        tree for screen readers.
+
     data : list of dict
         A list of dictionaries representing the tree data.
         Each dictionary must have an `id` key with a unique, non-empty string.
@@ -203,7 +210,7 @@ def tree_select(
     ... ]
 
     >>> from streamlit_arborist import tree_select
-    >>> tree_select(data)
+    >>> tree_select("Select a node", data)
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
@@ -224,6 +231,7 @@ def tree_select(
     result = _get_component()(
         data={
             "widget": "select",
+            "label": label,
             "data": data,
             "icons": icons,
             # Sizes
@@ -265,7 +273,9 @@ def tree_select(
 
 
 def tree_checkbox(
+    label: str,
     data: list[dict],
+    *,
     icons: dict[str, str] | None = None,
     # Sizes
     row_height: int = 24,
@@ -300,6 +310,11 @@ def tree_checkbox(
 
     Parameters
     ----------
+    label : str
+        A short label explaining to the user what the tree is for.
+        It's shown above the tree, like the labels of other Streamlit widgets, and names the
+        tree for screen readers.
+
     data : list of dict
         A list of dictionaries representing the tree data.
         Each dictionary must have an `id` key with a unique, non-empty string.
@@ -418,11 +433,11 @@ def tree_checkbox(
     ...         ],
     ...     }
     ... ]
-    >>> tree_checkbox(data)
+    >>> tree_checkbox("Check nodes", data)
 
     Including an internal node in `default` also cascades down to its children:
 
-    >>> tree_checkbox(data, default=["1"])
+    >>> tree_checkbox("Check nodes", data, default=["1"])
     ['1', '1.1', '1.2']
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
@@ -456,6 +471,7 @@ def tree_checkbox(
     result = _get_component()(
         data={
             "widget": "checkbox",
+            "label": label,
             "data": data,
             "icons": icons,
             # Sizes

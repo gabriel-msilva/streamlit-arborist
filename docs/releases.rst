@@ -26,6 +26,10 @@ API changes
 ~~~~~~~~~~~
 
 * Renamed ``tree_view`` to :py:func:`tree_select`.
+* :py:func:`tree_select` and :py:func:`tree_checkbox` take a ``label`` as their first argument,
+  like other Streamlit widgets.
+  It's shown above the tree and names it for screen readers.
+  The arguments after ``data`` are keyword-only.
 * Replaced ``select_internal_nodes`` with ``selection_mode`` in :py:func:`tree_select`:
   ``"single-leaf"`` (the default) or ``"single-node"`` instead of ``False`` or ``True``.
 * Replaced ``selection`` with ``default`` in :py:func:`tree_select`.

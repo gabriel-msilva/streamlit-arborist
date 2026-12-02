@@ -146,6 +146,7 @@ st.code(
     from streamlit_arborist import tree_select
 
     tree_select(
+        "Channel",
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
@@ -160,9 +161,8 @@ st.code(
 col1, col2 = st.columns(2)
 
 with col1:
-    st.markdown("Interact with the tree view:")
-
     value = tree_select(
+        "Interact with the tree view:",
         data,
         icons=icons,
         open_by_default=open_by_default,
@@ -174,7 +174,6 @@ with col1:
 
 with col2:
     st.markdown("Returned value:")
-
     st.code(repr(value))
 
 st.divider()
@@ -196,6 +195,7 @@ st.code(
     from streamlit_arborist import tree_checkbox
 
     tree_checkbox(
+        "Channels",
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
@@ -211,9 +211,8 @@ st.code(
 col3, col4 = st.columns(2)
 
 with col3:
-    st.markdown("Interact with the checkbox tree:")
-
     value = tree_checkbox(
+        "Interact with the checkbox tree:",
         data,
         icons=icons,
         selection_mode=checkbox_mode,
@@ -226,6 +225,4 @@ with col3:
 
 with col4:
     st.markdown("Returned value:")
-
-    body = json.dumps(value, indent=2)
-    st.code(body)
+    st.code(json.dumps(value, indent=2))

@@ -11,6 +11,7 @@ import {
   renderIcon,
   sharedTreeProps,
   useStableValue,
+  WidgetLabel,
 } from "./shared"
 import styles from "./arborist.module.css"
 
@@ -100,6 +101,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
     <div onKeyDownCapture={handleKeyDown}>
+      <WidgetLabel label={args["label"]} />
       <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
         {renderNode}
       </Tree>

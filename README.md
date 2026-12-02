@@ -45,8 +45,8 @@ data = [
    }
 ]
 
-tree_select(data)
-tree_checkbox(data)
+tree_select("Select a node", data)
+tree_checkbox("Check nodes", data)
 ```
 
 Run Streamlit:

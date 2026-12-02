@@ -25,6 +25,10 @@ Both components share almost all parameters, including appearance and search opt
 Data
 ----
 
+Like other Streamlit widgets, :py:func:`tree_select` and :py:func:`tree_checkbox` take a label
+first, shown above the tree, then the data.
+All other arguments are keyword-only.
+
 The data should be a list of dictionaries, where each dictionary represents a node in the tree.
 Each node should have the following keys:
 
@@ -51,7 +55,7 @@ Each node should have the following keys:
         }
     ]
 
-    tree_select(data)
+    tree_select("Select a node", data)
 
 You may include additional keys in the node's data:
 
@@ -62,14 +66,14 @@ You may include additional keys in the node's data:
         {"id": "2", "name": "Node 2", "description": "This is node 2"}
     ]
 
-    tree_select(data2)
+    tree_select("Select a node", data2)
 
 Change the default key names using ``children_accessor`` and ``id_accessor``.
 
 .. code-block:: python
 
     data3 = [{"key": "A", "contents": [{"key": "A.1"}, {"key": "A.2"}]}]
-    tree_select(data3, children_accessor="contents", id_accessor="key")
+    tree_select("Select a node", data3, children_accessor="contents", id_accessor="key")
 
 Passing different data on a rerun updates the tree.
 Nodes keep their open/closed state as long as their ID does not change.
@@ -82,7 +86,7 @@ The component returns the selected node's ID.
 
 .. code-block:: python
 
-    >>> selected = tree_select(data)
+    >>> selected = tree_select("Select a node", data)
     >>> selected
     '1.1'
 
@@ -96,7 +100,7 @@ Select a node when the tree first renders by passing its ID as ``default``:
 
 .. code-block:: python
 
-    tree_select(data, default="2.1")
+    tree_select("Select a node", data, default="2.1")
 
 Like other Streamlit widgets, ``default`` only sets the starting selection.
 Changing it on a later rerun doesn't change the selection of a widget with a ``key``.
@@ -112,7 +116,7 @@ Selecting an internal node returns its ID too.
 
 .. code-block:: python
 
-    >>> selected = tree_select(data, selection_mode="single-node")
+    >>> selected = tree_select("Select a node", data, selection_mode="single-node")
     >>> selected
     '2'
 
@@ -127,7 +131,7 @@ The component returns the IDs of the selected nodes, in tree order.
 
 .. code-block:: python
 
-    >>> selected = tree_select(data, selection_mode="multi-leaf", default=["1", "2.1"])
+    >>> selected = tree_select("Select a node", data, selection_mode="multi-leaf", default=["1", "2.1"])
     >>> selected
     ['1', '2.1']
 
@@ -144,7 +148,7 @@ partially checked renders as *indeterminate*.
 
     from streamlit_arborist import tree_checkbox
 
-    tree_checkbox(data)
+    tree_checkbox("Check nodes", data)
 
 Row interaction:
 
@@ -177,14 +181,14 @@ cascade with ``cascade``:
 
 .. code-block:: python
 
-    >>> tree_checkbox(data, selection_mode="multi-leaf", default=["2"])
+    >>> tree_checkbox("Check nodes", data, selection_mode="multi-leaf", default=["2"])
     ['2.1', '2.2']
 
 Set the nodes checked when the tree first renders with ``default``:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox(data, default=["1.1"])
+    >>> checked = tree_checkbox("Check nodes", data, default=["1.1"])
     >>> checked
     ['1.1']
 
@@ -193,7 +197,7 @@ superset of what you passed in:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox(data, default=["1"])
+    >>> checked = tree_checkbox("Check nodes", data, default=["1"])
     >>> checked
     ['1', '1.1', '1.2']
 
@@ -213,13 +217,14 @@ parameter.
 
 .. code-block:: python
 
-    tree_select(data, icons={"open": "📂", "closed": "📁", "leaf": "📄"})
+    tree_select("Select a node", data, icons={"open": "📂", "closed": "📁", "leaf": "📄"})
 
 Material Symbols icons are also supported.
 
 .. code-block:: python
 
     tree_select(
+        "Select a node",
         data,
         icons={
             "open": ":material/folder_open:",
@@ -233,6 +238,7 @@ Customize sizes and padding:
 .. code-block:: python
 
     tree_select(
+        "Select a node",
         data,
         row_height=30,
         height=400,
@@ -246,7 +252,7 @@ Add a search term to filter matching names:
 
 .. code-block:: python
 
-    tree_checkbox(data, search_term="Child")
+    tree_checkbox("Check nodes", data, search_term="Child")
 
 
 Combine it with `st.text_input() <https://docs.streamlit.io/develop/api-reference/widgets/st.text_input>`_
@@ -257,4 +263,4 @@ to allow users to search interactively:
     import streamlit as st
 
     search_term = st.text_input("Search term")
-    tree_checkbox(data, search_term=search_term)
+    tree_checkbox("Check nodes", data, search_term=search_term)

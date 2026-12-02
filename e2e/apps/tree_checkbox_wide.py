@@ -12,7 +12,7 @@ if replace_data:
     data[0]["name"] = "Updated data"
     data[0]["children"].append({"id": "new"})
 
-value = tree_checkbox(data, key="tree_checkbox")
+value = tree_checkbox("Tree", data, key="tree_checkbox")
 
 st.caption(f"Value: {value!r}")
 st.caption(f"Reruns: {reruns}")

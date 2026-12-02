@@ -9,4 +9,4 @@ if replace_data:
     data[0]["name"] = "Updated data"
     data[0]["children"].append({"id": "new", "name": "New child"})
 
-tree_select(data, key="tree_select")
+tree_select("Tree", data, key="tree_select")

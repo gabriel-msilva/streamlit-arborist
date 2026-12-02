@@ -11,6 +11,7 @@ import {
   renderIcon,
   sharedTreeProps,
   useStableValue,
+  WidgetLabel,
 } from "./shared"
 import styles from "./arborist.module.css"
 
@@ -73,17 +74,20 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   )
 
   return (
-    <Tree
-      {...sharedTreeProps(args)}
-      ref={treeRef}
-      data={data}
-      disableMultiSelection={!isMulti}
-      disableSelect={selectInternalNodes ? false : isInternal}
-      onSelect={handleSelect}
-      onActivate={handleActivate}
-    >
-      {renderNode}
-    </Tree>
+    <div>
+      <WidgetLabel label={args["label"]} />
+      <Tree
+        {...sharedTreeProps(args)}
+        ref={treeRef}
+        data={data}
+        disableMultiSelection={!isMulti}
+        disableSelect={selectInternalNodes ? false : isInternal}
+        onSelect={handleSelect}
+        onActivate={handleActivate}
+      >
+        {renderNode}
+      </Tree>
+    </div>
   )
 }
 

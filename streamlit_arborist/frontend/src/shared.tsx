@@ -34,6 +34,8 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
 // Props that both trees pass to react-arborist.
 export function sharedTreeProps(args: Record<string, any>) {
   return {
+    // The visible label is hidden from screen readers, like Streamlit's widget labels.
+    "aria-label": args["label"],
     // Sizes
     rowHeight: args["row_height"],
     overscanCount: args["overscan_count"],
@@ -70,6 +72,15 @@ export interface Icons {
   open: string
   closed: string
   leaf: string
+}
+
+// Styled like Streamlit's widget labels.
+export function WidgetLabel({ label }: { label: string }) {
+  return (
+    <label className={styles.widgetLabel} aria-hidden="true">
+      {label}
+    </label>
+  )
 }
 
 // Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.

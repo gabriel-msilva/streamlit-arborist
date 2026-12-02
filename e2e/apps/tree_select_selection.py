@@ -10,7 +10,7 @@ if rename_child:
     data[0]["children"][0]["name"] = "Renamed child"
 
 default = None if change_default else "child"
-value = tree_select(data, default=default, key="tree_select")
+value = tree_select("Tree", data, default=default, key="tree_select")
 
 # The value from the first run, before the frontend sends any state.
 st.session_state.setdefault("first_value", value)

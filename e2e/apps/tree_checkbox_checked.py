@@ -5,7 +5,7 @@ from streamlit_arborist import tree_checkbox
 # Tree order differs from alphabetical order.
 data = [{"id": "parent", "children": [{"id": "b"}, {"id": "a"}]}, {"id": "other"}]
 
-value = tree_checkbox(data, default=["parent"], key="tree_checkbox")
+value = tree_checkbox("Tree", data, default=["parent"], key="tree_checkbox")
 
 # The value from the first run, before the frontend sends any state.
 st.session_state.setdefault("first_value", value)
