@@ -20,7 +20,7 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 
 - Update the signature and docstring in [`__init__.py`](./streamlit_arborist/__init__.py),
   the `data` passed to the component,
-  and `args["snake_case_name"]` in `TreeView.tsx` or `TreeCheckbox.tsx`.
+  and `args["snake_case_name"]` in `TreeSelect.tsx` or `TreeCheckbox.tsx`.
 - Keep parameters shared by both components in sync,
   and pass shared react-arborist props in `sharedTreeProps()` in `shared.tsx`.
 - Add an end-to-end test, and an example to [usage.rst](./docs/usage.rst) if useful.
@@ -39,9 +39,9 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 - Run `mise run frontend:build` after frontend changes, or the tests use stale assets.
 - Test Python logic, like validation and cascading, with unit tests in [tests/](./tests/).
 - In end-to-end tests, pass the component's arguments to `open_app()`,
-  like [test_tree_view.py](./e2e/test_tree_view.py).
+  like [test_tree_select.py](./e2e/test_tree_select.py).
   Add a small app to `e2e/apps/` only for scenarios that rerun the app,
-  like [test_tree_view_data.py](./e2e/test_tree_view_data.py).
+  like [test_tree_select_data.py](./e2e/test_tree_select_data.py).
   See [Writing end-to-end tests](./CONTRIBUTING.md#writing-end-to-end-tests).
 - Locate elements with [helpers.py](./e2e/helpers.py), by label or text, never by position.
 - Wait with `expect()`, never with `wait_for_timeout()` or `time.sleep()`.
