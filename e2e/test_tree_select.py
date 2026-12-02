@@ -251,3 +251,66 @@ def test_that_default_selects_internal_node_if_allowed(page: Page, open_app):
 
     expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "true")
     expect_value(page, "3")
+
+
+def test_that_multi_mode_click_replaces_selection(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-node")
+
+    row(page, "Unread").click()
+    row(page, "Threads").click()
+
+    expect_value(page, ["2"])
+
+
+def test_that_multi_mode_ctrl_click_adds_and_removes(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-node")
+
+    row(page, "Random").click()
+    row(page, "Unread").click(modifiers=["ControlOrMeta"])
+    row(page, "Chat Rooms").click(modifiers=["ControlOrMeta"])
+
+    # In tree order, not click order
+    expect_value(page, ["1", "3", "c2"])
+
+    row(page, "Unread").click(modifiers=["ControlOrMeta"])
+
+    expect_value(page, ["3", "c2"])
+
+
+def test_that_multi_leaf_shift_click_selects_leaves_in_range(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-leaf")
+
+    row(page, "Unread").click()
+    row(page, "General").click(modifiers=["Shift"])
+
+    # Chat Rooms is in the range, but internal nodes can't be selected
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "false")
+    expect_value(page, ["1", "2", "c1"])
+
+
+def test_that_multi_leaf_internal_node_click_toggles_open(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-leaf")
+    chat_rooms = row(page, "Chat Rooms")
+
+    chat_rooms.click()
+
+    expect(chat_rooms).to_have_attribute("aria-expanded", "false")
+    expect_value(page, [])
+
+
+def test_that_multi_mode_default_selects_nodes(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-node", default=["c2", "1"])
+
+    expect(row(page, "Unread")).to_have_attribute("aria-selected", "true")
+    expect(row(page, "Random")).to_have_attribute("aria-selected", "true")
+    expect_value(page, ["1", "c2"])
+
+
+def test_that_multi_mode_loading_doesnt_rerun_app(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-node", default=["1"])
+
+    row(page, "Threads").click(modifiers=["ControlOrMeta"])
+
+    # The click is the second run, after the first one that loaded the app.
+    expect_value(page, ["1", "2"])
+    expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()

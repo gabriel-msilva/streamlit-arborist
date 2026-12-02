@@ -1,4 +1,5 @@
 import reprlib
+from collections.abc import Iterable
 
 from streamlit.string_util import validate_icon_or_emoji
 
@@ -57,6 +58,26 @@ def validate_selection_mode(selection_mode: str, valid: tuple[str, ...]) -> None
         )
 
 
+def normalize_default(default: str | Iterable[str] | None, is_multi: bool) -> list[str]:
+    if default is None:
+        return []
+
+    if is_multi:
+        if isinstance(default, str):
+            raise TypeError(
+                "In the `multi-` modes, `default` must be a list of IDs, not a string."
+            )
+
+        return list(default)
+
+    if not isinstance(default, str):
+        raise TypeError(
+            f"In the `single-` modes, `default` must be one ID, not {type(default).__name__}."
+        )
+
+    return [default]
+
+
 def validate_selection(
     selection: str | None,
     nodes_by_id: dict[str, dict],
@@ -71,7 +92,7 @@ def validate_selection(
     if is_internal and not selection_mode.endswith("-node"):
         raise ValueError(
             f"Selection {selection!r} is an internal node."
-            ' Use `selection_mode="single-node"` to select it.'
+            f' Use `selection_mode="{selection_mode.replace("-leaf", "-node")}"` to select it.'
         )
 
 

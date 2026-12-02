@@ -76,16 +76,26 @@ with st.sidebar:
         help='Use `selection_mode="single-node"`: click the chevron to open or close,'
         " click the row to select, or double-click the row to select and open or close.",
     )
-    selection_mode = "single-node" if select_internal_nodes else "single-leaf"
+
+    select_multiple_nodes = st.checkbox(
+        "Select multiple nodes",
+        value=False,
+        help="Use the `multi-` modes: click to select a node, Ctrl-click (Cmd-click on"
+        " macOS) to add or remove one, or Shift-click to select a range.",
+    )
+
+    if select_multiple_nodes:
+        selection_mode = "multi-node" if select_internal_nodes else "multi-leaf"
+    else:
+        selection_mode = "single-node" if select_internal_nodes else "single-leaf"
 
     default = st.selectbox(
         "Default",
-        options=extract_ids(
-            data, include_internal_nodes=selection_mode == "single-node"
-        ),
+        options=extract_ids(data, include_internal_nodes=select_internal_nodes),
         index=None,
         help="The node id to select and scroll to when the tree first renders.",
     )
+    tree_default = [default] if select_multiple_nodes and default else default
 
     checked = st.multiselect(
         "Checked",
@@ -125,7 +135,7 @@ st.code(
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
-        default={default!r},
+        default={tree_default!r},
         selection_mode={selection_mode!r},
         search_term={search_term!r},
         height=300,
@@ -142,7 +152,7 @@ with col1:
         data,
         icons=icons,
         open_by_default=open_by_default,
-        default=default,
+        default=tree_default,
         selection_mode=selection_mode,
         search_term=search_term,
         height=300,

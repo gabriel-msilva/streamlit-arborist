@@ -3,9 +3,11 @@ import React, { useEffect, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import {
+  arraysEqual,
   Chevron,
   ComponentProps,
   Icons,
+  inTreeOrder,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -130,22 +132,6 @@ function cascadeUp(
       indeterminate.add(parent.id)
     }
   }
-}
-
-function inTreeOrder(ids: Set<string>, root: NodeApi<any>): string[] {
-  const result: string[] = []
-  const visit = (node: NodeApi<any>) => {
-    if (ids.has(node.id)) result.push(node.id)
-    node.children?.forEach(visit)
-  }
-
-  root.children?.forEach(visit)
-
-  return result
-}
-
-function arraysEqual(a: string[], b: string[]): boolean {
-  return a.length === b.length && a.every((value, i) => value === b[i])
 }
 
 interface NodeRowProps {

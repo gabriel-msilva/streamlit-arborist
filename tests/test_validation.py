@@ -78,3 +78,20 @@ def test_that_tree_select_raises_on_internal_default(children: list[dict]):
 def test_that_tree_select_raises_on_invalid_selection_mode():
     with pytest.raises(ValueError, match="Invalid `selection_mode`: 'invalid-mode'"):
         tree_select([{"id": "1"}], selection_mode="invalid-mode")  # ty: ignore[invalid-argument-type]
+
+
+def test_that_tree_select_raises_on_internal_default_in_multi_leaf_mode():
+    data = [{"id": "parent", "children": [{"id": "child"}]}]
+
+    with pytest.raises(ValueError, match="'parent' is an internal node.*multi-node"):
+        tree_select(data, selection_mode="multi-leaf", default=["child", "parent"])
+
+
+def test_that_tree_select_raises_on_single_default_in_multi_mode():
+    with pytest.raises(TypeError, match="list of IDs"):
+        tree_select([{"id": "1"}], selection_mode="multi-node", default="1")
+
+
+def test_that_tree_select_raises_on_list_default_in_single_mode():
+    with pytest.raises(TypeError, match="one ID"):
+        tree_select([{"id": "1"}], selection_mode="single-node", default=["1"])  # ty: ignore[invalid-argument-type]

@@ -1,5 +1,5 @@
 import functools
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from typing import Literal
 
 import streamlit.components.v2
@@ -8,6 +8,7 @@ from streamlit.elements.lib.utils import Key
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
 from streamlit_arborist._validation import (
     index_nodes,
+    normalize_default,
     normalize_icons,
     validate_selection,
     validate_selection_mode,
@@ -48,15 +49,17 @@ def tree_select(
     id_accessor: str = "id",
     open_by_default: bool = True,
     # Selection
-    selection_mode: Literal["single-leaf", "single-node"] = "single-leaf",
-    default: str | None = None,
+    selection_mode: Literal[
+        "single-leaf", "single-node", "multi-leaf", "multi-node"
+    ] = "single-leaf",
+    default: str | Iterable[str] | None = None,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
     # Streamlit
     key: Key | None = None,
     on_change: Callable[..., None] | None = None,
-) -> dict | None:
+) -> str | list[str] | None:
     """
     Display a tree to select a node.
 
@@ -122,18 +125,25 @@ def tree_select(
     open_by_default : bool, default True
         Whether all nodes should be open when rendered.
 
-    selection_mode : {"single-leaf", "single-node"}, default "single-leaf"
-        Which nodes the user can select:
+    selection_mode : {"single-leaf", "single-node", "multi-leaf", "multi-node"}, default "single-leaf"
+        How many nodes the user can select, and which:
 
         - ``"single-leaf"``: one leaf node.
-          Clicking an internal node only opens or closes it.
         - ``"single-node"``: one node, leaf or internal.
-          Click an internal node's chevron to open or close it, click its row to select it,
-          or double-click its row to do both.
+        - ``"multi-leaf"``: any number of leaf nodes.
+        - ``"multi-node"``: any number of nodes, leaf or internal.
 
-    default : str, optional
-        The ID of the node to select and scroll to when the widget first renders.
-        It must be a leaf node, unless `selection_mode` is ``"single-node"``.
+        In the ``-leaf`` modes, clicking an internal node only opens or closes it.
+        In the ``-node`` modes, click an internal node's chevron to open or close it, click its
+        row to select it, or double-click its row to do both.
+
+        In the ``multi-`` modes, selection works like a file explorer: click to select one node,
+        Ctrl-click (Cmd-click on macOS) to add or remove a node, and Shift-click to select a range.
+
+    default : str or list of str, optional
+        The ID of the node to select when the widget first renders, or a list of IDs in the
+        ``multi-`` modes.
+        The nodes must be leaves, unless `selection_mode` is a ``-node`` mode.
         Like other Streamlit widgets, changing it doesn't change the selection of a widget
         with a `key`.
 
@@ -157,8 +167,9 @@ def tree_select(
 
     Returns
     -------
-    str or None
-        The ID of the selected node, or `None` if no node is selected.
+    str, list of str or None
+        In the ``single-`` modes, the ID of the selected node, or `None` if no node is selected.
+        In the ``multi-`` modes, the IDs of the selected nodes, in tree order.
 
     Examples
     --------
@@ -196,8 +207,17 @@ def tree_select(
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
-    validate_selection_mode(selection_mode, ("single-leaf", "single-node"))
-    validate_selection(default, nodes_by_id, children_accessor, selection_mode)
+    validate_selection_mode(
+        selection_mode, ("single-leaf", "single-node", "multi-leaf", "multi-node")
+    )
+    is_multi = selection_mode.startswith("multi-")
+
+    default_ids = normalize_default(default, is_multi)
+    for node_id in default_ids:
+        validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
+
+    # In tree order, like the frontend sends them, and without IDs not in `data`.
+    default_ids = [node_id for node_id in nodes_by_id if node_id in set(default_ids)]
 
     icons = normalize_icons(icons or {})
 
@@ -220,7 +240,7 @@ def tree_select(
             "id_accessor": id_accessor,
             "open_by_default": open_by_default,
             # Selection
-            "default": default,
+            "default": default_ids,
             "selection_mode": selection_mode,
             # Open State
             "initial_open_state": initial_open_state,
@@ -229,15 +249,19 @@ def tree_select(
         },
         # Streamlit
         key=key,
-        default={"selected": default},
-        on_selected_change=on_change or _noop,
+        default={"selection": default_ids},
+        on_selection_change=on_change or _noop,
     )
 
     # The result is empty when there's no script run context.
-    selected_id = result.get("selected", default)
+    # The frontend may not have sent the selection for changed `data` yet, so drop unknown IDs.
+    selection = set(result.get("selection", default_ids))
+    selected_ids = [node_id for node_id in nodes_by_id if node_id in selection]
 
-    # The frontend may not have sent the selection for changed `data` yet.
-    return selected_id if selected_id in nodes_by_id else None
+    if is_multi:
+        return selected_ids
+
+    return selected_ids[0] if selected_ids else None
 
 
 def tree_checkbox(

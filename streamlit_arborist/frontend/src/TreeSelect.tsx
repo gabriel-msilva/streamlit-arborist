@@ -1,11 +1,13 @@
 import clsx from "clsx"
-import React, { useRef, useState } from "react"
-import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
+import React, { useEffect, useRef, useState } from "react"
+import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import {
+  arraysEqual,
   Chevron,
   ComponentProps,
   Icons,
+  inTreeOrder,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -15,7 +17,9 @@ import styles from "./arborist.module.css"
 function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
-  const selectInternalNodes = (args["selection_mode"] as string).endsWith("-node")
+  const selectionMode = args["selection_mode"] as string
+  const isMulti = selectionMode.startsWith("multi-")
+  const selectInternalNodes = selectionMode.endsWith("-node")
 
   // Like react-arborist, nodes with a children list are internal, even an empty one.
   const isInternal = (nodeData: any) =>
@@ -26,20 +30,39 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
     if (node.isInternal && !selectInternalNodes) node.toggle()
   }
 
+  const treeRef = useRef<TreeApi<any> | undefined>(undefined)
+
   // Like Streamlit widgets, `default` only sets the starting selection.
-  const [initialSelection] = useState<string | undefined>(args["default"] ?? undefined)
+  // Python sends it in tree order.
+  const [initialSelection] = useState<string[]>(() => args["default"] ?? [])
 
   // Python starts from `default`, so only send changes from it to avoid reruns.
-  const selectedRef = useRef<string | null>(initialSelection ?? null)
-  const handleSelect = (nodes: NodeApi<any>[]) => {
-    // An empty list means nothing is selected.
-    const selected = nodes[0]?.id ?? null
+  const sentRef = useRef<string[]>(initialSelection)
 
-    if (selected !== selectedRef.current) {
-      selectedRef.current = selected
-      setStateValue("selected", selected)
+  // react-arborist sets its own selection while it mounts, before `default` is applied.
+  const readyRef = useRef(false)
+
+  const handleSelect = (nodes: NodeApi<any>[]) => {
+    const root = treeRef.current?.root
+    if (!readyRef.current || !root) return
+
+    const value = inTreeOrder(new Set(nodes.map((node) => node.id)), root)
+    if (!arraysEqual(value, sentRef.current)) {
+      sentRef.current = value
+      setStateValue("selection", value)
     }
   }
+
+  useEffect(() => {
+    readyRef.current = true
+
+    const tree = treeRef.current
+    const last = initialSelection.at(-1)
+    if (!tree || last === undefined) return
+
+    tree.setSelection({ ids: initialSelection, anchor: last, mostRecent: last })
+    tree.scrollTo(initialSelection[0])
+  }, [initialSelection])
 
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
     <NodeRow
@@ -52,9 +75,10 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   return (
     <Tree
       {...sharedTreeProps(args)}
+      ref={treeRef}
       data={data}
+      disableMultiSelection={!isMulti}
       disableSelect={selectInternalNodes ? false : isInternal}
-      selection={initialSelection}
       onSelect={handleSelect}
       onActivate={handleActivate}
     >

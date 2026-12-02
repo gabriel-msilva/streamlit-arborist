@@ -116,6 +116,21 @@ Selecting an internal node returns its ID too.
     >>> selected
     '2'
 
+Set ``selection_mode`` to ``"multi-leaf"`` or ``"multi-node"`` to select several nodes, like in a
+file explorer:
+
+- Click a node to select only that node.
+- Ctrl-click (Cmd-click on macOS) a node to add it to or remove it from the selection.
+- Shift-click a node to select the range from the last selected node.
+
+The component returns the IDs of the selected nodes, in tree order.
+
+.. code-block:: python
+
+    >>> selected = tree_select(data, selection_mode="multi-leaf", default=["1", "2.1"])
+    >>> selected
+    ['1', '2.1']
+
 Checkbox multi-selection (``tree_checkbox``)
 --------------------------------------------
 

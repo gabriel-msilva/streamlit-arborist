@@ -15,6 +15,10 @@ Enhancements
 * Migrated :py:func:`tree_select` and :py:func:`tree_checkbox` to Streamlit's `custom components v2
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
+* Added the ``"multi-leaf"`` and ``"multi-node"`` selection modes to :py:func:`tree_select`, to
+  select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
+  Shift-click.
+  They return a list of IDs.
 
 API changes
 ~~~~~~~~~~~
@@ -27,7 +31,8 @@ API changes
   doesn't change the selection of a widget with a ``key``.
 * :py:func:`tree_select` returns the selected node's ID instead of its data.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
-  For :py:func:`tree_select`, it has the selected node's ID under ``"selected"``.
+  For :py:func:`tree_select`, it has the list of selected IDs under ``"selection"``, in every
+  ``selection_mode``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
   The functions still return the value itself.
 * Node IDs must be strings.
