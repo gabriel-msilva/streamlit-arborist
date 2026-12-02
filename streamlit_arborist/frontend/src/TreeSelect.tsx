@@ -59,10 +59,16 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
 
     const tree = treeRef.current
     const last = initialSelection.at(-1)
-    if (!tree || last === undefined) return
+    if (tree && last !== undefined) {
+      tree.setSelection({ ids: initialSelection, anchor: last, mostRecent: last })
+      tree.scrollTo(initialSelection[0])
+    }
 
-    tree.setSelection({ ids: initialSelection, anchor: last, mostRecent: last })
-    tree.scrollTo(initialSelection[0])
+    // When remounted, like StrictMode does in development, react-arborist sets its own
+    // selection again before this effect applies `default` again.
+    return () => {
+      readyRef.current = false
+    }
   }, [initialSelection])
 
   const renderNode = (rendererProps: NodeRendererProps<any>) => (
