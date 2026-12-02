@@ -29,3 +29,9 @@ def test_that_changing_default_keeps_selection(page: Page, open_app):
     expect(page.get_by_text("Change default")).to_be_checked()
     expect(row(page, "Child")).to_have_attribute("aria-selected", "true")
     expect_value(page, "child")
+
+
+def test_that_state_holds_the_selection(page: Page, open_app):
+    open_app()
+
+    expect_value(page, {"selection": ["child"]}, label="State")

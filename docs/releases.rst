@@ -30,10 +30,9 @@ API changes
   Like other Streamlit widgets, it only sets the starting selection: changing it on a later rerun
   doesn't change the selection of a widget with a ``key``.
 * :py:func:`tree_select` returns the selected node's ID instead of its data.
+* Replaced ``checked`` with ``default`` in :py:func:`tree_checkbox`.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
-  For :py:func:`tree_select`, it has the list of selected IDs under ``"selection"``, in every
-  ``selection_mode``.
-  For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
+  It has the list of selected or checked IDs under ``"selection"``, in every ``selection_mode``.
   The functions still return the value itself.
 * Node IDs must be strings.
   :py:func:`tree_select` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
@@ -60,7 +59,7 @@ Bug fixes
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` showing empty labels for nodes without a
   ``name`` when ``id_accessor`` isn't ``"id"``.
 * Fixed :py:func:`tree_select` returning ``None`` on the first run when ``default`` is set.
-* Fixed :py:func:`tree_checkbox` returning ``checked`` as passed on the first run, without the
+* Fixed :py:func:`tree_checkbox` returning ``default`` as passed on the first run, without the
   cascaded IDs.
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.

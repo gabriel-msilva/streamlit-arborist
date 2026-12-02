@@ -18,14 +18,14 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
 
-  // Python sends `checked` cascaded and in tree order, with its indeterminate nodes.
-  const seed = useStableValue(args["checked"] as string[])
+  // Python sends `default` cascaded and in tree order, with its indeterminate nodes.
+  const seed = useStableValue(args["default"] as string[])
   const seedIndeterminate = useStableValue(args["indeterminate"] as string[])
 
   const [checked, setChecked] = useState(() => new Set(seed))
   const [indeterminate, setIndeterminate] = useState(() => new Set(seedIndeterminate))
 
-  // Reset to `checked` when `data` changes, but not when only `checked` changes,
+  // Reset to `default` when `data` changes, but not when only `default` changes,
   // so reruns don't overwrite the user's checks.
   const [prevData, setPrevData] = useState(data)
   if (data !== prevData) {
@@ -36,7 +36,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
 
   const treeRef = useRef<TreeApi<any> | undefined>(undefined)
 
-  // Python starts from `checked`, so only send changes from it to avoid reruns.
+  // Python starts from `default`, so only send changes from it to avoid reruns.
   const sentRef = useRef<string[]>(seed)
   useEffect(() => {
     const root = treeRef.current?.root
@@ -45,7 +45,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
     const value = inTreeOrder(checked, root)
     if (!arraysEqual(value, sentRef.current)) {
       sentRef.current = value
-      setStateValue("checked", value)
+      setStateValue("selection", value)
     }
   }, [checked, setStateValue])
 

@@ -47,15 +47,15 @@ def test_that_returns_empty_list_by_default(page: Page, open_app):
     expect_value(page, [])
 
 
-def test_that_checked_leaf_is_checked(page: Page, open_app):
-    open_app(data=DATA, checked=["c1"])
+def test_that_default_leaf_is_checked(page: Page, open_app):
+    open_app(data=DATA, default=["c1"])
 
     expect(checkbox(page, "c1")).to_be_checked()
     expect_value(page, ["c1"])
 
 
-def test_that_checked_parent_cascades_down(page: Page, open_app):
-    open_app(data=DATA, checked=["3"])
+def test_that_default_parent_cascades_down(page: Page, open_app):
+    open_app(data=DATA, default=["3"])
 
     for node_id in CHAT_ROOMS:
         expect(checkbox(page, node_id)).to_be_checked()
@@ -64,7 +64,7 @@ def test_that_checked_parent_cascades_down(page: Page, open_app):
 
 
 def test_that_partly_checked_parent_is_indeterminate(page: Page, open_app):
-    open_app(data=DATA, checked=["c1"])
+    open_app(data=DATA, default=["c1"])
 
     expect(checkbox(page, "3")).not_to_be_checked()
     expect(checkbox(page, "3")).to_have_js_property("indeterminate", True)
@@ -83,7 +83,7 @@ def test_that_checking_parent_cascades_down(page: Page, open_app):
 
 
 def test_that_unchecking_child_makes_parent_indeterminate(page: Page, open_app):
-    open_app(data=DATA, checked=["3"])
+    open_app(data=DATA, default=["3"])
 
     checkbox(page, "c1").click()
 
@@ -94,7 +94,7 @@ def test_that_unchecking_child_makes_parent_indeterminate(page: Page, open_app):
 
 
 def test_that_unchecking_all_children_unchecks_parent(page: Page, open_app):
-    open_app(data=DATA, checked=["3"])
+    open_app(data=DATA, default=["3"])
 
     for node_id in ("c1", "c2", "c3"):
         checkbox(page, node_id).click()
@@ -272,13 +272,13 @@ def test_that_labels_default_to_id_accessor(page: Page, open_app):
 
 
 @pytest.mark.parametrize(
-    "checked, expected",
+    "default, expected",
     [([], ["1"]), (["3"], ["1", *CHAT_ROOMS])],
 )
 def test_that_loading_doesnt_rerun_app(
-    page: Page, open_app, checked: list[str], expected: list[str]
+    page: Page, open_app, default: list[str], expected: list[str]
 ):
-    open_app(data=DATA, checked=checked)
+    open_app(data=DATA, default=default)
 
     row(page, "Unread").click()
 

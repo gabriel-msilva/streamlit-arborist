@@ -281,7 +281,7 @@ def tree_checkbox(
     id_accessor: str = "id",
     open_by_default: bool = True,
     # Selection
-    checked: list[str] | None = None,
+    default: Iterable[str] | None = None,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
@@ -358,12 +358,13 @@ def tree_checkbox(
     open_by_default : bool, default True
         Whether all nodes should be open when rendered.
 
-    checked : list of str, optional
-        Initial set of checked node IDs.
+    default : list of str, optional
+        The IDs of the nodes to check when the widget first renders.
         Checking an internal node checks itself *and* all children.
 
-        Passing a different list on subsequent re-runs does not overwrite frontend state.
-        Passing different `data` resets the checked state to `checked`.
+        Like other Streamlit widgets, changing it doesn't change the checked nodes of a widget
+        with a `key`.
+        Passing different `data` resets the checked nodes to `default`.
 
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open
@@ -405,15 +406,15 @@ def tree_checkbox(
     ... ]
     >>> tree_checkbox(data)
 
-    Including an internal node in the checked list also cascades down to its children:
+    Including an internal node in `default` also cascades down to its children:
 
-    >>> tree_checkbox(data, checked=["1"])
+    >>> tree_checkbox(data, default=["1"])
     ['1', '1.1', '1.2']
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
     icons = normalize_icons(icons or {})
 
-    cascaded = cascade_checked(data, checked or [], id_accessor, children_accessor)
+    cascaded = cascade_checked(data, default or [], id_accessor, children_accessor)
     checked = [node_id for node_id in nodes_by_id if node_id in cascaded]
     indeterminate = find_indeterminate(data, cascaded, id_accessor, children_accessor)
 
@@ -436,7 +437,7 @@ def tree_checkbox(
             "id_accessor": id_accessor,
             "open_by_default": open_by_default,
             # Selection
-            "checked": checked,
+            "default": checked,
             "indeterminate": sorted(indeterminate),
             # Open State
             "initial_open_state": initial_open_state,
@@ -445,13 +446,13 @@ def tree_checkbox(
         },
         # Streamlit
         key=key,
-        default={"checked": checked},
-        on_checked_change=on_change or _noop,
+        default={"selection": checked},
+        on_selection_change=on_change or _noop,
     )
 
     # The result is empty when there's no script run context.
     # The frontend may not have sent the IDs for changed `data` yet, so drop unknown IDs.
-    result_checked = set(result.get("checked", checked))
+    result_checked = set(result.get("selection", checked))
 
     return [node_id for node_id in nodes_by_id if node_id in result_checked]
 

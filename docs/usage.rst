@@ -154,11 +154,11 @@ Row interaction:
 - Double-click an internal row to toggle the check *and* open/close in one gesture.
 - Press space on a focused row to toggle the check via the keyboard.
 
-Set the initial checked state with the ``checked`` argument:
+Set the nodes checked when the tree first renders with ``default``:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox(data, checked=["1.1"])
+    >>> checked = tree_checkbox(data, default=["1.1"])
     >>> checked
     ['1.1']
 
@@ -167,17 +167,17 @@ superset of what you passed in:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox(data, checked=["1"])
+    >>> checked = tree_checkbox(data, default=["1"])
     >>> checked
     ['1', '1.1', '1.2']
 
 .. note::
 
-    The ``checked`` argument is applied only on the initial render.
-    Passing a different list on subsequent Streamlit reruns does not overwrite the user's interactive state.
-    To reset the widget, pass a new ``key``.
+    Like other Streamlit widgets, ``default`` only sets the starting checked nodes.
+    Passing a different list on a later rerun doesn't change the checked nodes of a widget with a
+    ``key``.
 
-    Passing different ``data`` resets the checked state to ``checked``.
+    Passing different ``data`` resets the checked nodes to ``default``.
 
 Appearance
 ----------

@@ -17,3 +17,4 @@ st.session_state.setdefault("first_value", value)
 
 st.caption(f"First value: {st.session_state.first_value!r}")
 st.caption(f"Value: {value!r}")
+st.caption(f"State: {st.session_state.tree_select!r}")

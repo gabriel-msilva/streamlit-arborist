@@ -98,10 +98,11 @@ with st.sidebar:
     tree_default = [default] if select_multiple_nodes and default else default
 
     checked = st.multiselect(
-        "Checked",
+        "Checked by default",
         options=extract_ids(data, include_internal_nodes=True),
         default=[],
-        help="A list of node ids to check when rendered. Checking an internal node cascades down to its children.",
+        help="Node ids to check when the tree first renders."
+        " Checking an internal node cascades down to its children.",
     )
 
     search_term = st.text_input(
@@ -184,7 +185,7 @@ st.code(
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
-        checked={checked!r},
+        default={checked!r},
         search_term={search_term!r},
         height=300,
     )
@@ -199,7 +200,7 @@ with col3:
     value = tree_checkbox(
         data,
         icons=icons,
-        checked=checked,
+        default=checked,
         open_by_default=open_by_default,
         search_term=search_term,
         height=300,
