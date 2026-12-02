@@ -49,21 +49,29 @@ def index_nodes(
     return nodes_by_id
 
 
+def validate_selection_mode(selection_mode: str, valid: tuple[str, ...]) -> None:
+    if selection_mode not in valid:
+        raise ValueError(
+            f"Invalid `selection_mode`: {selection_mode!r}."
+            f" Use one of {', '.join(map(repr, valid))}."
+        )
+
+
 def validate_selection(
     selection: str | None,
     nodes_by_id: dict[str, dict],
     children_accessor: str,
-    select_internal_nodes: bool,
+    selection_mode: str,
 ) -> None:
     node = nodes_by_id.get(selection) if selection is not None else None
 
     # react-arborist considers a node with a children list internal, even an empty one.
     is_internal = node is not None and node.get(children_accessor) is not None
 
-    if is_internal and not select_internal_nodes:
+    if is_internal and not selection_mode.endswith("-node"):
         raise ValueError(
             f"Selection {selection!r} is an internal node."
-            " Set `select_internal_nodes=True` to select it."
+            ' Use `selection_mode="single-node"` to select it.'
         )
 
 

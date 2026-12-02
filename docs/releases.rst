@@ -20,6 +20,8 @@ API changes
 ~~~~~~~~~~~
 
 * Renamed ``tree_view`` to :py:func:`tree_select`.
+* Replaced ``select_internal_nodes`` with ``selection_mode`` in :py:func:`tree_select`:
+  ``"single-leaf"`` (the default) or ``"single-node"`` instead of ``False`` or ``True``.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
   For :py:func:`tree_select`, it has the selected node's ID under ``"selected"``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
@@ -31,11 +33,11 @@ API changes
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
 * Internal nodes have a chevron to open or close them, in :py:func:`tree_select` as in
   :py:func:`tree_checkbox`.
-  With ``select_internal_nodes=True``, the chevron replaces the icon as the control to open or
+  With ``selection_mode="single-node"``, the chevron replaces the icon as the control to open or
   close a node, clicking anywhere in the row selects it, and double-clicking the row also opens or
   closes it.
 * :py:func:`tree_select` raises :py:exc:`ValueError` if ``selection`` is an internal node and
-  ``select_internal_nodes`` is ``False``, instead of selecting it.
+  ``selection_mode`` is ``"single-leaf"``, instead of selecting it.
 
 Dependencies
 ~~~~~~~~~~~~

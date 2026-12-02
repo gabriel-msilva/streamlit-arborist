@@ -98,7 +98,7 @@ Programmatically select a node by passing its *id*:
 
     tree_select(data, selection="2.1")
 
-Set ``select_internal_nodes=True`` to allow the selection of internal nodes.
+Set ``selection_mode="single-node"`` to allow the selection of internal nodes.
 The behavior of internal nodes changes:
 
 - Click the chevron to open or close it
@@ -109,7 +109,7 @@ Selecting an internal node returns the node's data, including the ``children`` k
 
 .. code-block:: python
 
-    >>> selected = tree_select(data, select_internal_nodes=True)
+    >>> selected = tree_select(data, selection_mode="single-node")
     >>> selected
     {
         "id": "2",

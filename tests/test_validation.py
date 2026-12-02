@@ -71,5 +71,10 @@ def test_that_components_validate_data(component):
 def test_that_tree_select_raises_on_internal_selection(children: list[dict]):
     data = [{"id": "parent", "children": children}]
 
-    with pytest.raises(ValueError, match="'parent' is an internal node"):
+    with pytest.raises(ValueError, match="'parent' is an internal node.*single-node"):
         tree_select(data, selection="parent")
+
+
+def test_that_tree_select_raises_on_invalid_selection_mode():
+    with pytest.raises(ValueError, match="Invalid `selection_mode`: 'invalid-mode'"):
+        tree_select([{"id": "1"}], selection_mode="invalid-mode")  # ty: ignore[invalid-argument-type]

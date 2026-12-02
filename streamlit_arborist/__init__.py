@@ -1,5 +1,6 @@
 import functools
 from collections.abc import Callable
+from typing import Literal
 
 import streamlit.components.v2
 from streamlit.elements.lib.utils import Key
@@ -9,6 +10,7 @@ from streamlit_arborist._validation import (
     index_nodes,
     normalize_icons,
     validate_selection,
+    validate_selection_mode,
 )
 from streamlit_arborist._version import get_version_dict
 
@@ -46,8 +48,8 @@ def tree_select(
     id_accessor: str = "id",
     open_by_default: bool = True,
     # Selection
+    selection_mode: Literal["single-leaf", "single-node"] = "single-leaf",
     selection: str | None = None,
-    select_internal_nodes: bool = False,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
@@ -120,18 +122,19 @@ def tree_select(
     open_by_default : bool, default True
         Whether all nodes should be open when rendered.
 
+    selection_mode : {"single-leaf", "single-node"}, default "single-leaf"
+        Which nodes the user can select:
+
+        - ``"single-leaf"``: one leaf node.
+          Clicking an internal node only opens or closes it.
+        - ``"single-node"``: one node, leaf or internal.
+          Click an internal node's chevron to open or close it, click its row to select it,
+          or double-click its row to do both.
+
     selection : str, optional
         The node `id` to select and scroll when rendered.
         Until the user selects another node, the component returns this node.
-        It must be a leaf node, unless `select_internal_nodes` is True.
-
-    select_internal_nodes : bool, default False
-        If False, clicking an internal node only opens or closes it.
-        If True, internal (non-leaf) nodes can be selected:
-
-        - Click the chevron to open or close it
-        - Click the row to select it
-        - Double-click the row to select it and open or close it
+        It must be a leaf node, unless `selection_mode` is ``"single-node"``.
 
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open
@@ -192,7 +195,10 @@ def tree_select(
     >>> tree_select(data)
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
-    validate_selection(selection, nodes_by_id, children_accessor, select_internal_nodes)
+
+    validate_selection_mode(selection_mode, ("single-leaf", "single-node"))
+    validate_selection(selection, nodes_by_id, children_accessor, selection_mode)
+
     icons = normalize_icons(icons or {})
 
     result = _get_component()(
@@ -215,7 +221,7 @@ def tree_select(
             "open_by_default": open_by_default,
             # Selection
             "selection": selection,
-            "select_internal_nodes": select_internal_nodes,
+            "selection_mode": selection_mode,
             # Open State
             "initial_open_state": initial_open_state,
             # Search

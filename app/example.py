@@ -73,13 +73,16 @@ with st.sidebar:
     select_internal_nodes = st.checkbox(
         "Select internal nodes",
         value=False,
-        help="Click the chevron to open or close, click the row to select,"
-        " or double-click the row to select and open or close.",
+        help='Use `selection_mode="single-node"`: click the chevron to open or close,'
+        " click the row to select, or double-click the row to select and open or close.",
     )
+    selection_mode = "single-node" if select_internal_nodes else "single-leaf"
 
     selection = st.selectbox(
         "Selection",
-        options=extract_ids(data, include_internal_nodes=select_internal_nodes),
+        options=extract_ids(
+            data, include_internal_nodes=selection_mode == "single-node"
+        ),
         index=None,
         help="The node id to select and scroll when rendered.",
     )
@@ -105,7 +108,7 @@ st.markdown(
     - Click on a leaf node (file) to select it.
     - Click on an internal node (folder), or its chevron, to open or close it.
     - Use arrow keys to navigate through the tree, then press space to select a node.
-    - When `select_internal_nodes=True`, internal nodes can be selected.
+    - With `selection_mode="single-node"`, internal nodes can be selected.
 
     Explore some of the configurations in the sidebar.
     """
@@ -123,7 +126,7 @@ st.code(
         icons={icons!r},
         open_by_default={open_by_default!r},
         selection={selection!r},
-        select_internal_nodes={select_internal_nodes!r},
+        selection_mode={selection_mode!r},
         search_term={search_term!r},
         height=300,
     )
@@ -140,7 +143,7 @@ with col1:
         icons=icons,
         open_by_default=open_by_default,
         selection=selection,
-        select_internal_nodes=select_internal_nodes,
+        selection_mode=selection_mode,
         search_term=search_term,
         height=300,
     )

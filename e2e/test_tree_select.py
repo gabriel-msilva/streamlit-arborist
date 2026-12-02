@@ -102,7 +102,7 @@ def test_that_chevron_toggles_internal_node(page: Page, open_app):
 
 def test_that_internal_node_chevron_toggles_and_row_selects(page: Page, open_app):
     # No icons: the chevron works with the default empty icons
-    open_app(data=DATA, select_internal_nodes=True)
+    open_app(data=DATA, selection_mode="single-node")
     chat_rooms = row(page, "Chat Rooms")
 
     chat_rooms.get_by_role("button").click()
@@ -121,7 +121,7 @@ def test_that_internal_node_chevron_toggles_and_row_selects(page: Page, open_app
 
 
 def test_that_internal_node_icon_click_selects_like_the_row(page: Page, open_app):
-    open_app(data=DATA, icons=ICONS, select_internal_nodes=True)
+    open_app(data=DATA, icons=ICONS, selection_mode="single-node")
     chat_rooms = row(page, "Chat Rooms")
 
     chat_rooms.get_by_text(ICONS["open"]).click()
@@ -132,7 +132,7 @@ def test_that_internal_node_icon_click_selects_like_the_row(page: Page, open_app
 
 
 def test_that_internal_node_double_click_selects_and_toggles(page: Page, open_app):
-    open_app(data=DATA, select_internal_nodes=True)
+    open_app(data=DATA, selection_mode="single-node")
     direct_messages = row(page, "Direct Messages")
 
     direct_messages.dblclick()
@@ -250,7 +250,7 @@ def test_that_loading_doesnt_rerun_app(page: Page, open_app, selection: str | No
 
 
 def test_that_selection_selects_internal_node_if_allowed(page: Page, open_app):
-    open_app(data=DATA, selection="3", select_internal_nodes=True)
+    open_app(data=DATA, selection="3", selection_mode="single-node")
 
     expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "true")
     expect_value(page, DATA[2])

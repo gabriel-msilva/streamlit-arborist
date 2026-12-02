@@ -15,7 +15,7 @@ import styles from "./arborist.module.css"
 function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
-  const selectInternalNodes = args["select_internal_nodes"] as boolean
+  const selectInternalNodes = (args["selection_mode"] as string).endsWith("-node")
 
   // Like react-arborist, nodes with a children list are internal, even an empty one.
   const isInternal = (nodeData: any) =>
