@@ -5,12 +5,12 @@ import { createRoot, Root } from "react-dom/client"
 import "./material-symbols.css"
 import { ComponentProps, setThemeVariables } from "./shared"
 import TreeCheckbox from "./TreeCheckbox"
-import TreeView from "./TreeView"
+import TreeSelect from "./TreeSelect"
 
 function Router(props: ComponentProps): React.ReactElement {
   switch (props.args["widget"]) {
-    case "view":
-      return <TreeView {...props} />
+    case "select":
+      return <TreeSelect {...props} />
     case "checkbox":
       return <TreeCheckbox {...props} />
     default:

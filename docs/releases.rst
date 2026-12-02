@@ -12,28 +12,29 @@ Version 1.0.0 (unreleased)
 Enhancements
 ~~~~~~~~~~~~
 
-* Migrated :py:func:`tree_view` and :py:func:`tree_checkbox` to Streamlit's `custom components v2
+* Migrated :py:func:`tree_select` and :py:func:`tree_checkbox` to Streamlit's `custom components v2
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
 
 API changes
 ~~~~~~~~~~~
 
+* Renamed ``tree_view`` to :py:func:`tree_select`.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
-  For :py:func:`tree_view`, it has the selected node's ID under ``"selected"``.
+  For :py:func:`tree_select`, it has the selected node's ID under ``"selected"``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
   The functions still return the value itself.
 * Node IDs must be strings.
-  :py:func:`tree_view` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
+  :py:func:`tree_select` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if a node has
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
-* Internal nodes have a chevron to open or close them, in :py:func:`tree_view` as in
+* Internal nodes have a chevron to open or close them, in :py:func:`tree_select` as in
   :py:func:`tree_checkbox`.
   With ``select_internal_nodes=True``, the chevron replaces the icon as the control to open or
   close a node, clicking anywhere in the row selects it, and double-clicking the row also opens or
   closes it.
-* :py:func:`tree_view` raises :py:exc:`ValueError` if ``selection`` is an internal node and
+* :py:func:`tree_select` raises :py:exc:`ValueError` if ``selection`` is an internal node and
   ``select_internal_nodes`` is ``False``, instead of selecting it.
 
 Dependencies
@@ -45,15 +46,15 @@ Dependencies
 Bug fixes
 ~~~~~~~~~
 
-* Fixed :py:func:`tree_view` and :py:func:`tree_checkbox` showing empty labels for nodes without a
+* Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` showing empty labels for nodes without a
   ``name`` when ``id_accessor`` isn't ``"id"``.
-* Fixed :py:func:`tree_view` returning ``None`` on the first run when ``selection`` is set.
+* Fixed :py:func:`tree_select` returning ``None`` on the first run when ``selection`` is set.
 * Fixed :py:func:`tree_checkbox` returning ``checked`` as passed on the first run, without the
   cascaded IDs.
-* Fixed :py:func:`tree_view` returning the selected node's outdated data after ``data`` changes.
-* Fixed :py:func:`tree_view` returning the previously selected node after ``selection`` changes
+* Fixed :py:func:`tree_select` returning the selected node's outdated data after ``data`` changes.
+* Fixed :py:func:`tree_select` returning the previously selected node after ``selection`` changes
   to ``None``.
-* Fixed :py:func:`tree_view` and :py:func:`tree_checkbox` rerunning the app once after they load.
+* Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
@@ -67,7 +68,7 @@ Bug fixes
 * Fixed :py:func:`tree_checkbox` resetting checked nodes when the component is resized,
   e.g. when toggling the sidebar with ``layout="wide"``
   (`#9 <https://github.com/gabriel-msilva/streamlit-arborist/issues/9>`_).
-* Fixed :py:func:`tree_view` and :py:func:`tree_checkbox` not updating when ``data``
+* Fixed ``tree_view`` and :py:func:`tree_checkbox` not updating when ``data``
   changes between reruns.
   Nodes keep their open/closed state if their ID is unchanged.
 
@@ -86,7 +87,7 @@ Version 0.3.0 (2026-02-11)
 Enhancements
 ~~~~~~~~~~~~
 
-* Added support to select internal nodes in :py:func:`tree_view`.
+* Added support to select internal nodes in ``tree_view``.
   When ``select_internal_nodes=True``, the behavior of internal nodes changes:
 
   - Click the icon to toggle open/closed

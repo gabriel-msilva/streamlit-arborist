@@ -12,7 +12,7 @@ import {
 } from "./shared"
 import styles from "./arborist.module.css"
 
-function TreeView({ args, setStateValue }: ComponentProps): React.ReactElement {
+function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
   const selectInternalNodes = args["select_internal_nodes"] as boolean
@@ -76,7 +76,7 @@ function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
 
   return (
     <div
-      className={clsx(styles.node, styles.viewNode, node.state)}
+      className={clsx(styles.node, styles.selectNode, node.state)}
       ref={dragHandle}
       style={style}
       onDoubleClick={handleDoubleClick}
@@ -88,4 +88,4 @@ function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
   )
 }
 
-export default TreeView
+export default TreeSelect

@@ -256,7 +256,7 @@ def test_that_components_are_independent(page: Page, open_app):
     page.get_by_role("tree").nth(1).get_by_role("treeitem", name="a").click()
 
     expect_value(page, ["a"], label="Tree checkbox value")
-    expect_value(page, None, label="Tree view value")
+    expect_value(page, None, label="Tree select value")
 
 
 def test_that_labels_default_to_id_accessor(page: Page, open_app):

@@ -40,7 +40,7 @@
   background-color: var(--arborist-selected-color);
 }
 
-[aria-selected="true"] > .viewNode {
+[aria-selected="true"] > .selectNode {
   font-weight: bold;
 }
 

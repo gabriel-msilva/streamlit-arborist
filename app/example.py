@@ -2,7 +2,7 @@ import json
 
 import streamlit as st
 
-from streamlit_arborist import tree_checkbox, tree_view
+from streamlit_arborist import tree_checkbox, tree_select
 
 st.set_page_config(page_title="streamlit-arborist")
 
@@ -116,9 +116,9 @@ with st.expander("Sample data"):
 
 st.code(
     f"""
-    from streamlit_arborist import tree_view
+    from streamlit_arborist import tree_select
 
-    tree_view(
+    tree_select(
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
@@ -135,7 +135,7 @@ col1, col2 = st.columns(2)
 with col1:
     st.markdown("Interact with the tree view:")
 
-    value = tree_view(
+    value = tree_select(
         data,
         icons=icons,
         open_by_default=open_by_default,

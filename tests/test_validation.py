@@ -1,6 +1,6 @@
 import pytest
 
-from streamlit_arborist import tree_checkbox, tree_view
+from streamlit_arborist import tree_checkbox, tree_select
 from streamlit_arborist._validation import index_nodes
 
 
@@ -61,15 +61,15 @@ def test_that_uses_accessors():
         )
 
 
-@pytest.mark.parametrize("component", [tree_view, tree_checkbox])
+@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
 def test_that_components_validate_data(component):
     with pytest.raises(ValueError, match="Duplicate node ID"):
         component([{"id": "1"}, {"id": "1"}])
 
 
 @pytest.mark.parametrize("children", [[{"id": "child"}], []])
-def test_that_tree_view_raises_on_internal_selection(children: list[dict]):
+def test_that_tree_select_raises_on_internal_selection(children: list[dict]):
     data = [{"id": "parent", "children": children}]
 
     with pytest.raises(ValueError, match="'parent' is an internal node"):
-        tree_view(data, selection="parent")
+        tree_select(data, selection="parent")

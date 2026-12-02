@@ -29,7 +29,7 @@ def _get_component():
 
 # See `TreeProps` type in the react-arborist package:
 # https://github.com/brimdata/react-arborist/blob/v3.4.0/packages/react-arborist/src/types/tree-props.ts
-def tree_view(
+def tree_select(
     data: list[dict],
     icons: dict[str, str] | None = None,
     # Sizes
@@ -56,7 +56,7 @@ def tree_view(
     on_change: Callable[..., None] | None = None,
 ) -> dict | None:
     """
-    Display a tree view.
+    Display a tree to select a node.
 
     Parameters
     ----------
@@ -188,8 +188,8 @@ def tree_view(
     ...     }
     ... ]
 
-    >>> from streamlit_arborist import tree_view
-    >>> tree_view(data)
+    >>> from streamlit_arborist import tree_select
+    >>> tree_select(data)
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
     validate_selection(selection, nodes_by_id, children_accessor, select_internal_nodes)
@@ -197,7 +197,7 @@ def tree_view(
 
     result = _get_component()(
         data={
-            "widget": "view",
+            "widget": "select",
             "data": data,
             "icons": icons,
             # Sizes

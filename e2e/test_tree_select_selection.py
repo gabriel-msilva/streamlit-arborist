@@ -2,7 +2,7 @@ import pytest
 from helpers import expect_value, row
 from playwright.sync_api import Page, expect
 
-pytestmark = pytest.mark.app("tree_view_selection.py")
+pytestmark = pytest.mark.app("tree_select_selection.py")
 
 
 def test_that_first_run_returns_selection(page: Page, open_app):

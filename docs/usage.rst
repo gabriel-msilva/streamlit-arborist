@@ -11,7 +11,7 @@ Note that not every feature from *react-arborist* is available in *streamlit-arb
 
 It exposes two custom components:
 
-- :py:func:`tree_view`: display a tree and let the user pick **one** node.
+- :py:func:`tree_select`: display a tree and let the user pick **one** node.
   Use when the user picks a single node, e.g. file pickers or navigation
 - :py:func:`tree_checkbox`: display a tree with a checkbox per row for **multi-selection with cascading**.
   Use when the user picks a *set* of nodes, e.g. picking categories or selecting items for a downstream operation.
@@ -34,7 +34,7 @@ Each node should have the following keys:
 
 .. code-block:: python
 
-    from streamlit_arborist import tree_view
+    from streamlit_arborist import tree_select
 
     data = [
         {
@@ -51,7 +51,7 @@ Each node should have the following keys:
         }
     ]
 
-    tree_view(data)
+    tree_select(data)
 
 You may include additional keys in the node's data:
 
@@ -62,27 +62,27 @@ You may include additional keys in the node's data:
         {"id": "2", "name": "Node 2", "description": "This is node 2"}
     ]
 
-    tree_view(data2)
+    tree_select(data2)
 
 Change the default key names using ``children_accessor`` and ``id_accessor``.
 
 .. code-block:: python
 
     data3 = [{"key": "A", "contents": [{"key": "A.1"}, {"key": "A.2"}]}]
-    tree_view(data3, children_accessor="contents", id_accessor="key")
+    tree_select(data3, children_accessor="contents", id_accessor="key")
 
 Passing different data on a rerun updates the tree.
 Nodes keep their open/closed state as long as their ID does not change.
 
-Single selection (``tree_view``)
---------------------------------
+Single selection (``tree_select``)
+----------------------------------
 
-:py:func:`tree_view` allows selecting leaf nodes by clicking on them.
+:py:func:`tree_select` allows selecting leaf nodes by clicking on them.
 The component returns the selected node's data, including extra keys.
 
 .. code-block:: python
 
-    >>> selected = tree_view(data)
+    >>> selected = tree_select(data)
     >>> selected
     {"id": "1.1", "name": "Child 1"}
 
@@ -96,7 +96,7 @@ Programmatically select a node by passing its *id*:
 
 .. code-block:: python
 
-    tree_view(data, selection="2.1")
+    tree_select(data, selection="2.1")
 
 Set ``select_internal_nodes=True`` to allow the selection of internal nodes.
 The behavior of internal nodes changes:
@@ -109,7 +109,7 @@ Selecting an internal node returns the node's data, including the ``children`` k
 
 .. code-block:: python
 
-    >>> selected = tree_view(data, select_internal_nodes=True)
+    >>> selected = tree_select(data, select_internal_nodes=True)
     >>> selected
     {
         "id": "2",
@@ -176,13 +176,13 @@ parameter.
 
 .. code-block:: python
 
-    tree_view(data, icons={"open": "📂", "closed": "📁", "leaf": "📄"})
+    tree_select(data, icons={"open": "📂", "closed": "📁", "leaf": "📄"})
 
 Material Symbols icons are also supported.
 
 .. code-block:: python
 
-    tree_view(
+    tree_select(
         data,
         icons={
             "open": ":material/folder_open:",
@@ -195,7 +195,7 @@ Customize sizes and padding:
 
 .. code-block:: python
 
-    tree_view(
+    tree_select(
         data,
         row_height=30,
         height=400,

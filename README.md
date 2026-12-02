@@ -24,7 +24,7 @@ pip install streamlit-arborist
 A minimal `app.py` file with sample data:
 
 ```python
-from streamlit_arborist import tree_view, tree_checkbox
+from streamlit_arborist import tree_select, tree_checkbox
 
 data = [
    {
@@ -45,7 +45,7 @@ data = [
    }
 ]
 
-tree_view(data)
+tree_select(data)
 tree_checkbox(data)
 ```
 

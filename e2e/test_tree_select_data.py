@@ -2,7 +2,7 @@ import pytest
 from helpers import component, row
 from playwright.sync_api import Page, expect
 
-pytestmark = pytest.mark.app("tree_view_data.py")
+pytestmark = pytest.mark.app("tree_select_data.py")
 
 
 def test_that_changed_data_rerenders_tree(page: Page, open_app):
