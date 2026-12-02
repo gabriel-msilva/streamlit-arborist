@@ -22,6 +22,10 @@ API changes
 * Renamed ``tree_view`` to :py:func:`tree_select`.
 * Replaced ``select_internal_nodes`` with ``selection_mode`` in :py:func:`tree_select`:
   ``"single-leaf"`` (the default) or ``"single-node"`` instead of ``False`` or ``True``.
+* Replaced ``selection`` with ``default`` in :py:func:`tree_select`.
+  Like other Streamlit widgets, it only sets the starting selection: changing it on a later rerun
+  doesn't change the selection of a widget with a ``key``.
+* :py:func:`tree_select` returns the selected node's ID instead of its data.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
   For :py:func:`tree_select`, it has the selected node's ID under ``"selected"``.
   For :py:func:`tree_checkbox`, it has the checked IDs under ``"checked"``.
@@ -36,7 +40,7 @@ API changes
   With ``selection_mode="single-node"``, the chevron replaces the icon as the control to open or
   close a node, clicking anywhere in the row selects it, and double-clicking the row also opens or
   closes it.
-* :py:func:`tree_select` raises :py:exc:`ValueError` if ``selection`` is an internal node and
+* :py:func:`tree_select` raises :py:exc:`ValueError` if ``default`` is an internal node and
   ``selection_mode`` is ``"single-leaf"``, instead of selecting it.
 
 Dependencies
@@ -50,12 +54,9 @@ Bug fixes
 
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` showing empty labels for nodes without a
   ``name`` when ``id_accessor`` isn't ``"id"``.
-* Fixed :py:func:`tree_select` returning ``None`` on the first run when ``selection`` is set.
+* Fixed :py:func:`tree_select` returning ``None`` on the first run when ``default`` is set.
 * Fixed :py:func:`tree_checkbox` returning ``checked`` as passed on the first run, without the
   cascaded IDs.
-* Fixed :py:func:`tree_select` returning the selected node's outdated data after ``data`` changes.
-* Fixed :py:func:`tree_select` returning the previously selected node after ``selection`` changes
-  to ``None``.
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app

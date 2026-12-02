@@ -78,13 +78,13 @@ with st.sidebar:
     )
     selection_mode = "single-node" if select_internal_nodes else "single-leaf"
 
-    selection = st.selectbox(
-        "Selection",
+    default = st.selectbox(
+        "Default",
         options=extract_ids(
             data, include_internal_nodes=selection_mode == "single-node"
         ),
         index=None,
-        help="The node id to select and scroll when rendered.",
+        help="The node id to select and scroll to when the tree first renders.",
     )
 
     checked = st.multiselect(
@@ -125,7 +125,7 @@ st.code(
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
-        selection={selection!r},
+        default={default!r},
         selection_mode={selection_mode!r},
         search_term={search_term!r},
         height=300,
@@ -142,7 +142,7 @@ with col1:
         data,
         icons=icons,
         open_by_default=open_by_default,
-        selection=selection,
+        default=default,
         selection_mode=selection_mode,
         search_term=search_term,
         height=300,
@@ -151,8 +151,7 @@ with col1:
 with col2:
     st.markdown("Returned value:")
 
-    body = "None" if value is None else json.dumps(value, indent=2)
-    st.code(body)
+    st.code(repr(value))
 
 st.divider()
 

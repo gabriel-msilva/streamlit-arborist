@@ -68,11 +68,11 @@ def test_that_components_validate_data(component):
 
 
 @pytest.mark.parametrize("children", [[{"id": "child"}], []])
-def test_that_tree_select_raises_on_internal_selection(children: list[dict]):
+def test_that_tree_select_raises_on_internal_default(children: list[dict]):
     data = [{"id": "parent", "children": children}]
 
     with pytest.raises(ValueError, match="'parent' is an internal node.*single-node"):
-        tree_select(data, selection="parent")
+        tree_select(data, default="parent")
 
 
 def test_that_tree_select_raises_on_invalid_selection_mode():

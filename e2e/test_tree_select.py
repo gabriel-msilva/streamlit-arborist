@@ -51,12 +51,9 @@ def test_that_returns_none_by_default(page: Page, open_app):
 
 @pytest.mark.parametrize(
     "label, expected",
-    [
-        ("Unread", {"id": "1", "name": "Unread"}),
-        ("Random", {"id": "c2", "name": "Random"}),
-    ],
+    [("Unread", "1"), ("Random", "c2")],
 )
-def test_that_returns_selected_node(page: Page, open_app, label: str, expected: dict):
+def test_that_returns_selected_id(page: Page, open_app, label: str, expected: str):
     open_app(data=DATA)
 
     row(page, label).click()
@@ -117,7 +114,7 @@ def test_that_internal_node_chevron_toggles_and_row_selects(page: Page, open_app
     # Clicking the row selects without opening or closing
     expect(chat_rooms).to_have_attribute("aria-expanded", "false")
     expect(chat_rooms).to_have_attribute("aria-selected", "true")
-    expect_value(page, DATA[2])
+    expect_value(page, "3")
 
 
 def test_that_internal_node_icon_click_selects_like_the_row(page: Page, open_app):
@@ -128,7 +125,7 @@ def test_that_internal_node_icon_click_selects_like_the_row(page: Page, open_app
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "true")
     expect(chat_rooms).to_have_attribute("aria-selected", "true")
-    expect_value(page, DATA[2])
+    expect_value(page, "3")
 
 
 def test_that_internal_node_double_click_selects_and_toggles(page: Page, open_app):
@@ -139,7 +136,7 @@ def test_that_internal_node_double_click_selects_and_toggles(page: Page, open_ap
 
     expect(direct_messages).to_have_attribute("aria-expanded", "false")
     expect(direct_messages).to_have_attribute("aria-selected", "true")
-    expect_value(page, DATA[3])
+    expect_value(page, "4")
 
 
 def test_that_hovered_node_is_highlighted(page: Page, open_app):
@@ -218,13 +215,13 @@ def test_that_nodes_have_no_icon_by_default(page: Page, open_app):
     expect(row(page, "Unread")).to_have_text("Unread")
 
 
-def test_that_selection_selects_node(page: Page, open_app):
-    open_app(data=DATA, selection="1")
+def test_that_default_selects_node(page: Page, open_app):
+    open_app(data=DATA, default="1")
     unread = row(page, "Unread")
 
     expect(unread).to_have_attribute("aria-selected", "true")
     expect(unread.locator("div")).to_have_css("background-color", COLORS["selected"])
-    expect_value(page, DATA[0])
+    expect_value(page, "1")
 
 
 def test_that_labels_default_to_id_accessor(page: Page, open_app):
@@ -238,19 +235,19 @@ def test_that_labels_default_to_id_accessor(page: Page, open_app):
     expect(row(page, "child")).to_contain_text("child")
 
 
-@pytest.mark.parametrize("selection", [None, "1"])
-def test_that_loading_doesnt_rerun_app(page: Page, open_app, selection: str | None):
-    open_app(data=DATA, selection=selection)
+@pytest.mark.parametrize("default", [None, "1"])
+def test_that_loading_doesnt_rerun_app(page: Page, open_app, default: str | None):
+    open_app(data=DATA, default=default)
 
     row(page, "Threads").click()
 
     # The click is the second run, after the first one that loaded the app.
-    expect_value(page, DATA[1])
+    expect_value(page, "2")
     expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
 
 
-def test_that_selection_selects_internal_node_if_allowed(page: Page, open_app):
-    open_app(data=DATA, selection="3", selection_mode="single-node")
+def test_that_default_selects_internal_node_if_allowed(page: Page, open_app):
+    open_app(data=DATA, default="3", selection_mode="single-node")
 
     expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "true")
-    expect_value(page, DATA[2])
+    expect_value(page, "3")

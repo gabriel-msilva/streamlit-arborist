@@ -78,13 +78,13 @@ Single selection (``tree_select``)
 ----------------------------------
 
 :py:func:`tree_select` allows selecting leaf nodes by clicking on them.
-The component returns the selected node's data, including extra keys.
+The component returns the selected node's ID.
 
 .. code-block:: python
 
     >>> selected = tree_select(data)
     >>> selected
-    {"id": "1.1", "name": "Child 1"}
+    '1.1'
 
 Row interaction:
 
@@ -92,11 +92,14 @@ Row interaction:
 - Click an internal node, or its chevron, to open or close it.
 - Use arrow keys and space to interact via the keyboard.
 
-Programmatically select a node by passing its *id*:
+Select a node when the tree first renders by passing its ID as ``default``:
 
 .. code-block:: python
 
-    tree_select(data, selection="2.1")
+    tree_select(data, default="2.1")
+
+Like other Streamlit widgets, ``default`` only sets the starting selection.
+Changing it on a later rerun doesn't change the selection of a widget with a ``key``.
 
 Set ``selection_mode="single-node"`` to allow the selection of internal nodes.
 The behavior of internal nodes changes:
@@ -105,20 +108,13 @@ The behavior of internal nodes changes:
 - Click the row to select it
 - Double-click the row to select it and open or close it
 
-Selecting an internal node returns the node's data, including the ``children`` key.
+Selecting an internal node returns its ID too.
 
 .. code-block:: python
 
     >>> selected = tree_select(data, selection_mode="single-node")
     >>> selected
-    {
-        "id": "2",
-        "name": "Parent 2",
-        "children": [
-            {"id": "2.1", "name": "Child 2.1"},
-            {"id": "2.2", "name": "Child 2.2"}
-        ]
-    }
+    '2'
 
 Checkbox multi-selection (``tree_checkbox``)
 --------------------------------------------

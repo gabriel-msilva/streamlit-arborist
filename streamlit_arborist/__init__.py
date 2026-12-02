@@ -49,7 +49,7 @@ def tree_select(
     open_by_default: bool = True,
     # Selection
     selection_mode: Literal["single-leaf", "single-node"] = "single-leaf",
-    selection: str | None = None,
+    default: str | None = None,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
@@ -131,10 +131,11 @@ def tree_select(
           Click an internal node's chevron to open or close it, click its row to select it,
           or double-click its row to do both.
 
-    selection : str, optional
-        The node `id` to select and scroll when rendered.
-        Until the user selects another node, the component returns this node.
+    default : str, optional
+        The ID of the node to select and scroll to when the widget first renders.
         It must be a leaf node, unless `selection_mode` is ``"single-node"``.
+        Like other Streamlit widgets, changing it doesn't change the selection of a widget
+        with a `key`.
 
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open
@@ -156,9 +157,8 @@ def tree_select(
 
     Returns
     -------
-    dict or None
-        The data of the selected node.
-        Returns `None` if no node is selected.
+    str or None
+        The ID of the selected node, or `None` if no node is selected.
 
     Examples
     --------
@@ -197,7 +197,7 @@ def tree_select(
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(selection_mode, ("single-leaf", "single-node"))
-    validate_selection(selection, nodes_by_id, children_accessor, selection_mode)
+    validate_selection(default, nodes_by_id, children_accessor, selection_mode)
 
     icons = normalize_icons(icons or {})
 
@@ -220,7 +220,7 @@ def tree_select(
             "id_accessor": id_accessor,
             "open_by_default": open_by_default,
             # Selection
-            "selection": selection,
+            "default": default,
             "selection_mode": selection_mode,
             # Open State
             "initial_open_state": initial_open_state,
@@ -229,14 +229,15 @@ def tree_select(
         },
         # Streamlit
         key=key,
-        default={"selected": selection},
+        default={"selected": default},
         on_selected_change=on_change or _noop,
     )
 
     # The result is empty when there's no script run context.
-    selected_id = result.get("selected", selection)
+    selected_id = result.get("selected", default)
 
-    return nodes_by_id.get(selected_id)
+    # The frontend may not have sent the selection for changed `data` yet.
+    return selected_id if selected_id in nodes_by_id else None
 
 
 def tree_checkbox(

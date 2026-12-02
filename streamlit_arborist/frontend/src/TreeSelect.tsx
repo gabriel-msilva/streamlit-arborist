@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import React, { useRef } from "react"
+import React, { useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
 
 import {
@@ -26,10 +26,13 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
     if (node.isInternal && !selectInternalNodes) node.toggle()
   }
 
-  // Python starts from `selection`, so only send changes from it to avoid reruns.
-  const selectedRef = useRef<string | null>(args["selection"] ?? null)
+  // Like Streamlit widgets, `default` only sets the starting selection.
+  const [initialSelection] = useState<string | undefined>(args["default"] ?? undefined)
+
+  // Python starts from `default`, so only send changes from it to avoid reruns.
+  const selectedRef = useRef<string | null>(initialSelection ?? null)
   const handleSelect = (nodes: NodeApi<any>[]) => {
-    // An empty list means deselected, e.g. after `selection` changed to `None`.
+    // An empty list means nothing is selected.
     const selected = nodes[0]?.id ?? null
 
     if (selected !== selectedRef.current) {
@@ -51,7 +54,7 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
       {...sharedTreeProps(args)}
       data={data}
       disableSelect={selectInternalNodes ? false : isInternal}
-      selection={args["selection"]}
+      selection={initialSelection}
       onSelect={handleSelect}
       onActivate={handleActivate}
     >

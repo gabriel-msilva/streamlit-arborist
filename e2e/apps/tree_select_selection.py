@@ -3,14 +3,14 @@ import streamlit as st
 from streamlit_arborist import tree_select
 
 rename_child = st.checkbox("Rename child")
-clear_selection = st.checkbox("Clear selection")
+change_default = st.checkbox("Change default")
 
 data = [{"id": "parent", "children": [{"id": "child", "name": "Child"}]}]
 if rename_child:
     data[0]["children"][0]["name"] = "Renamed child"
 
-selection = None if clear_selection else "child"
-value = tree_select(data, selection=selection, key="tree_select")
+default = None if change_default else "child"
+value = tree_select(data, default=default, key="tree_select")
 
 # The value from the first run, before the frontend sends any state.
 st.session_state.setdefault("first_value", value)
