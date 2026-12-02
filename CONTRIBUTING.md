@@ -89,12 +89,12 @@ so each test states its inputs:
 pytestmark = pytest.mark.app("tree_select.py")
 
 
-def test_that_returns_selected_node(page: Page, open_app):
+def test_that_returns_selected_id(page: Page, open_app):
     open_app(data=[{"id": "1", "name": "Unread"}])
 
     row(page, "Unread").click()
 
-    expect_value(page, {"id": "1", "name": "Unread"})
+    expect_value(page, "1")
 ```
 
 For scenarios that rerun the app, like changing `data`, add a small app to `e2e/apps/`.
