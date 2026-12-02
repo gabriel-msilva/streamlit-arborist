@@ -19,6 +19,8 @@ Enhancements
   select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
   Shift-click.
   They return a list of IDs.
+* Added ``selection_mode`` and ``cascade`` to :py:func:`tree_checkbox`.
+  ``"multi-leaf"`` returns only checked leaves, and ``cascade=False`` checks each node on its own.
 
 API changes
 ~~~~~~~~~~~

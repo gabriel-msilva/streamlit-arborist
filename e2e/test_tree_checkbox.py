@@ -285,3 +285,63 @@ def test_that_loading_doesnt_rerun_app(
     # The click is the second run, after the first one that loaded the app.
     expect_value(page, expected)
     expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
+
+
+def test_that_without_cascade_parent_checks_only_itself(page: Page, open_app):
+    open_app(data=DATA, cascade=False)
+
+    checkbox(page, "3").click()
+
+    expect(checkbox(page, "3")).to_be_checked()
+    expect(checkbox(page, "c1")).not_to_be_checked()
+    expect_value(page, ["3"])
+
+
+def test_that_without_cascade_children_dont_check_parent(page: Page, open_app):
+    open_app(data=DATA, cascade=False)
+
+    for node_id in ("c1", "c2", "c3"):
+        checkbox(page, node_id).click()
+
+    expect(checkbox(page, "3")).not_to_be_checked()
+    expect(checkbox(page, "3")).to_have_js_property("indeterminate", False)
+    expect_value(page, ["c1", "c2", "c3"])
+
+
+def test_that_multi_leaf_returns_only_leaves(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-leaf")
+
+    checkbox(page, "3").click()
+
+    # The parent is checked, but only its leaves are returned
+    expect(checkbox(page, "3")).to_be_checked()
+    expect_value(page, ["c1", "c2", "c3"])
+
+
+def test_that_multi_leaf_default_parent_returns_its_leaves(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-leaf", default=["3", "1"])
+
+    expect(checkbox(page, "3")).to_be_checked()
+    expect_value(page, ["1", "c1", "c2", "c3"])
+
+
+def test_that_multi_leaf_without_cascade_has_no_internal_checkboxes(
+    page: Page, open_app
+):
+    open_app(data=DATA, selection_mode="multi-leaf", cascade=False)
+    chat_rooms = row(page, "Chat Rooms")
+
+    expect(checkbox(page, "3")).to_have_count(0)
+    expect(checkbox(page, "c1")).to_be_visible()
+
+    # Without a checkbox, clicking the row opens or closes it
+    chat_rooms.click()
+
+    expect(chat_rooms).to_have_attribute("aria-expanded", "false")
+    expect_value(page, [])
+
+    # So does Space
+    page.get_by_role("tree").press(" ")
+
+    expect(chat_rooms).to_have_attribute("aria-expanded", "true")
+    expect_value(page, [])

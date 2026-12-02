@@ -97,12 +97,25 @@ with st.sidebar:
     )
     tree_default = [default] if select_multiple_nodes and default else default
 
+    leaves_only = st.checkbox(
+        "Return only leaves",
+        value=False,
+        help='Use `selection_mode="multi-leaf"` in the checkbox tree.',
+    )
+    checkbox_mode = "multi-leaf" if leaves_only else "multi-node"
+
+    cascade = st.checkbox(
+        "Cascade",
+        value=True,
+        help="Checking a parent also checks its children in the checkbox tree.",
+    )
+
     checked = st.multiselect(
         "Checked by default",
-        options=extract_ids(data, include_internal_nodes=True),
+        # Without cascading, internal nodes have no checkbox in `multi-leaf`.
+        options=extract_ids(data, include_internal_nodes=cascade or not leaves_only),
         default=[],
-        help="Node ids to check when the tree first renders."
-        " Checking an internal node cascades down to its children.",
+        help="Node ids to check when the tree first renders.",
     )
 
     search_term = st.text_input(
@@ -171,9 +184,10 @@ st.header("Tree Checkbox")
 st.markdown(
     """
     Each row renders a checkbox.
-    Checking an internal node cascades down to its children and a node whose children are only partially checked renders as *indeterminate*.
+    By default, checking an internal node cascades down to its children, and a node whose
+    children are only partially checked renders as *indeterminate*.
 
-    Returns the list of fully-checked node IDs.
+    Returns the list of checked node IDs.
     """
 )
 
@@ -185,6 +199,8 @@ st.code(
         data,
         icons={icons!r},
         open_by_default={open_by_default!r},
+        selection_mode={checkbox_mode!r},
+        cascade={cascade!r},
         default={checked!r},
         search_term={search_term!r},
         height=300,
@@ -200,6 +216,8 @@ with col3:
     value = tree_checkbox(
         data,
         icons=icons,
+        selection_mode=checkbox_mode,
+        cascade=cascade,
         default=checked,
         open_by_default=open_by_default,
         search_term=search_term,

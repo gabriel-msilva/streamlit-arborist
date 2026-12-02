@@ -95,3 +95,22 @@ def test_that_tree_select_raises_on_single_default_in_multi_mode():
 def test_that_tree_select_raises_on_list_default_in_single_mode():
     with pytest.raises(TypeError, match="one ID"):
         tree_select([{"id": "1"}], selection_mode="single-node", default=["1"])  # ty: ignore[invalid-argument-type]
+
+
+def test_that_tree_checkbox_raises_on_invalid_selection_mode():
+    with pytest.raises(ValueError, match="Invalid `selection_mode`: 'single-leaf'"):
+        tree_checkbox([{"id": "1"}], selection_mode="single-leaf")  # ty: ignore[invalid-argument-type]
+
+
+def test_that_tree_checkbox_raises_on_string_default():
+    with pytest.raises(TypeError, match="list of IDs"):
+        tree_checkbox([{"id": "1"}], default="1")
+
+
+def test_that_tree_checkbox_raises_on_internal_default_without_cascade_in_multi_leaf():
+    data = [{"id": "parent", "children": [{"id": "child"}]}]
+
+    with pytest.raises(ValueError, match="'parent' is an internal node"):
+        tree_checkbox(
+            data, selection_mode="multi-leaf", cascade=False, default=["parent"]
+        )

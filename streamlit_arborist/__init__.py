@@ -281,6 +281,8 @@ def tree_checkbox(
     id_accessor: str = "id",
     open_by_default: bool = True,
     # Selection
+    selection_mode: Literal["multi-node", "multi-leaf"] = "multi-node",
+    cascade: bool = True,
     default: Iterable[str] | None = None,
     initial_open_state: dict[str, bool] | None = None,
     # Search
@@ -290,11 +292,11 @@ def tree_checkbox(
     on_change: Callable[..., None] | None = None,
 ) -> list[str]:
     """
-    Display a tree view with checkboxes and cascading multi-selection.
+    Display a tree with a checkbox on each node.
 
-    Checking a parent cascades the checked state to all children; unchecking does the inverse.
-    A parent whose children are only partially checked renders as **indeterminate**
-    and is *not* included in the returned list.
+    By default, checking a parent also checks all its children, and unchecking it does the
+    inverse.
+    A parent whose children are only partially checked renders as **indeterminate**.
 
     Parameters
     ----------
@@ -358,6 +360,18 @@ def tree_checkbox(
     open_by_default : bool, default True
         Whether all nodes should be open when rendered.
 
+    selection_mode : {"multi-node", "multi-leaf"}, default "multi-node"
+        Which checked nodes the component returns:
+
+        - ``"multi-node"``: every checked node, leaf or internal.
+        - ``"multi-leaf"``: only checked leaf nodes.
+          Without `cascade`, internal nodes have no checkbox.
+
+    cascade : bool, default True
+        Whether checking or unchecking a node also checks or unchecks all its children, and
+        checks a parent when all its children are checked.
+        If False, each node is checked on its own.
+
     default : list of str, optional
         The IDs of the nodes to check when the widget first renders.
         Checking an internal node checks itself *and* all children.
@@ -387,8 +401,8 @@ def tree_checkbox(
     Returns
     -------
     list of str
-        IDs of every node that is **fully** checked, including internal nodes whose
-        children are all checked, in tree order.
+        The IDs of the checked nodes, in tree order: every checked node in ``"multi-node"``,
+        or only leaf nodes in ``"multi-leaf"``.
         Indeterminate nodes are omitted.
 
     Examples
@@ -412,11 +426,32 @@ def tree_checkbox(
     ['1', '1.1', '1.2']
     """
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
+
+    validate_selection_mode(selection_mode, ("multi-node", "multi-leaf"))
+    default_ids = normalize_default(default, is_multi=True)
+
+    # Without cascading, internal nodes have no checkbox in `multi-leaf`.
+    if not cascade:
+        for node_id in default_ids:
+            validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
+
     icons = normalize_icons(icons or {})
 
-    cascaded = cascade_checked(data, default or [], id_accessor, children_accessor)
-    checked = [node_id for node_id in nodes_by_id if node_id in cascaded]
-    indeterminate = find_indeterminate(data, cascaded, id_accessor, children_accessor)
+    if cascade:
+        checked_ids = cascade_checked(data, default_ids, id_accessor, children_accessor)
+        indeterminate = find_indeterminate(
+            data, checked_ids, id_accessor, children_accessor
+        )
+    else:
+        checked_ids, indeterminate = set(default_ids), set()
+
+    def in_value(node_id: str) -> bool:
+        is_leaf = nodes_by_id[node_id].get(children_accessor) is None
+        return selection_mode == "multi-node" or is_leaf
+
+    # The checked nodes to show, and the value, with only leaves in `multi-leaf`.
+    checked = [node_id for node_id in nodes_by_id if node_id in checked_ids]
+    selection = [node_id for node_id in checked if in_value(node_id)]
 
     result = _get_component()(
         data={
@@ -437,8 +472,11 @@ def tree_checkbox(
             "id_accessor": id_accessor,
             "open_by_default": open_by_default,
             # Selection
+            "selection_mode": selection_mode,
+            "cascade": cascade,
             "default": checked,
             "indeterminate": sorted(indeterminate),
+            "selection": selection,
             # Open State
             "initial_open_state": initial_open_state,
             # Search
@@ -446,15 +484,19 @@ def tree_checkbox(
         },
         # Streamlit
         key=key,
-        default={"selection": checked},
+        default={"selection": selection},
         on_selection_change=on_change or _noop,
     )
 
     # The result is empty when there's no script run context.
     # The frontend may not have sent the IDs for changed `data` yet, so drop unknown IDs.
-    result_checked = set(result.get("selection", checked))
+    result_ids = set(result.get("selection", selection))
 
-    return [node_id for node_id in nodes_by_id if node_id in result_checked]
+    return [
+        node_id
+        for node_id in nodes_by_id
+        if node_id in result_ids and in_value(node_id)
+    ]
 
 
 def _noop() -> None:

@@ -93,10 +93,14 @@ export function Chevron({ node }: { node: NodeApi<any> }) {
   )
 }
 
-export function inTreeOrder(ids: Set<string>, root: NodeApi<any>): string[] {
+export function inTreeOrder(
+  ids: Set<string>,
+  root: NodeApi<any>,
+  include: (node: NodeApi<any>) => boolean = () => true,
+): string[] {
   const result: string[] = []
   const visit = (node: NodeApi<any>) => {
-    if (ids.has(node.id)) result.push(node.id)
+    if (ids.has(node.id) && include(node)) result.push(node.id)
     node.children?.forEach(visit)
   }
 

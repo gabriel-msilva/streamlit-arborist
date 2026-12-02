@@ -17,6 +17,12 @@ import styles from "./arborist.module.css"
 function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
   const data = useStableValue(args["data"])
   const icons = args["icons"] as Icons
+  const cascade = args["cascade"] as boolean
+  const leavesOnly = args["selection_mode"] === "multi-leaf"
+
+  // Without cascading, checking an internal node in `multi-leaf` would select nothing.
+  const hasCheckbox = (node: NodeApi<any>) =>
+    !(leavesOnly && !cascade && node.isInternal)
 
   // Python sends `default` cascaded and in tree order, with its indeterminate nodes.
   const seed = useStableValue(args["default"] as string[])
@@ -36,25 +42,33 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
 
   const treeRef = useRef<TreeApi<any> | undefined>(undefined)
 
-  // Python starts from `default`, so only send changes from it to avoid reruns.
-  const sentRef = useRef<string[]>(seed)
+  // Python starts from the value of `default`, so only send changes from it to avoid reruns.
+  const sentRef = useRef<string[]>(args["selection"])
   useEffect(() => {
     const root = treeRef.current?.root
     if (!root) return
 
-    const value = inTreeOrder(checked, root)
+    // In `multi-leaf`, checked internal nodes are shown but not part of the value.
+    const value = inTreeOrder(checked, root, (node) => !leavesOnly || node.isLeaf)
     if (!arraysEqual(value, sentRef.current)) {
       sentRef.current = value
       setStateValue("selection", value)
     }
-  }, [checked, setStateValue])
+  }, [checked, leavesOnly, setStateValue])
 
   const toggleNode = (node: NodeApi<any>) => {
     const nextChecked = new Set(checked)
     const nextIndeterminate = new Set(indeterminate)
+    const willCheck = !checked.has(node.id)
 
-    cascadeDown(node, !checked.has(node.id), nextChecked, nextIndeterminate)
-    cascadeUp(node, nextChecked, nextIndeterminate)
+    if (cascade) {
+      cascadeDown(node, willCheck, nextChecked, nextIndeterminate)
+      cascadeUp(node, nextChecked, nextIndeterminate)
+    } else if (willCheck) {
+      nextChecked.add(node.id)
+    } else {
+      nextChecked.delete(node.id)
+    }
 
     setChecked(nextChecked)
     setIndeterminate(nextIndeterminate)
@@ -63,8 +77,9 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== " ") return
 
+    // Without a checkbox, let react-arborist open or close the node.
     const focused = treeRef.current?.focusedNode
-    if (!focused) return
+    if (!focused || !hasCheckbox(focused)) return
 
     e.preventDefault()
     e.stopPropagation()
@@ -77,6 +92,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
       icons={icons}
       isChecked={checked.has(rendererProps.node.id)}
       isIndeterminate={indeterminate.has(rendererProps.node.id)}
+      hasCheckbox={hasCheckbox(rendererProps.node)}
       onToggle={toggleNode}
     />
   )
@@ -139,6 +155,7 @@ interface NodeRowProps {
   icons: Icons
   isChecked: boolean
   isIndeterminate: boolean
+  hasCheckbox: boolean
   onToggle: (node: NodeApi<any>) => void
 }
 
@@ -147,6 +164,7 @@ function NodeRow({
   icons,
   isChecked,
   isIndeterminate,
+  hasCheckbox,
   onToggle,
 }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
@@ -164,11 +182,17 @@ function NodeRow({
     // double-click handler can add open/close on top of it.
     // (net effect: double-click toggles check AND open/close)
     if (e.detail === 2) return
-    onToggle(node)
+
+    // Without a checkbox, clicking the row opens or closes the node.
+    if (hasCheckbox) {
+      onToggle(node)
+    } else {
+      node.toggle()
+    }
   }
 
   const handleRowDoubleClick = (e: React.MouseEvent) => {
-    if (node.isInternal) {
+    if (node.isInternal && hasCheckbox) {
       e.stopPropagation()
       node.toggle()
     }
@@ -183,12 +207,17 @@ function NodeRow({
       onDoubleClick={handleRowDoubleClick}
     >
       <Chevron node={node} />
-      <CheckboxCell
-        nodeId={node.id}
-        checked={isChecked}
-        indeterminate={isIndeterminate}
-        onToggle={() => onToggle(node)}
-      />
+      {hasCheckbox ? (
+        <CheckboxCell
+          nodeId={node.id}
+          checked={isChecked}
+          indeterminate={isIndeterminate}
+          onToggle={() => onToggle(node)}
+        />
+      ) : (
+        // Keeps labels aligned with the rows that have a checkbox.
+        <span className={styles.checkboxWrapper} aria-hidden="true" />
+      )}
       {renderIcon(node, icons)}
       {node.data.name || node.id}
     </div>

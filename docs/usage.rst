@@ -134,10 +134,11 @@ The component returns the IDs of the selected nodes, in tree order.
 Checkbox multi-selection (``tree_checkbox``)
 --------------------------------------------
 
-Use :py:func:`tree_checkbox` allow users to select multiple nodes with checkboxes.
-The component returns a list of fully-checked node IDs.
+Use :py:func:`tree_checkbox` to let users select multiple nodes with checkboxes.
+The component returns a list of checked node IDs, in tree order.
 
-Checking an internal node cascades down to its children, and a node whose children are only partially checked renders as *indeterminate*.
+Checking an internal node cascades down to its children, and a node whose children are only
+partially checked renders as *indeterminate*.
 
 .. code-block:: python
 
@@ -153,6 +154,31 @@ Row interaction:
   Internal nodes cascade to all children.
 - Double-click an internal row to toggle the check *and* open/close in one gesture.
 - Press space on a focused row to toggle the check via the keyboard.
+
+Choose which checked nodes the component returns with ``selection_mode``, and whether checks
+cascade with ``cascade``:
+
+.. list-table::
+    :header-rows: 1
+    :stub-columns: 1
+
+    * -
+      - ``cascade=True`` (default)
+      - ``cascade=False``
+    * - ``"multi-node"`` (default)
+      - Checking a parent checks its children.
+        Returns every checked node.
+      - Each node is checked on its own.
+    * - ``"multi-leaf"``
+      - Checking a parent checks its children.
+        Returns only checked leaves.
+      - Only leaves have checkboxes.
+        Clicking an internal row opens or closes it.
+
+.. code-block:: python
+
+    >>> tree_checkbox(data, selection_mode="multi-leaf", default=["2"])
+    ['2.1', '2.2']
 
 Set the nodes checked when the tree first renders with ``default``:
 
