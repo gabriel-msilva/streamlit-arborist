@@ -3,6 +3,7 @@ import React, { useEffect, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import {
+  Chevron,
   ComponentProps,
   Icons,
   renderIcon,
@@ -187,22 +188,6 @@ function NodeRow({
     }
   }
 
-  const chevronElement = node.isInternal ? (
-    <span
-      className={styles.chevron}
-      onClick={(e) => {
-        e.stopPropagation()
-        node.toggle()
-      }}
-      role="button"
-      aria-label={node.isOpen ? "Collapse" : "Expand"}
-    >
-      <span className="material-symbols-rounded">chevron_forward</span>
-    </span>
-  ) : (
-    <span className={styles.chevronSpacer} aria-hidden="true" />
-  )
-
   return (
     <div
       className={clsx(styles.node, node.state)}
@@ -211,7 +196,7 @@ function NodeRow({
       onClick={handleRowClick}
       onDoubleClick={handleRowDoubleClick}
     >
-      {chevronElement}
+      <Chevron node={node} />
       <CheckboxCell
         nodeId={node.id}
         checked={isChecked}

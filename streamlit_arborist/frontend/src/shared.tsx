@@ -72,6 +72,27 @@ export interface Icons {
   leaf: string
 }
 
+// Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.
+export function Chevron({ node }: { node: NodeApi<any> }) {
+  if (!node.isInternal) {
+    return <span className={styles.chevronSpacer} aria-hidden="true" />
+  }
+
+  return (
+    <span
+      className={styles.chevron}
+      onClick={(e) => {
+        e.stopPropagation()
+        node.toggle()
+      }}
+      role="button"
+      aria-label={node.isOpen ? "Collapse" : "Expand"}
+    >
+      <span className="material-symbols-rounded">chevron_forward</span>
+    </span>
+  )
+}
+
 export function renderIcon(node: NodeApi<any>, icons: Icons) {
   let icon: string
 

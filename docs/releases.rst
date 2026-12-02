@@ -28,6 +28,11 @@ API changes
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
+* Internal nodes have a chevron to open or close them, in :py:func:`tree_view` as in
+  :py:func:`tree_checkbox`.
+  With ``select_internal_nodes=True``, the chevron replaces the icon as the control to open or
+  close a node, clicking anywhere in the row selects it, and double-clicking the row also opens or
+  closes it.
 * :py:func:`tree_view` raises :py:exc:`ValueError` if ``selection`` is an internal node and
   ``select_internal_nodes`` is ``False``, instead of selecting it.
 

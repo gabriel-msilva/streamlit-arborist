@@ -89,7 +89,7 @@ The component returns the selected node's data, including extra keys.
 Row interaction:
 
 - Click a leaf node to select it.
-- Click an internal node to toggle open/closed.
+- Click an internal node, or its chevron, to open or close it.
 - Use arrow keys and space to interact via the keyboard.
 
 Programmatically select a node by passing its *id*:
@@ -101,9 +101,9 @@ Programmatically select a node by passing its *id*:
 Set ``select_internal_nodes=True`` to allow the selection of internal nodes.
 The behavior of internal nodes changes:
 
-- Click the icon to toggle open/closed
-- Click the label to select
-- Double-click the label to select and toggle
+- Click the chevron to open or close it
+- Click the row to select it
+- Double-click the row to select it and open or close it
 
 Selecting an internal node returns the node's data, including the ``children`` key.
 

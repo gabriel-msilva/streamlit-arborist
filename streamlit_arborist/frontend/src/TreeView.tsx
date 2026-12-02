@@ -3,6 +3,7 @@ import React, { useRef } from "react"
 import { NodeApi, NodeRendererProps, Tree } from "react-arborist"
 
 import {
+  Chevron,
   ComponentProps,
   Icons,
   renderIcon,
@@ -68,50 +69,21 @@ interface NodeRowProps {
 function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
 
-  const handleIconClick = (e: React.MouseEvent) => {
-    if (node.isInternal) {
-      e.stopPropagation()
-      node.toggle()
-    }
+  // A click selects selectable internal nodes, so a double-click also opens or closes them.
+  const handleDoubleClick = () => {
+    if (node.isInternal && selectInternalNodes) node.toggle()
   }
-
-  const iconElement =
-    node.isInternal && selectInternalNodes ? (
-      <span
-        className={styles.iconClickTarget}
-        onClick={handleIconClick}
-        role="button"
-        aria-label={node.isOpen ? "Collapse" : "Expand"}
-      >
-        {renderIcon(node, icons)}
-      </span>
-    ) : (
-      renderIcon(node, icons)
-    )
-
-  const labelElement =
-    node.isInternal && selectInternalNodes ? (
-      <span
-        className={styles.label}
-        onDoubleClick={(e) => {
-          e.stopPropagation()
-          node.toggle()
-        }}
-      >
-        {node.data.name || node.id}
-      </span>
-    ) : (
-      node.data.name || node.id
-    )
 
   return (
     <div
       className={clsx(styles.node, styles.viewNode, node.state)}
       ref={dragHandle}
       style={style}
+      onDoubleClick={handleDoubleClick}
     >
-      {iconElement}
-      {labelElement}
+      <Chevron node={node} />
+      {renderIcon(node, icons)}
+      <span className={styles.label}>{node.data.name || node.id}</span>
     </div>
   )
 }

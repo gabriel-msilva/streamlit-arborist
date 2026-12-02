@@ -126,12 +126,12 @@ def tree_view(
         It must be a leaf node, unless `select_internal_nodes` is True.
 
     select_internal_nodes : bool, default False
-        If False, clicking an internal node only toggles open/closed.
+        If False, clicking an internal node only opens or closes it.
         If True, internal (non-leaf) nodes can be selected:
 
-        - Single-click the icon to toggle open/closed
-        - Single-click the label to select
-        - Double-click the label to select and toggle
+        - Click the chevron to open or close it
+        - Click the row to select it
+        - Double-click the row to select it and open or close it
 
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open

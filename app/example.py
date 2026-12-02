@@ -73,8 +73,8 @@ with st.sidebar:
     select_internal_nodes = st.checkbox(
         "Select internal nodes",
         value=False,
-        help="Click on the icon to toggle, click on the label to select,"
-        " or double-click the label to select and toggle.",
+        help="Click the chevron to open or close, click the row to select,"
+        " or double-click the row to select and open or close.",
     )
 
     selection = st.selectbox(
@@ -103,7 +103,7 @@ st.header("Tree View")
 st.markdown(
     """
     - Click on a leaf node (file) to select it.
-    - Click on an internal node (folder) to toggle its open/closed state.
+    - Click on an internal node (folder), or its chevron, to open or close it.
     - Use arrow keys to navigate through the tree, then press space to select a node.
     - When `select_internal_nodes=True`, internal nodes can be selected.
 
