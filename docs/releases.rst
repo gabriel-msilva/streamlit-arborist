@@ -28,7 +28,7 @@ Enhancements
 API changes
 ~~~~~~~~~~~
 
-* Renamed ``tree_view`` to :py:func:`tree_select`.
+* Renamed ``tree_view()`` to :py:func:`tree_select`.
 * :py:func:`tree_select` and :py:func:`tree_checkbox` take a ``label`` as their first argument,
   like other Streamlit widgets.
   It's shown above the tree and names it for screen readers.
@@ -63,6 +63,13 @@ Dependencies
 
 * Requires Streamlit 1.52.0 or later and Python 3.10 or later.
 * Added support for Python 3.14.
+* The frontend, bundled in the package, changed its dependencies:
+
+  * Replaced ``streamlit-component-lib`` with ``@streamlit/component-v2-lib`` 0.2.
+  * Removed ``material-symbols``.
+    Material icons use the font that Streamlit loads in the app page.
+  * Added ``@floating-ui/react-dom`` 2.1, to place the ``help`` tooltip, and ``color2k`` 2.2, to
+    derive the tree's colors from the app theme.
 
 Bug fixes
 ~~~~~~~~~
@@ -86,7 +93,7 @@ Bug fixes
 * Fixed :py:func:`tree_checkbox` resetting checked nodes when the component is resized,
   e.g. when toggling the sidebar with ``layout="wide"``
   (`#9 <https://github.com/gabriel-msilva/streamlit-arborist/issues/9>`_).
-* Fixed ``tree_view`` and :py:func:`tree_checkbox` not updating when ``data``
+* Fixed ``tree_view()`` and :py:func:`tree_checkbox` not updating when ``data``
   changes between reruns.
   Nodes keep their open/closed state if their ID is unchanged.
 
@@ -105,7 +112,7 @@ Version 0.3.0 (2026-02-11)
 Enhancements
 ~~~~~~~~~~~~
 
-* Added support to select internal nodes in ``tree_view``.
+* Added support to select internal nodes in ``tree_view()``.
   When ``select_internal_nodes=True``, the behavior of internal nodes changes:
 
   - Click the icon to toggle open/closed
