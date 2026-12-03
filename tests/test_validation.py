@@ -1,4 +1,7 @@
+from unittest import mock
+
 import pytest
+from streamlit.errors import StreamlitAPIException
 
 from streamlit_arborist import tree_checkbox, tree_select
 from streamlit_arborist._validation import index_nodes
@@ -116,3 +119,22 @@ def test_that_tree_checkbox_raises_on_internal_default_without_cascade_in_multi_
         tree_checkbox(
             "Tree", data, selection_mode="multi-leaf", cascade=False, default=["parent"]
         )
+
+
+@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+def test_that_components_raise_on_invalid_label_visibility(component):
+    with pytest.raises(StreamlitAPIException, match="Unsupported label_visibility"):
+        component("Tree", [{"id": "1"}], label_visibility="none")  # ty: ignore[invalid-argument-type]
+
+
+@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+def test_that_components_warn_on_empty_label(component):
+    # Outside a Streamlit app, the component fails after validating its arguments.
+    with (
+        mock.patch("streamlit.elements.lib.policies._LOGGER") as logger,
+        pytest.raises(StreamlitAPIException),
+    ):
+        component("", [{"id": "1"}])
+
+    logger.warning.assert_called_once()
+    assert "`label` got an empty value" in logger.warning.call_args.args[0]

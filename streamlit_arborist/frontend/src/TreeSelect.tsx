@@ -8,6 +8,7 @@ import {
   ComponentProps,
   Icons,
   inTreeOrder,
+  labelVisibilityArgToEnum,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -81,7 +82,10 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
 
   return (
     <div>
-      <WidgetLabel label={args["label"]} />
+      <WidgetLabel
+        label={args["label"]}
+        labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+      />
       <Tree
         {...sharedTreeProps(args)}
         ref={treeRef}

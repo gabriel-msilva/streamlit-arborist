@@ -12,11 +12,11 @@
   transition-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
 }
 
-/* Like Streamlit's widget labels (`stWidgetLabel`) */
+/* Like Streamlit's widget labels (`stWidgetLabel`), whose display and visibility come from
+   `label_visibility` */
 .widgetLabel {
   align-items: center;
   color: var(--st-text-color);
-  display: flex;
   font-size: 0.875rem;
   line-height: 1.6;
   margin-bottom: 0.25rem;

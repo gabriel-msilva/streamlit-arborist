@@ -8,6 +8,7 @@ import {
   ComponentProps,
   Icons,
   inTreeOrder,
+  labelVisibilityArgToEnum,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -101,7 +102,10 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
     <div onKeyDownCapture={handleKeyDown}>
-      <WidgetLabel label={args["label"]} />
+      <WidgetLabel
+        label={args["label"]}
+        labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+      />
       <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
         {renderNode}
       </Tree>

@@ -3,6 +3,7 @@ from collections.abc import Callable, Iterable
 from typing import Literal
 
 import streamlit.components.v2
+from streamlit.elements.lib.policies import maybe_raise_label_warnings
 from streamlit.elements.lib.utils import Key
 
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
@@ -59,6 +60,7 @@ def tree_select(
     # Search
     search_term: str | None = None,
     # Streamlit
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
     key: Key | None = None,
     on_change: Callable[..., None] | None = None,
 ) -> str | list[str] | None:
@@ -163,6 +165,13 @@ def tree_select(
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
+    label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
+        The visibility of the label.
+        The default is ``"visible"``.
+        If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
+        which can help keep the widget aligned with other widgets.
+        If this is ``"collapsed"``, Streamlit displays no label or spacer.
+
     key : str, optional
         An optional string or integer to use as the unique key for the widget.
         If this is omitted, a key will be generated for the widget based on its content.
@@ -212,6 +221,7 @@ def tree_select(
     >>> from streamlit_arborist import tree_select
     >>> tree_select("Select a node", data)
     """
+    maybe_raise_label_warnings(label, label_visibility)
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(
@@ -232,6 +242,7 @@ def tree_select(
         data={
             "widget": "select",
             "label": label,
+            "label_visibility": label_visibility,
             "data": data,
             "icons": icons,
             # Sizes
@@ -298,6 +309,7 @@ def tree_checkbox(
     # Search
     search_term: str | None = None,
     # Streamlit
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
     key: Key | None = None,
     on_change: Callable[..., None] | None = None,
 ) -> list[str]:
@@ -404,6 +416,13 @@ def tree_checkbox(
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
+    label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
+        The visibility of the label.
+        The default is ``"visible"``.
+        If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
+        which can help keep the widget aligned with other widgets.
+        If this is ``"collapsed"``, Streamlit displays no label or spacer.
+
     key : str, optional
         An optional string or integer to use as the unique key for the widget.
         If this is omitted, a key will be generated for the widget based on its content.
@@ -440,6 +459,7 @@ def tree_checkbox(
     >>> tree_checkbox("Check nodes", data, default=["1"])
     ['1', '1.1', '1.2']
     """
+    maybe_raise_label_warnings(label, label_visibility)
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(selection_mode, ("multi-node", "multi-leaf"))
@@ -472,6 +492,7 @@ def tree_checkbox(
         data={
             "widget": "checkbox",
             "label": label,
+            "label_visibility": label_visibility,
             "data": data,
             "icons": icons,
             # Sizes

@@ -29,6 +29,14 @@ Like other Streamlit widgets, :py:func:`tree_select` and :py:func:`tree_checkbox
 first, shown above the tree, then the data.
 All other arguments are keyword-only.
 
+The label also names the tree for screen readers, so it's required even when it isn't shown.
+Hide it with ``label_visibility="hidden"``, which keeps its space so the tree lines up with other
+widgets, or ``label_visibility="collapsed"``, which removes the space too:
+
+.. code-block:: python
+
+    tree_select("Files", data, label_visibility="collapsed")
+
 The data should be a list of dictionaries, where each dictionary represents a node in the tree.
 Each node should have the following keys:
 
