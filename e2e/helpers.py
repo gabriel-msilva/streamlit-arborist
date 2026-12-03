@@ -22,3 +22,11 @@ def checkbox(page: Page, node_id: str) -> Locator:
 
 def expect_value(page: Page, expected: object, label: str = "Value"):
     expect(page.get_by_text(f"{label}: {expected!r}", exact=True)).to_be_visible()
+
+
+def style(locator: Locator, properties: list[str]) -> dict[str, str]:
+    return locator.evaluate(
+        "(e, props) => Object.fromEntries("
+        "props.map(p => [p, getComputedStyle(e).getPropertyValue(p)]))",
+        properties,
+    )

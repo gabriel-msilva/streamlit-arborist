@@ -1,6 +1,6 @@
 import pytest
-from helpers import checkbox, component, expect_value, row
-from playwright.sync_api import Locator, Page, expect
+from helpers import checkbox, component, expect_value, row, style
+from playwright.sync_api import Page, expect
 
 DATA = [
     {"id": "1", "name": "Unread"},
@@ -10,14 +10,6 @@ DATA = [
 
 TEXT_STYLE = ["color", "cursor"]
 CHECKBOX_STYLE = ["background-color", "border-color", "border-width", "cursor"]
-
-
-def style(locator: Locator, properties: list[str]) -> dict[str, str]:
-    return locator.evaluate(
-        "(e, props) => Object.fromEntries("
-        "props.map(p => [p, getComputedStyle(e).getPropertyValue(p)]))",
-        properties,
-    )
 
 
 @pytest.mark.app("tree_select.py")

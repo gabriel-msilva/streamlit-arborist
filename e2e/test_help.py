@@ -1,5 +1,5 @@
 import pytest
-from helpers import component
+from helpers import component, style
 from playwright.sync_api import Locator, Page, expect
 
 ICON_STYLE = ["stroke", "stroke-width", "width", "height", "cursor"]
@@ -17,14 +17,6 @@ GENERIC_APPS = [
     pytest.param(marks=pytest.mark.app(app), id=app)
     for app in ("tree_select.py", "tree_checkbox.py")
 ]
-
-
-def style(locator: Locator, properties: list[str]) -> dict[str, str]:
-    return locator.evaluate(
-        "(e, props) => Object.fromEntries("
-        "props.map(p => [p, getComputedStyle(e).getPropertyValue(p)]))",
-        properties,
-    )
 
 
 @pytest.mark.parametrize((), GENERIC_APPS)

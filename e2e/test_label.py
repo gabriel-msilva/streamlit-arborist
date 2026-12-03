@@ -1,5 +1,5 @@
 import pytest
-from helpers import component
+from helpers import component, style
 from playwright.sync_api import Page, expect
 
 STYLE_PROPERTIES = [
@@ -31,18 +31,11 @@ def test_that_label_names_tree(page: Page, open_app):
 def test_that_label_looks_like_native_labels(page: Page, open_app, label: str):
     open_app()
 
-    def style(locator):
-        return locator.evaluate(
-            "(e, props) => Object.fromEntries("
-            "props.map(p => [p, getComputedStyle(e).getPropertyValue(p)]))",
-            STYLE_PROPERTIES,
-        )
-
     native = page.get_by_test_id("stWidgetLabel").filter(has_text="Native")
     ours = component(page).locator("label", has_text=label)
 
     expect(ours).to_be_visible()
-    assert style(ours) == style(native)
+    assert style(ours, STYLE_PROPERTIES) == style(native, STYLE_PROPERTIES)
 
 
 @pytest.mark.app("label_visibility.py")
