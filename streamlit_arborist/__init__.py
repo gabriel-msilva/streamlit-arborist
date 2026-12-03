@@ -1,7 +1,7 @@
 import functools
 from collections.abc import Callable, Iterable
 from textwrap import dedent
-from typing import Literal
+from typing import Literal, overload
 
 import streamlit.components.v2
 from streamlit.elements.lib.layout_utils import validate_height, validate_width
@@ -33,6 +33,119 @@ def _get_component():
         css="index-*.css",
         js="index-*.js",
     )
+
+
+# Like `st.pills`, the return type depends on `selection_mode`.
+@overload
+def tree_select(
+    label: str,
+    data: list[dict],
+    *,
+    icons: dict[str, str] | None = None,
+    # Sizes
+    row_height: int = 24,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
+    indent: int = 24,
+    overscan_count: int = 1,
+    padding_top: int | None = None,
+    padding_bottom: int | None = None,
+    padding: int | None = None,
+    # Config
+    children_accessor: str = "children",
+    id_accessor: str = "id",
+    open_by_default: bool = True,
+    # Selection
+    selection_mode: Literal["single-leaf", "single-node"] = "single-leaf",
+    default: str | None = None,
+    disable_select: bool | str | Callable[[dict], bool] = False,
+    initial_open_state: dict[str, bool] | None = None,
+    # Search
+    search_term: str | None = None,
+    # Streamlit
+    key: Key | None = None,
+    help: str | None = None,  # noqa: A002
+    on_change: WidgetCallback | None = None,
+    args: WidgetArgs | None = None,
+    kwargs: WidgetKwargs | None = None,
+    disabled: bool = False,
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
+) -> str | None: ...
+
+
+@overload
+def tree_select(
+    label: str,
+    data: list[dict],
+    *,
+    icons: dict[str, str] | None = None,
+    # Sizes
+    row_height: int = 24,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
+    indent: int = 24,
+    overscan_count: int = 1,
+    padding_top: int | None = None,
+    padding_bottom: int | None = None,
+    padding: int | None = None,
+    # Config
+    children_accessor: str = "children",
+    id_accessor: str = "id",
+    open_by_default: bool = True,
+    # Selection
+    selection_mode: Literal["multi-leaf", "multi-node"],
+    default: Iterable[str] | None = None,
+    disable_select: bool | str | Callable[[dict], bool] = False,
+    initial_open_state: dict[str, bool] | None = None,
+    # Search
+    search_term: str | None = None,
+    # Streamlit
+    key: Key | None = None,
+    help: str | None = None,  # noqa: A002
+    on_change: WidgetCallback | None = None,
+    args: WidgetArgs | None = None,
+    kwargs: WidgetKwargs | None = None,
+    disabled: bool = False,
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
+) -> list[str]: ...
+
+
+# For a `selection_mode` known only at runtime.
+@overload
+def tree_select(
+    label: str,
+    data: list[dict],
+    *,
+    icons: dict[str, str] | None = None,
+    # Sizes
+    row_height: int = 24,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
+    indent: int = 24,
+    overscan_count: int = 1,
+    padding_top: int | None = None,
+    padding_bottom: int | None = None,
+    padding: int | None = None,
+    # Config
+    children_accessor: str = "children",
+    id_accessor: str = "id",
+    open_by_default: bool = True,
+    # Selection
+    selection_mode: Literal["single-leaf", "single-node", "multi-leaf", "multi-node"],
+    default: str | Iterable[str] | None = None,
+    disable_select: bool | str | Callable[[dict], bool] = False,
+    initial_open_state: dict[str, bool] | None = None,
+    # Search
+    search_term: str | None = None,
+    # Streamlit
+    key: Key | None = None,
+    help: str | None = None,  # noqa: A002
+    on_change: WidgetCallback | None = None,
+    args: WidgetArgs | None = None,
+    kwargs: WidgetKwargs | None = None,
+    disabled: bool = False,
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
+) -> str | list[str] | None: ...
 
 
 # See `TreeProps` type in the react-arborist package:

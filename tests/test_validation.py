@@ -84,7 +84,7 @@ def test_that_tree_select_raises_on_internal_default(children: list[dict]):
 
 def test_that_tree_select_raises_on_invalid_selection_mode():
     with pytest.raises(ValueError, match="Invalid `selection_mode`: 'invalid-mode'"):
-        tree_select("Tree", [{"id": "1"}], selection_mode="invalid-mode")  # ty: ignore[invalid-argument-type]
+        tree_select("Tree", [{"id": "1"}], selection_mode="invalid-mode")  # ty: ignore[no-matching-overload]
 
 
 @pytest.mark.parametrize(
