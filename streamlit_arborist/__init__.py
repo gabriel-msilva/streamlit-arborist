@@ -6,6 +6,7 @@ from typing import Literal
 import streamlit.components.v2
 from streamlit.elements.lib.policies import maybe_raise_label_warnings
 from streamlit.elements.lib.utils import Key
+from streamlit.runtime.state import WidgetArgs, WidgetCallback, WidgetKwargs
 
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
 from streamlit_arborist._validation import (
@@ -63,7 +64,9 @@ def tree_select(
     # Streamlit
     key: Key | None = None,
     help: str | None = None,  # noqa: A002
-    on_change: Callable[..., None] | None = None,
+    on_change: WidgetCallback | None = None,
+    args: WidgetArgs | None = None,
+    kwargs: WidgetKwargs | None = None,
     disabled: bool = False,
     label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> str | list[str] | None:
@@ -181,8 +184,13 @@ def tree_select(
         The tooltip is plain text: Streamlit's Markdown isn't available to components.
 
     on_change : callable, optional
-        An optional callback invoked when a node is selected.
-        No arguments are passed to it.
+        An optional callback invoked when the value of this widget changes.
+
+    args : list or tuple, optional
+        An optional list or tuple of args to pass to the callback.
+
+    kwargs : dict, optional
+        An optional dict of kwargs to pass to the callback.
 
     disabled : bool, default False
         An optional boolean that disables the widget if set to ``True``.
@@ -286,7 +294,7 @@ def tree_select(
         # Streamlit
         key=key,
         default={"selection": default_ids},
-        on_selection_change=on_change or _noop,
+        on_selection_change=_bind_callback(on_change, args, kwargs),
     )
 
     # The result is empty when there's no script run context.
@@ -328,7 +336,9 @@ def tree_checkbox(
     # Streamlit
     key: Key | None = None,
     help: str | None = None,  # noqa: A002
-    on_change: Callable[..., None] | None = None,
+    on_change: WidgetCallback | None = None,
+    args: WidgetArgs | None = None,
+    kwargs: WidgetKwargs | None = None,
     disabled: bool = False,
     label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> list[str]:
@@ -448,8 +458,13 @@ def tree_checkbox(
         The tooltip is plain text: Streamlit's Markdown isn't available to components.
 
     on_change : callable, optional
-        An optional callback invoked when a node is selected.
-        No arguments are passed to it.
+        An optional callback invoked when the value of this widget changes.
+
+    args : list or tuple, optional
+        An optional list or tuple of args to pass to the callback.
+
+    kwargs : dict, optional
+        An optional dict of kwargs to pass to the callback.
 
     disabled : bool, default False
         An optional boolean that disables the widget if set to ``True``.
@@ -555,7 +570,7 @@ def tree_checkbox(
         # Streamlit
         key=key,
         default={"selection": selection},
-        on_selection_change=on_change or _noop,
+        on_selection_change=_bind_callback(on_change, args, kwargs),
     )
 
     # The result is empty when there's no script run context.
@@ -567,6 +582,18 @@ def tree_checkbox(
         for node_id in nodes_by_id
         if node_id in result_ids and in_value(node_id)
     ]
+
+
+def _bind_callback(
+    on_change: WidgetCallback | None,
+    args: WidgetArgs | None,
+    kwargs: WidgetKwargs | None,
+) -> Callable[[], None]:
+    if on_change is None:
+        return _noop
+
+    # Like Streamlit, unpack the arguments only when calling the callback.
+    return lambda: on_change(*(args or ()), **(kwargs or {}))
 
 
 def _noop() -> None:

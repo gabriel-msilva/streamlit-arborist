@@ -223,6 +223,27 @@ superset of what you passed in:
 
     Passing different ``data`` resets the checked nodes to ``default``.
 
+Callbacks
+---------
+
+Like other Streamlit widgets, :py:func:`tree_select` and :py:func:`tree_checkbox` call
+``on_change`` when the user changes their value.
+Pass arguments to it with ``args`` and ``kwargs``:
+
+.. code-block:: python
+
+    def notify(message, icon):
+        st.toast(message, icon=icon)
+
+
+    tree_select(
+        "Select a node",
+        data,
+        on_change=notify,
+        args=("Selection changed",),
+        kwargs={"icon": "🌳"},
+    )
+
 Disabled trees
 --------------
 

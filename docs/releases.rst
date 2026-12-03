@@ -22,6 +22,8 @@ Enhancements
 * Added ``disabled`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, styled like
   Streamlit's disabled widgets.
   The user can't change the value, but can still open and close nodes.
+* Added ``args`` and ``kwargs`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, to pass
+  arguments to the ``on_change`` callback, like other Streamlit widgets.
 * Added ``selection_mode`` and ``cascade`` to :py:func:`tree_checkbox`.
   ``"multi-leaf"`` returns only checked leaves, and ``cascade=False`` checks each node on its own.
 
