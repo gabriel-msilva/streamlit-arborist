@@ -62,6 +62,11 @@ API changes
   closes it.
 * :py:func:`tree_select` raises :py:exc:`ValueError` if ``default`` is an internal node and
   ``selection_mode`` is ``"single-leaf"``, instead of selecting it.
+* ``width`` and ``height`` take Streamlit's values instead of CSS widths and pixels, and Streamlit
+  sizes the widget like its own elements.
+  ``width`` is ``"stretch"`` (the new default) or pixels, up to the width of the parent container.
+  ``height`` is ``"auto"`` (the new default, the visible rows up to ten rows, like
+  ``st.dataframe``), ``"content"``, ``"stretch"`` or pixels, which include the label.
 
 Dependencies
 ~~~~~~~~~~~~

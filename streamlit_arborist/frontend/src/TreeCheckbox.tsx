@@ -13,6 +13,7 @@ import {
   sharedTreeProps,
   useStableValue,
 } from "./shared"
+import { useTreeHeight } from "./size"
 import {
   labelVisibilityArgToEnum,
   WidgetLabel,
@@ -58,6 +59,10 @@ function TreeCheckbox({
   }
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
+  const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
+    args,
+    treeRef,
+  )
 
   // Python starts from the value of `default`, so only send changes from it to avoid reruns.
   const sentRef = useRef(args.selection)
@@ -119,7 +124,7 @@ function TreeCheckbox({
 
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
-    <div onKeyDownCapture={handleKeyDown}>
+    <div style={rootStyle} onKeyDownCapture={handleKeyDown}>
       <WidgetLabel
         label={args.label}
         labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
@@ -127,9 +132,17 @@ function TreeCheckbox({
       >
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
-      <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
-        {renderNode}
-      </Tree>
+      <div ref={setArea} style={areaStyle}>
+        <Tree
+          {...sharedTreeProps(args)}
+          height={height}
+          onToggle={handleToggle}
+          ref={treeRef}
+          data={data}
+        >
+          {renderNode}
+        </Tree>
+      </div>
     </div>
   )
 }

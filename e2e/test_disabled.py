@@ -46,11 +46,15 @@ def test_that_clicking_below_disabled_tree_select_keeps_its_selection(
     page: Page, open_app
 ):
     # react-arborist deselects all nodes on a click below the rows.
-    open_app(data=DATA, default="1", disabled=True)
+    open_app(data=DATA, default="1", disabled=True, height=300)
     tree = page.get_by_role("tree")
-    height = tree.evaluate("e => e.clientHeight")
+    tree_box = tree.bounding_box()
+    last_row = row(page, "General").bounding_box()
+    assert tree_box is not None and last_row is not None
 
-    tree.click(position={"x": 10, "y": height - 10})
+    below_rows = last_row["y"] + last_row["height"] + 10 - tree_box["y"]
+    assert below_rows < tree_box["height"]
+    tree.click(position={"x": 10, "y": below_rows})
 
     expect(row(page, "Unread")).to_have_attribute("aria-selected", "true")
     expect_value(page, "1")

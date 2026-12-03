@@ -18,8 +18,8 @@ export interface SharedArgs {
   icons: Icons
   // Sizes
   row_height: number
-  width: number | string
-  height: number
+  // Streamlit sizes the element to `width`.
+  height: number | "auto" | "content" | "stretch"
   indent: number
   overscan_count: number
   padding_top: number | null

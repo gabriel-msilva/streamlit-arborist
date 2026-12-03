@@ -1,7 +1,11 @@
 from unittest import mock
 
 import pytest
-from streamlit.errors import StreamlitAPIException
+from streamlit.errors import (
+    StreamlitAPIException,
+    StreamlitInvalidHeightError,
+    StreamlitInvalidWidthError,
+)
 
 from streamlit_arborist import tree_checkbox, tree_select
 from streamlit_arborist._validation import index_nodes
@@ -149,3 +153,17 @@ def test_that_components_warn_on_empty_label(component):
 
     logger.warning.assert_called_once()
     assert "`label` got an empty value" in logger.warning.call_args.args[0]
+
+
+@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+@pytest.mark.parametrize("width", ["auto", "content", 0])
+def test_that_components_raise_on_invalid_width(component, width):
+    with pytest.raises(StreamlitInvalidWidthError):
+        component("Tree", [{"id": "1"}], width=width)
+
+
+@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+@pytest.mark.parametrize("height", ["fill", 0])
+def test_that_components_raise_on_invalid_height(component, height):
+    with pytest.raises(StreamlitInvalidHeightError):
+        component("Tree", [{"id": "1"}], height=height)

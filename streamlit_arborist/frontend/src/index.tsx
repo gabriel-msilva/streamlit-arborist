@@ -41,6 +41,16 @@ const renderer: FrontendRenderer<State, Args> = ({
     reactRoots.set(parentElement, reactRoot)
   }
 
+  // Fill the element, which Streamlit sizes to `width` and `height`, through the `div`s that
+  // it wraps the HTML in.
+  for (
+    let element = rootElement as HTMLElement | null;
+    element && element !== parentElement;
+    element = element.parentElement
+  ) {
+    element.style.height = "100%"
+  }
+
   // The theme's CSS custom properties are set on an ancestor of the shadow host.
   const host = parentElement instanceof ShadowRoot ? parentElement.host : parentElement
   setThemeVariables(rootElement as HTMLElement, host)

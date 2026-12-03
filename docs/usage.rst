@@ -300,6 +300,19 @@ Material Symbols icons are also supported.
         }
     )
 
+Like ``st.dataframe``, the tree is as tall as its visible rows, up to ten rows, and scrolls past
+them.
+Set ``height="content"`` to show all visible rows, ``height="stretch"`` to fill a container with
+a fixed height, or a height in pixels, which includes the label, like ``st.text_area``:
+
+.. code-block:: python
+
+    with st.container(height=400):
+        tree_select("Select a node", data, height="stretch")
+
+Like other Streamlit elements, ``width`` is ``"stretch"``, the width of the parent container, or a
+width in pixels.
+
 Customize sizes and padding:
 
 .. code-block:: python
@@ -308,7 +321,7 @@ Customize sizes and padding:
         "Select a node",
         data,
         row_height=30,
-        height=400,
+        indent=16,
         padding_top=10,
     )
 

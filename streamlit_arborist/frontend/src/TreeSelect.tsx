@@ -13,6 +13,7 @@ import {
   sharedTreeProps,
   useStableValue,
 } from "./shared"
+import { useTreeHeight } from "./size"
 import {
   labelVisibilityArgToEnum,
   WidgetLabel,
@@ -51,6 +52,10 @@ function TreeSelect({
   }
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
+  const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
+    args,
+    treeRef,
+  )
 
   // Like Streamlit widgets, `default` only sets the starting selection.
   // Python sends it in tree order.
@@ -108,7 +113,7 @@ function TreeSelect({
   )
 
   return (
-    <div>
+    <div style={rootStyle}>
       <WidgetLabel
         label={args.label}
         labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
@@ -116,17 +121,21 @@ function TreeSelect({
       >
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
-      <Tree
-        {...sharedTreeProps(args)}
-        ref={treeRef}
-        data={data}
-        disableMultiSelection={!isMulti}
-        disableSelect={isUnselectable}
-        onSelect={handleSelect}
-        onActivate={handleActivate}
-      >
-        {renderNode}
-      </Tree>
+      <div ref={setArea} style={areaStyle}>
+        <Tree
+          {...sharedTreeProps(args)}
+          height={height}
+          onToggle={handleToggle}
+          ref={treeRef}
+          data={data}
+          disableMultiSelection={!isMulti}
+          disableSelect={isUnselectable}
+          onSelect={handleSelect}
+          onActivate={handleActivate}
+        >
+          {renderNode}
+        </Tree>
+      </div>
     </div>
   )
 }

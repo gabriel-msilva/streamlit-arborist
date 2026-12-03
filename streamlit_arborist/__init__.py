@@ -4,6 +4,7 @@ from textwrap import dedent
 from typing import Literal
 
 import streamlit.components.v2
+from streamlit.elements.lib.layout_utils import validate_height, validate_width
 from streamlit.elements.lib.policies import maybe_raise_label_warnings
 from streamlit.elements.lib.utils import Key
 from streamlit.runtime.state import WidgetArgs, WidgetCallback, WidgetKwargs
@@ -43,8 +44,8 @@ def tree_select(
     icons: dict[str, str] | None = None,
     # Sizes
     row_height: int = 24,
-    width: int | str = "auto",
-    height: int = 500,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
     indent: int = 24,
     overscan_count: int = 1,
     padding_top: int | None = None,
@@ -109,12 +110,28 @@ def tree_select(
     row_height : int, default 24
         Height of each row in pixels.
 
-    width : int or str, default "auto"
-        View width in pixels or a valid
-        `CSS width <https://developer.mozilla.org/pt-BR/docs/Web/CSS/width>`_ string.
+    width : "stretch" or int, default "stretch"
+        The width of the widget.
+        This can be one of the following:
 
-    height : int, default 500
-        View height in pixels.
+        - ``"stretch"`` (default): The width of the element matches the width of the
+          parent container.
+        - An integer specifying the width in pixels: The element has a fixed width.
+          If the specified width is greater than the width of the parent container,
+          the width of the element matches the width of the parent container.
+
+    height : "auto", "content", "stretch" or int, default "auto"
+        The height of the widget.
+        This can be one of the following:
+
+        - ``"auto"``: The height of the visible rows, up to ten rows.
+        - ``"content"``: The height of the element matches the height of its content,
+          capped at 10,000 pixels.
+          The tree renders every row within its height, so the cap keeps large trees fast.
+        - ``"stretch"``: The height of the element expands to fill the available vertical space in its parent container.
+        - An integer specifying the height in pixels: The widget has a fixed height.
+
+        The tree scrolls when its height doesn't fit all the visible rows.
 
     indent : int, default 24
         Node indentation in pixels.
@@ -257,6 +274,8 @@ def tree_select(
     >>> tree_select("Select a node", data)
     """
     maybe_raise_label_warnings(label, label_visibility)
+    validate_width(width)
+    validate_height(height, allow_content=True, additional_allowed=["auto"])
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(
@@ -289,7 +308,6 @@ def tree_select(
             "icons": icons,
             # Sizes
             "row_height": row_height,
-            "width": width,
             "height": height,
             "indent": indent,
             "overscan_count": overscan_count,
@@ -315,6 +333,9 @@ def tree_select(
         },
         # Streamlit
         key=key,
+        width=width,
+        # The frontend sizes the tree to its rows.
+        height="content" if height in ("auto", "content") else height,
         default={"selection": default_ids},
         on_selection_change=_bind_callback(on_change, args, kwargs),
     )
@@ -337,8 +358,8 @@ def tree_checkbox(
     icons: dict[str, str] | None = None,
     # Sizes
     row_height: int = 24,
-    width: int | str = "auto",
-    height: int = 500,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
     indent: int = 24,
     overscan_count: int = 1,
     padding_top: int | None = None,
@@ -406,12 +427,21 @@ def tree_checkbox(
     row_height : int, default 24
         Height of each row in pixels.
 
-    width : int or str, default "auto"
-        View width in pixels or a valid
-        `CSS width <https://developer.mozilla.org/pt-BR/docs/Web/CSS/width>`_ string.
+    width : "stretch" or int, default "stretch"
+        The width of the widget, like other Streamlit elements:
 
-    height : int, default 500
-        View height in pixels.
+        - ``"stretch"``: The width of the parent container.
+        - An integer: The width in pixels, up to the width of the parent container.
+
+    height : "auto", "content", "stretch" or int, default "auto"
+        The height of the widget, like ``st.dataframe``.
+        The tree scrolls when its height doesn't fit all the visible rows.
+
+        - ``"auto"``: The height of the visible rows, up to ten rows.
+        - ``"content"``: The height of the visible rows, up to 10,000 pixels.
+          The tree renders every row within its height, so the cap keeps large trees fast.
+        - ``"stretch"``: The height of the parent container, with at least three rows.
+        - An integer: The height in pixels, including the label, like ``st.text_area``.
 
     indent : int, default 24
         Node indentation in pixels.
@@ -541,6 +571,8 @@ def tree_checkbox(
     ['1', '1.1', '1.2']
     """
     maybe_raise_label_warnings(label, label_visibility)
+    validate_width(width)
+    validate_height(height, allow_content=True, additional_allowed=["auto"])
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(selection_mode, ("multi-node", "multi-leaf"))
@@ -587,7 +619,6 @@ def tree_checkbox(
             "icons": icons,
             # Sizes
             "row_height": row_height,
-            "width": width,
             "height": height,
             "indent": indent,
             "overscan_count": overscan_count,
@@ -616,6 +647,9 @@ def tree_checkbox(
         },
         # Streamlit
         key=key,
+        width=width,
+        # The frontend sizes the tree to its rows.
+        height="content" if height in ("auto", "content") else height,
         default={"selection": selection},
         on_selection_change=_bind_callback(on_change, args, kwargs),
     )

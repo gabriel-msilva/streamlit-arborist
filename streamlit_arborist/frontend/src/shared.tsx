@@ -55,8 +55,8 @@ export function sharedTreeProps(args: SharedArgs) {
     "aria-label": args.label,
     // Sizes
     rowHeight: args.row_height,
-    width: args.width,
-    height: args.height,
+    // Streamlit sizes the element to `width`.
+    width: "100%",
     indent: args.indent,
     overscanCount: args.overscan_count,
     paddingTop: args.padding_top ?? undefined,
