@@ -88,6 +88,9 @@ Bug fixes
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
+* Fixed :py:func:`tree_checkbox`'s checkboxes looking different from ``st.checkbox``.
+  Their unchecked border and background, hover color, check and indeterminate marks, and
+  transitions now match it, in light and dark themes.
 
 Version 0.4.1 (2026-10-14)
 --------------------------

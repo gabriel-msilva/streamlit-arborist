@@ -306,11 +306,19 @@ function CheckboxCell({
         aria-label={`Toggle ${nodeId}`}
       />
       {(checked || indeterminate) && (
-        <svg className={styles.checkmark} viewBox="0 0 10 8" aria-hidden="true">
+        <svg
+          className={styles.checkmark}
+          viewBox={indeterminate ? "0 0 14 14" : "0 0 17 13"}
+          aria-hidden="true"
+        >
           {indeterminate ? (
-            <line x1="1" y1="4" x2="9" y2="4" />
+            // `st.checkbox` has no indeterminate state, so like the header checkbox of
+            // `st.dataframe`: a line across the middle two thirds of the 16px box, here in
+            // the 14px inside its border.
+            <line x1="1.67" y1="7" x2="12.33" y2="7" />
           ) : (
-            <polyline points="1 4 4 7 9 1" />
+            // BaseWeb's check mark, like `st.checkbox`.
+            <path d="M6.50002 12.6L0.400024 6.60002L2.60002 4.40002L6.50002 8.40002L13.9 0.900024L16.1 3.10002L6.50002 12.6Z" />
           )}
         </svg>
       )}

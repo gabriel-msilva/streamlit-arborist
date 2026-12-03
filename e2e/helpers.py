@@ -30,3 +30,33 @@ def style(locator: Locator, properties: list[str]) -> dict[str, str]:
         "props.map(p => [p, getComputedStyle(e).getPropertyValue(p)]))",
         properties,
     )
+
+
+def native_checkmark(box: Locator) -> dict | None:
+    # BaseWeb draws the mark as a background image that fills the box inside its border.
+    return box.evaluate(
+        """e => {
+            const image = decodeURIComponent(getComputedStyle(e).backgroundImage)
+            const match = image.match(/<path d="([^"]+)" fill="([^"]+)"/)
+            if (!match) return null
+            const probe = document.createElement("span")
+            probe.style.color = match[2]
+            document.body.append(probe)
+            const fill = getComputedStyle(probe).color
+            probe.remove()
+            const box = e.getBoundingClientRect()
+            const border = parseFloat(getComputedStyle(e).borderTopWidth)
+            return {d: match[1], fill, width: box.width - 2 * border}
+        }"""
+    )
+
+
+def checkmark(page: Page, node_id: str) -> dict | None:
+    return checkbox(page, node_id).evaluate(
+        """e => {
+            const path = e.parentElement.querySelector("svg path")
+            if (!path) return null
+            const width = path.ownerSVGElement.getBoundingClientRect().width
+            return {d: path.getAttribute("d"), fill: getComputedStyle(path).fill, width}
+        }"""
+    )

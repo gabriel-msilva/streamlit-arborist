@@ -155,19 +155,21 @@
   width: 1rem;
 }
 
+/* Like Streamlit's `st.checkbox`, which sets BaseWeb's `tickFill` to `lightenedBg05` */
 .checkbox {
   -webkit-appearance: none;
   appearance: none;
-  background-color: var(--st-background-color);
-  border: 1px solid color-mix(in srgb, var(--st-text-color), transparent 80%);
+  background-color: var(--arborist-lightened-bg-05);
+  border: 1px solid var(--arborist-faded-text-40);
   border-radius: 0.25rem;
   box-sizing: border-box;
   cursor: pointer;
   height: 100%;
   margin: 0;
-  transition:
-    background-color 100ms ease,
-    border-color 100ms ease;
+  /* BaseWeb's `timing200` and `easeOutCurve` */
+  transition-duration: 200ms;
+  transition-property: background-color, border-color;
+  transition-timing-function: cubic-bezier(0.2, 0.8, 0.4, 1);
   width: 100%;
 }
 
@@ -175,6 +177,11 @@
 .checkbox:indeterminate {
   background-color: var(--st-primary-color);
   border-color: var(--st-primary-color);
+}
+
+/* BaseWeb's `tickFillHover` and `tickFillActive`, on the whole row like on a native label */
+.node:hover .checkbox:not(:checked, :indeterminate, :disabled) {
+  background-color: var(--st-secondary-background-color);
 }
 
 /* Like Streamlit's disabled `st.checkbox` */
@@ -188,16 +195,31 @@
   background-color: var(--arborist-faded-text-40);
 }
 
+/* In BaseWeb's `tickMarkFill`, which Streamlit sets to `gray20` in every theme.
+   Like BaseWeb's `contain` background image, the marks fill the box inside its border. */
 .checkmark {
-  fill: none;
-  height: 65%;
+  color: #f0f2f6;
+  height: calc(100% - 2px);
   pointer-events: none;
   position: absolute;
-  stroke: white;
+  width: calc(100% - 2px);
+}
+
+.checkmark path {
+  fill: currentColor;
+}
+
+/* Like the header checkbox of `st.dataframe`, but as thick as the strokes of the check mark:
+   3.11 of its 17 units wide, in the 14px inside the border. */
+.checkmark line {
+  stroke: currentColor;
   stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 2.5;
-  width: 65%;
+  stroke-width: 2.56;
+}
+
+/* `tickMarkFillDisabled` */
+.checkbox:disabled + .checkmark {
+  color: var(--arborist-lightened-bg-05);
 }
 
 .chevron {

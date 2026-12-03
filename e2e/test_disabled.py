@@ -1,5 +1,13 @@
 import pytest
-from helpers import checkbox, component, expect_value, row, style
+from helpers import (
+    checkbox,
+    checkmark,
+    component,
+    expect_value,
+    native_checkmark,
+    row,
+    style,
+)
 from playwright.sync_api import Page, expect
 
 DATA = [
@@ -101,7 +109,13 @@ def test_that_disabled_tree_still_opens_and_closes(page: Page, open_app):
     expect(component(page).get_by_role("tooltip")).to_be_visible()
 
 
-@pytest.mark.app("disabled_style.py")
+@pytest.mark.parametrize(
+    (),
+    [
+        pytest.param(marks=pytest.mark.app("disabled_style.py", theme=theme), id=theme)
+        for theme in ("light", "dark")
+    ],
+)
 def test_that_disabled_trees_and_nodes_look_like_disabled_native_widgets(
     page: Page, open_app
 ):
@@ -139,6 +153,7 @@ def test_that_disabled_trees_and_nodes_look_like_disabled_native_widgets(
         assert style(checkbox(page, name), CHECKBOX_STYLE) == style(
             native_box, CHECKBOX_STYLE
         )
+        assert checkmark(page, name) == native_checkmark(native_box)
 
 
 # Nodes that the user can't select or check, with `disable_select="locked"`

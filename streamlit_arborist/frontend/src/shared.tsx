@@ -33,6 +33,9 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
     transparentize(darkenedBgMix100, 0.75),
   )
 
+  // Like Streamlit's `lightenedBg05`, for unchecked checkboxes.
+  element.style.setProperty("--arborist-lightened-bg-05", lighten(bgColor, 0.025))
+
   // Like Streamlit's `fadedText40` and `fadedText60`, for disabled widgets and the help icon.
   element.style.setProperty("--arborist-faded-text-40", transparentize(textColor, 0.6))
   element.style.setProperty("--arborist-faded-text-60", transparentize(textColor, 0.4))

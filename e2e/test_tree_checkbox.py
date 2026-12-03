@@ -1,8 +1,8 @@
 import re
 
 import pytest
-from helpers import checkbox, expect_value, row
-from playwright.sync_api import Page, expect
+from helpers import checkbox, checkmark, expect_value, native_checkmark, row, style
+from playwright.sync_api import Locator, Page, expect
 
 pytestmark = pytest.mark.app("tree_checkbox.py")
 
@@ -345,3 +345,52 @@ def test_that_multi_leaf_without_cascade_has_no_internal_checkboxes(
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "true")
     expect_value(page, [])
+
+
+CHECKBOX_STYLE = [
+    "background-color",
+    "border-color",
+    "border-radius",
+    "border-width",
+    "cursor",
+    "height",
+    "transition-duration",
+    "transition-timing-function",
+    "width",
+]
+
+
+@pytest.mark.parametrize(
+    (),
+    [
+        pytest.param(marks=pytest.mark.app("checkbox_style.py", theme=theme), id=theme)
+        for theme in ("light", "dark")
+    ],
+)
+@pytest.mark.parametrize(("name", "label"), [("checked", "On"), ("unchecked", "Off")])
+@pytest.mark.parametrize("hover", [False, True], ids=["rest", "hover"])
+def test_that_checkboxes_look_like_native_checkboxes(
+    page: Page, open_app, name: str, label: str, hover: bool
+):
+    open_app()
+    native = page.get_by_test_id("stCheckbox").filter(
+        has=page.get_by_text(f"Native {name}", exact=True)
+    )
+    native_box = native.locator("label span").first
+
+    if hover:
+        native.hover()
+    native_style = settled_style(native_box)
+
+    if hover:
+        row(page, label).hover()
+
+    assert settled_style(checkbox(page, name)) == native_style
+    assert checkmark(page, name) == native_checkmark(native_box)
+
+
+def settled_style(locator: Locator) -> dict[str, str]:
+    # After a hover, wait for the color transitions to finish.
+    locator.evaluate("e => Promise.all(e.getAnimations().map(a => a.finished))")
+
+    return style(locator, CHECKBOX_STYLE)
