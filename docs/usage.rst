@@ -37,6 +37,12 @@ widgets, or ``label_visibility="collapsed"``, which removes the space too:
 
     tree_select("Files", data, label_visibility="collapsed")
 
+Add a tooltip next to a visible label with ``help``:
+
+.. code-block:: python
+
+    tree_select("Files", data, help="Pick the file to open.")
+
 The data should be a list of dictionaries, where each dictionary represents a node in the tree.
 Each node should have the following keys:
 

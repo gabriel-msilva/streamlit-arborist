@@ -170,6 +170,7 @@ with col1:
         selection_mode=selection_mode,
         search_term=search_term,
         height=300,
+        help="Click a node to select it.",
     )
 
 with col2:
@@ -221,6 +222,7 @@ with col3:
         open_by_default=open_by_default,
         search_term=search_term,
         height=300,
+        help="Click a node to check it, or its chevron to open or close it.",
     )
 
 with col4:

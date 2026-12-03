@@ -1,5 +1,6 @@
 import functools
 from collections.abc import Callable, Iterable
+from textwrap import dedent
 from typing import Literal
 
 import streamlit.components.v2
@@ -60,9 +61,10 @@ def tree_select(
     # Search
     search_term: str | None = None,
     # Streamlit
-    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
     key: Key | None = None,
+    help: str | None = None,  # noqa: A002
     on_change: Callable[..., None] | None = None,
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> str | list[str] | None:
     """
     Display a tree to select a node.
@@ -165,21 +167,28 @@ def tree_select(
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
+    key : str, optional
+        An optional string or integer to use as the unique key for the widget.
+        If this is omitted, a key will be generated for the widget based on its content.
+        Multiple widgets of the same type may not share the same key.
+
+    help : str, optional
+        A tooltip that gets displayed next to the widget label.
+        Streamlit only displays the tooltip when ``label_visibility="visible"``.
+        If this is ``None`` (default), no tooltip is displayed.
+
+        The tooltip is plain text: Streamlit's Markdown isn't available to components.
+
+    on_change : callable, optional
+        An optional callback invoked when a node is selected.
+        No arguments are passed to it.
+
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
         If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
         which can help keep the widget aligned with other widgets.
         If this is ``"collapsed"``, Streamlit displays no label or spacer.
-
-    key : str, optional
-        An optional string or integer to use as the unique key for the widget.
-        If this is omitted, a key will be generated for the widget based on its content.
-        Multiple widgets of the same type may not share the same key.
-
-    on_change : callable, optional
-        An optional callback invoked when a node is selected.
-        No arguments are passed to it.
 
     Returns
     -------
@@ -243,6 +252,7 @@ def tree_select(
             "widget": "select",
             "label": label,
             "label_visibility": label_visibility,
+            "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,
             # Sizes
@@ -309,9 +319,10 @@ def tree_checkbox(
     # Search
     search_term: str | None = None,
     # Streamlit
-    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
     key: Key | None = None,
+    help: str | None = None,  # noqa: A002
     on_change: Callable[..., None] | None = None,
+    label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> list[str]:
     """
     Display a tree with a checkbox on each node.
@@ -416,21 +427,28 @@ def tree_checkbox(
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
+    key : str, optional
+        An optional string or integer to use as the unique key for the widget.
+        If this is omitted, a key will be generated for the widget based on its content.
+        Multiple widgets of the same type may not share the same key.
+
+    help : str, optional
+        A tooltip that gets displayed next to the widget label.
+        Streamlit only displays the tooltip when ``label_visibility="visible"``.
+        If this is ``None`` (default), no tooltip is displayed.
+
+        The tooltip is plain text: Streamlit's Markdown isn't available to components.
+
+    on_change : callable, optional
+        An optional callback invoked when a node is selected.
+        No arguments are passed to it.
+
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
         If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
         which can help keep the widget aligned with other widgets.
         If this is ``"collapsed"``, Streamlit displays no label or spacer.
-
-    key : str, optional
-        An optional string or integer to use as the unique key for the widget.
-        If this is omitted, a key will be generated for the widget based on its content.
-        Multiple widgets of the same type may not share the same key.
-
-    on_change : callable, optional
-        An optional callback invoked when a node is selected.
-        No arguments are passed to it.
 
     Returns
     -------
@@ -493,6 +511,7 @@ def tree_checkbox(
             "widget": "checkbox",
             "label": label,
             "label_visibility": label_visibility,
+            "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,
             # Sizes

@@ -23,6 +23,85 @@
   min-height: 1.5rem;
 }
 
+/* Like Streamlit's `StyledWidgetLabelHelp` */
+.widgetLabelHelp {
+  display: flex;
+  flex: 1;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Like Streamlit's `StyledTooltipIconWrapper` */
+.tooltipIcon {
+  align-items: center;
+  display: flex;
+}
+
+.tooltipIcon svg {
+  stroke: var(--arborist-faded-text-60);
+  stroke-width: 2.25px;
+}
+
+/* Like Streamlit's `TriggerArea` */
+.tooltipTriggerArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* Like Streamlit's `StyledTooltipTriggerButton`, but with the default cursor, like
+   Streamlit 1.52's tooltips: newer versions show the help cursor */
+.tooltipTrigger {
+  align-items: center;
+  background: none;
+  border: none;
+  color: inherit;
+  display: flex;
+  justify-content: center;
+  line-height: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.tooltipTrigger:focus {
+  outline: none;
+}
+
+.tooltipTrigger:focus-visible {
+  border-radius: 0.5rem;
+  box-shadow: 0 0 0 0.2rem color-mix(in srgb, var(--st-primary-color) 50%, transparent);
+}
+
+/* Like Streamlit's `StyledTooltipContentWrapper`, positioned by Floating UI */
+.tooltip {
+  animation: tooltipFadeIn 120ms ease-in 50ms both;
+  background-color: var(--arborist-tooltip-background-color);
+  border-radius: 0.5rem;
+  box-sizing: border-box;
+  color: var(--st-text-color);
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.6;
+  max-height: 300px;
+  max-width: calc(736px - 2 * 2rem);
+  overflow: auto;
+  padding: 0.375rem 0.75rem;
+  /* Show the line breaks of `help`, which Streamlit renders as Markdown paragraphs */
+  white-space: pre-line;
+  z-index: 1000;
+}
+
+@keyframes tooltipFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .icon {
   align-items: center;
   display: inline-flex;

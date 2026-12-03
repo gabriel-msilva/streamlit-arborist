@@ -8,12 +8,15 @@ import {
   ComponentProps,
   Icons,
   inTreeOrder,
-  labelVisibilityArgToEnum,
   renderIcon,
   sharedTreeProps,
   useStableValue,
-  WidgetLabel,
 } from "./shared"
+import {
+  labelVisibilityArgToEnum,
+  WidgetLabel,
+  WidgetLabelHelpIcon,
+} from "./WidgetLabel"
 import styles from "./arborist.module.css"
 
 function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
@@ -105,7 +108,11 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
       <WidgetLabel
         label={args["label"]}
         labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
-      />
+      >
+        {args["help"] && (
+          <WidgetLabelHelpIcon content={args["help"]} label={args["label"]} />
+        )}
+      </WidgetLabel>
       <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
         {renderNode}
       </Tree>

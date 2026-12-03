@@ -8,6 +8,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@floating-ui/react-dom": "^2.1.9",
     "@streamlit/component-v2-lib": "^0.2.0",
     "clsx": "^2.1.1",
     "color2k": "^2.2.0",

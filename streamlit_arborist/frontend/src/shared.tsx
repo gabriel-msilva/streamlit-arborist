@@ -16,10 +16,12 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
   const style = getComputedStyle(themeElement)
   const bgColor = style.getPropertyValue("--st-background-color")
   const secondaryBg = style.getPropertyValue("--st-secondary-background-color")
+  const textColor = style.getPropertyValue("--st-text-color")
+
+  const hasLightBackground = getLuminance(bgColor) > 0.5
 
   const bgMix = mix(bgColor, secondaryBg, 0.5)
-  const darkenedBgMix100 =
-    getLuminance(bgColor) > 0.5 ? darken(bgMix, 0.3) : lighten(bgMix, 0.6)
+  const darkenedBgMix100 = hasLightBackground ? darken(bgMix, 0.3) : lighten(bgMix, 0.6)
 
   element.style.setProperty(
     "--arborist-hover-color",
@@ -28,6 +30,15 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
   element.style.setProperty(
     "--arborist-selected-color",
     transparentize(darkenedBgMix100, 0.75),
+  )
+
+  // Like Streamlit's `fadedText60`, for the help icon.
+  element.style.setProperty("--arborist-faded-text-60", transparentize(textColor, 0.4))
+
+  // Like Streamlit's `StyledTooltipContentWrapper`.
+  element.style.setProperty(
+    "--arborist-tooltip-background-color",
+    hasLightBackground ? bgColor : secondaryBg,
   )
 }
 
@@ -72,47 +83,6 @@ export interface Icons {
   open: string
   closed: string
   leaf: string
-}
-
-// Like Streamlit's `LabelVisibilityOptions`.
-export enum LabelVisibility {
-  Visible,
-  Hidden,
-  Collapsed,
-}
-
-// Like Streamlit's `labelVisibilityProtoValueToEnum`, for the `label_visibility` from Python.
-export function labelVisibilityArgToEnum(value: string | undefined): LabelVisibility {
-  switch (value) {
-    case "hidden":
-      return LabelVisibility.Hidden
-    case "collapsed":
-      return LabelVisibility.Collapsed
-    default:
-      return LabelVisibility.Visible
-  }
-}
-
-// Like Streamlit's `WidgetLabel`.
-export function WidgetLabel({
-  label,
-  labelVisibility,
-}: {
-  label: string
-  labelVisibility: LabelVisibility
-}) {
-  return (
-    <label
-      className={styles.widgetLabel}
-      style={{
-        display: labelVisibility === LabelVisibility.Collapsed ? "none" : "flex",
-        visibility: labelVisibility === LabelVisibility.Hidden ? "hidden" : "visible",
-      }}
-    >
-      {/* The tree has the label as its accessible name, so screen readers skip the text. */}
-      <span aria-hidden="true">{label}</span>
-    </label>
-  )
 }
 
 // Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.
