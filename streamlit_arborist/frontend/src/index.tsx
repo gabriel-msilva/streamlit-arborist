@@ -2,19 +2,20 @@ import { FrontendRenderer, FrontendRendererArgs } from "@streamlit/component-v2-
 import React, { StrictMode } from "react"
 import { createRoot, Root } from "react-dom/client"
 
+import { Args, State } from "./args"
 import "./material-symbols.css"
 import { ComponentProps, setThemeVariables } from "./shared"
 import TreeCheckbox from "./TreeCheckbox"
 import TreeSelect from "./TreeSelect"
 
-function Router(props: ComponentProps): React.ReactElement {
-  switch (props.args["widget"]) {
+function Router({ args, setStateValue }: ComponentProps): React.ReactElement {
+  switch (args.widget) {
     case "select":
-      return <TreeSelect {...props} />
+      return <TreeSelect args={args} setStateValue={setStateValue} />
     case "checkbox":
-      return <TreeCheckbox {...props} />
+      return <TreeCheckbox args={args} setStateValue={setStateValue} />
     default:
-      throw new Error(`Unknown widget type: ${props.args["widget"]}`)
+      throw new Error(`Unknown widget type: ${(args as { widget: unknown }).widget}`)
   }
 }
 
@@ -22,7 +23,7 @@ function Router(props: ComponentProps): React.ReactElement {
 // each component instance's React root.
 const reactRoots: WeakMap<FrontendRendererArgs["parentElement"], Root> = new WeakMap()
 
-const renderer: FrontendRenderer<Record<string, unknown>, Record<string, any>> = ({
+const renderer: FrontendRenderer<State, Args> = ({
   data,
   parentElement,
   setStateValue,

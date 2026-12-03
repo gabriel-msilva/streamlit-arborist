@@ -3,11 +3,12 @@ import { darken, getLuminance, lighten, mix, transparentize } from "color2k"
 import { useMemo } from "react"
 import { NodeApi } from "react-arborist"
 
+import { Args, Icons, NodeData, SharedArgs, State } from "./args"
 import styles from "./arborist.module.css"
 
-export interface ComponentProps {
-  args: Record<string, any>
-  setStateValue: FrontendRendererArgs["setStateValue"]
+export interface ComponentProps<A extends Args = Args> {
+  args: A
+  setStateValue: FrontendRendererArgs<State, A>["setStateValue"]
 }
 
 // Set the theme colors that Streamlit derives but doesn't expose to v2 components as CSS
@@ -44,25 +45,28 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
 }
 
 // Props that both trees pass to react-arborist.
-export function sharedTreeProps(args: Record<string, any>) {
+// react-arborist takes `undefined`, not `null`, for its defaults.
+export function sharedTreeProps(args: SharedArgs) {
   return {
     // The visible label is hidden from screen readers, like Streamlit's widget labels.
-    "aria-label": args["label"],
+    "aria-label": args.label,
     // Sizes
-    rowHeight: args["row_height"],
-    overscanCount: args["overscan_count"],
-    width: args["width"],
-    height: args["height"],
-    indent: args["indent"],
-    paddingTop: args["padding_top"],
-    paddingBottom: args["padding_bottom"],
-    padding: args["padding"],
+    rowHeight: args.row_height,
+    width: args.width,
+    height: args.height,
+    indent: args.indent,
+    overscanCount: args.overscan_count,
+    paddingTop: args.padding_top ?? undefined,
+    paddingBottom: args.padding_bottom ?? undefined,
+    padding: args.padding ?? undefined,
     // Config
-    childrenAccessor: args["children_accessor"],
-    idAccessor: args["id_accessor"],
-    openByDefault: args["open_by_default"],
-    initialOpenState: args["initial_open_state"],
-    searchTerm: args["search_term"],
+    childrenAccessor: args.children_accessor,
+    idAccessor: args.id_accessor,
+    openByDefault: args.open_by_default,
+    // Selection
+    initialOpenState: args.initial_open_state ?? undefined,
+    // Search
+    searchTerm: args.search_term ?? undefined,
     // Only single selection, and no editing or drag and drop
     disableMultiSelection: true,
     disableEdit: true,
@@ -80,14 +84,8 @@ export function useStableValue<T>(value: T): T {
   return useMemo(() => value, [key])
 }
 
-export interface Icons {
-  open: string
-  closed: string
-  leaf: string
-}
-
 // Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.
-export function Chevron({ node }: { node: NodeApi<any> }) {
+export function Chevron({ node }: { node: NodeApi<NodeData> }) {
   if (!node.isInternal) {
     return <span className={styles.chevronSpacer} aria-hidden="true" />
   }
@@ -109,11 +107,11 @@ export function Chevron({ node }: { node: NodeApi<any> }) {
 
 export function inTreeOrder(
   ids: Set<string>,
-  root: NodeApi<any>,
-  include: (node: NodeApi<any>) => boolean = () => true,
+  root: NodeApi<NodeData>,
+  include: (node: NodeApi<NodeData>) => boolean = () => true,
 ): string[] {
   const result: string[] = []
-  const visit = (node: NodeApi<any>) => {
+  const visit = (node: NodeApi<NodeData>) => {
     if (ids.has(node.id) && include(node)) result.push(node.id)
     node.children?.forEach(visit)
   }
@@ -127,7 +125,12 @@ export function arraysEqual(a: string[], b: string[]): boolean {
   return a.length === b.length && a.every((value, i) => value === b[i])
 }
 
-export function renderIcon(node: NodeApi<any>, icons: Icons) {
+// Like react-arborist's default node renderer, show the name, or the ID without one.
+export function nodeLabel(node: NodeApi<NodeData>): string {
+  return node.data.name ? String(node.data.name) : node.id
+}
+
+export function renderIcon(node: NodeApi<NodeData>, icons: Icons) {
   let icon: string
 
   if (node.isLeaf) {

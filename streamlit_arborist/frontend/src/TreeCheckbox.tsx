@@ -2,12 +2,13 @@ import clsx from "clsx"
 import React, { useEffect, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
+import { CheckboxArgs, Icons, NodeData } from "./args"
 import {
   arraysEqual,
   Chevron,
   ComponentProps,
-  Icons,
   inTreeOrder,
+  nodeLabel,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -19,22 +20,25 @@ import {
 } from "./WidgetLabel"
 import styles from "./arborist.module.css"
 
-function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactElement {
-  const data = useStableValue(args["data"])
-  const icons = args["icons"] as Icons
-  const cascade = args["cascade"] as boolean
-  const leavesOnly = args["selection_mode"] === "multi-leaf"
+function TreeCheckbox({
+  args,
+  setStateValue,
+}: ComponentProps<CheckboxArgs>): React.ReactElement {
+  const data = useStableValue(args.data)
+  const icons = args.icons
+  const cascade = args.cascade
+  const leavesOnly = args.selection_mode === "multi-leaf"
 
   // Without cascading, checking an internal node in `multi-leaf` would select nothing.
   // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
-  const disabled = args["disabled"] as boolean
+  const disabled = args.disabled
 
-  const hasCheckbox = (node: NodeApi<any>) =>
+  const hasCheckbox = (node: NodeApi<NodeData>) =>
     !(leavesOnly && !cascade && node.isInternal)
 
   // Python sends `default` cascaded and in tree order, with its indeterminate nodes.
-  const seed = useStableValue(args["default"] as string[])
-  const seedIndeterminate = useStableValue(args["indeterminate"] as string[])
+  const seed = useStableValue(args.default)
+  const seedIndeterminate = useStableValue(args.indeterminate)
 
   const [checked, setChecked] = useState(() => new Set(seed))
   const [indeterminate, setIndeterminate] = useState(() => new Set(seedIndeterminate))
@@ -48,10 +52,10 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
     setIndeterminate(new Set(seedIndeterminate))
   }
 
-  const treeRef = useRef<TreeApi<any> | undefined>(undefined)
+  const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
 
   // Python starts from the value of `default`, so only send changes from it to avoid reruns.
-  const sentRef = useRef<string[]>(args["selection"])
+  const sentRef = useRef(args.selection)
   useEffect(() => {
     const root = treeRef.current?.root
     if (!root) return
@@ -64,7 +68,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
     }
   }, [checked, leavesOnly, setStateValue])
 
-  const toggleNode = (node: NodeApi<any>) => {
+  const toggleNode = (node: NodeApi<NodeData>) => {
     if (disabled) return
 
     const nextChecked = new Set(checked)
@@ -96,7 +100,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
     toggleNode(focused)
   }
 
-  const renderNode = (rendererProps: NodeRendererProps<any>) => (
+  const renderNode = (rendererProps: NodeRendererProps<NodeData>) => (
     <NodeRow
       rendererProps={rendererProps}
       icons={icons}
@@ -112,13 +116,11 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
     // Capture Space before react-arborist, which would also open or close internal rows.
     <div className={clsx(disabled && styles.disabled)} onKeyDownCapture={handleKeyDown}>
       <WidgetLabel
-        label={args["label"]}
-        labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+        label={args.label}
+        labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
         disabled={disabled}
       >
-        {args["help"] && (
-          <WidgetLabelHelpIcon content={args["help"]} label={args["label"]} />
-        )}
+        {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
       <Tree {...sharedTreeProps(args)} ref={treeRef} data={data}>
         {renderNode}
@@ -129,7 +131,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
 
 // react-arborist builds `children` for collapsed and filtered-out nodes too.
 function cascadeDown(
-  node: NodeApi<any>,
+  node: NodeApi<NodeData>,
   willCheck: boolean,
   checked: Set<string>,
   indeterminate: Set<string>,
@@ -148,7 +150,7 @@ function cascadeDown(
 }
 
 function cascadeUp(
-  node: NodeApi<any>,
+  node: NodeApi<NodeData>,
   checked: Set<string>,
   indeterminate: Set<string>,
 ) {
@@ -171,13 +173,13 @@ function cascadeUp(
 }
 
 interface NodeRowProps {
-  rendererProps: NodeRendererProps<any>
+  rendererProps: NodeRendererProps<NodeData>
   icons: Icons
   isChecked: boolean
   disabled: boolean
   isIndeterminate: boolean
   hasCheckbox: boolean
-  onToggle: (node: NodeApi<any>) => void
+  onToggle: (node: NodeApi<NodeData>) => void
 }
 
 function NodeRow({
@@ -242,7 +244,7 @@ function NodeRow({
         <span className={styles.checkboxWrapper} aria-hidden="true" />
       )}
       {renderIcon(node, icons)}
-      {node.data.name || node.id}
+      {nodeLabel(node)}
     </div>
   )
 }

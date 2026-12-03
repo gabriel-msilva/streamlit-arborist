@@ -14,9 +14,5 @@ module.exports = defineConfig([
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
     ],
-    rules: {
-      // Args and node data are untyped JSON from Python.
-      "@typescript-eslint/no-explicit-any": "off",
-    },
   },
 ])

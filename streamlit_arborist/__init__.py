@@ -257,17 +257,14 @@ def tree_select(
         data={
             "widget": "select",
             "label": label,
-            "label_visibility": label_visibility,
-            "disabled": disabled,
-            "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,
             # Sizes
             "row_height": row_height,
-            "overscan_count": overscan_count,
             "width": width,
             "height": height,
             "indent": indent,
+            "overscan_count": overscan_count,
             "padding_top": padding_top,
             "padding_bottom": padding_bottom,
             "padding": padding,
@@ -276,12 +273,15 @@ def tree_select(
             "id_accessor": id_accessor,
             "open_by_default": open_by_default,
             # Selection
-            "default": default_ids,
             "selection_mode": selection_mode,
-            # Open State
+            "default": default_ids,
             "initial_open_state": initial_open_state,
             # Search
             "search_term": search_term,
+            # Streamlit
+            "help": dedent(help) if help is not None else None,
+            "disabled": disabled,
+            "label_visibility": label_visibility,
         },
         # Streamlit
         key=key,
@@ -523,17 +523,14 @@ def tree_checkbox(
         data={
             "widget": "checkbox",
             "label": label,
-            "label_visibility": label_visibility,
-            "disabled": disabled,
-            "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,
             # Sizes
             "row_height": row_height,
-            "overscan_count": overscan_count,
             "width": width,
             "height": height,
             "indent": indent,
+            "overscan_count": overscan_count,
             "padding_top": padding_top,
             "padding_bottom": padding_bottom,
             "padding": padding,
@@ -547,10 +544,13 @@ def tree_checkbox(
             "default": checked,
             "indeterminate": sorted(indeterminate),
             "selection": selection,
-            # Open State
             "initial_open_state": initial_open_state,
             # Search
             "search_term": search_term,
+            # Streamlit
+            "help": dedent(help) if help is not None else None,
+            "disabled": disabled,
+            "label_visibility": label_visibility,
         },
         # Streamlit
         key=key,

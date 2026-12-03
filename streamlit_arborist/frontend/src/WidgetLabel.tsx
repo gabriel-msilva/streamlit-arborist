@@ -1,5 +1,6 @@
 import React from "react"
 
+import { SharedArgs } from "./args"
 import styles from "./arborist.module.css"
 import TooltipIcon, { getHelpTooltipAriaLabel } from "./TooltipIcon"
 
@@ -11,7 +12,9 @@ export enum LabelVisibility {
 }
 
 // Like Streamlit's `labelVisibilityProtoValueToEnum`, for the `label_visibility` from Python.
-export function labelVisibilityArgToEnum(value: string | undefined): LabelVisibility {
+export function labelVisibilityArgToEnum(
+  value: SharedArgs["label_visibility"],
+): LabelVisibility {
   switch (value) {
     case "hidden":
       return LabelVisibility.Hidden

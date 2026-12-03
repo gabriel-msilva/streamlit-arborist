@@ -2,12 +2,13 @@ import clsx from "clsx"
 import React, { useEffect, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
+import { Icons, NodeData, SelectArgs } from "./args"
 import {
   arraysEqual,
   Chevron,
   ComponentProps,
-  Icons,
   inTreeOrder,
+  nodeLabel,
   renderIcon,
   sharedTreeProps,
   useStableValue,
@@ -19,30 +20,33 @@ import {
 } from "./WidgetLabel"
 import styles from "./arborist.module.css"
 
-function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement {
-  const data = useStableValue(args["data"])
-  const icons = args["icons"] as Icons
-  const selectionMode = args["selection_mode"] as string
+function TreeSelect({
+  args,
+  setStateValue,
+}: ComponentProps<SelectArgs>): React.ReactElement {
+  const data = useStableValue(args.data)
+  const icons = args.icons
+  const selectionMode = args.selection_mode
   const isMulti = selectionMode.startsWith("multi-")
   const selectInternalNodes = selectionMode.endsWith("-node")
 
   // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
-  const disabled = args["disabled"] as boolean
+  const disabled = args.disabled
 
   // Like react-arborist, nodes with a children list are internal, even an empty one.
-  const isInternal = (nodeData: any) =>
-    Array.isArray(nodeData[args["children_accessor"]])
+  const isInternal = (nodeData: NodeData) =>
+    Array.isArray(nodeData[args.children_accessor])
 
   // react-arborist activates a node on click, after selecting it if it's selectable.
-  const handleActivate = (node: NodeApi<any>) => {
+  const handleActivate = (node: NodeApi<NodeData>) => {
     if (node.isInternal && !selectInternalNodes) node.toggle()
   }
 
-  const treeRef = useRef<TreeApi<any> | undefined>(undefined)
+  const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
 
   // Like Streamlit widgets, `default` only sets the starting selection.
   // Python sends it in tree order.
-  const [initialSelection] = useState<string[]>(() => args["default"] ?? [])
+  const [initialSelection] = useState(() => args.default)
 
   // Python starts from `default`, so only send changes from it to avoid reruns.
   const sentRef = useRef<string[]>(initialSelection)
@@ -50,7 +54,7 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   // react-arborist sets its own selection while it mounts, before `default` is applied.
   const readyRef = useRef(false)
 
-  const handleSelect = (nodes: NodeApi<any>[]) => {
+  const handleSelect = (nodes: NodeApi<NodeData>[]) => {
     const root = treeRef.current?.root
     if (!readyRef.current || !root) return
 
@@ -78,7 +82,7 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
     }
   }, [initialSelection])
 
-  const renderNode = (rendererProps: NodeRendererProps<any>) => (
+  const renderNode = (rendererProps: NodeRendererProps<NodeData>) => (
     <NodeRow
       rendererProps={rendererProps}
       icons={icons}
@@ -89,13 +93,11 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   return (
     <div className={clsx(disabled && styles.disabled)}>
       <WidgetLabel
-        label={args["label"]}
-        labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+        label={args.label}
+        labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
         disabled={disabled}
       >
-        {args["help"] && (
-          <WidgetLabelHelpIcon content={args["help"]} label={args["label"]} />
-        )}
+        {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
       <Tree
         {...sharedTreeProps(args)}
@@ -113,7 +115,7 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
 }
 
 interface NodeRowProps {
-  rendererProps: NodeRendererProps<any>
+  rendererProps: NodeRendererProps<NodeData>
   icons: Icons
   selectInternalNodes: boolean
 }
@@ -135,7 +137,7 @@ function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
     >
       <Chevron node={node} />
       {renderIcon(node, icons)}
-      <span className={styles.label}>{node.data.name || node.id}</span>
+      <span className={styles.label}>{nodeLabel(node)}</span>
     </div>
   )
 }

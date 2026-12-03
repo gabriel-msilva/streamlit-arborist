@@ -1,0 +1,65 @@
+// The arguments that `streamlit_arborist/__init__.py` sends to the frontend, in one place.
+// Python sends `None` as `null`.
+
+// A node from Python: a JSON object with a string ID, and maybe a `name` and children,
+// under the keys of `id_accessor` and `children_accessor`.
+export type NodeData = { [key: string]: unknown }
+
+export interface Icons {
+  open: string
+  closed: string
+  leaf: string
+}
+
+// In the order of the parameters of `tree_select` and `tree_checkbox`.
+export interface SharedArgs {
+  label: string
+  data: NodeData[]
+  icons: Icons
+  // Sizes
+  row_height: number
+  width: number | string
+  height: number
+  indent: number
+  overscan_count: number
+  padding_top: number | null
+  padding_bottom: number | null
+  padding: number | null
+  // Config
+  children_accessor: string
+  id_accessor: string
+  open_by_default: boolean
+  // Selection, after the selection parameters of each widget, like `default`
+  initial_open_state: Record<string, boolean> | null
+  // Search
+  search_term: string | null
+  // Streamlit
+  help: string | null
+  disabled: boolean
+  label_visibility: "visible" | "hidden" | "collapsed"
+}
+
+export interface SelectArgs extends SharedArgs {
+  widget: "select"
+  // Selection
+  selection_mode: "single-leaf" | "single-node" | "multi-leaf" | "multi-node"
+  // In tree order, without IDs that aren't in `data`
+  default: string[]
+}
+
+export interface CheckboxArgs extends SharedArgs {
+  widget: "checkbox"
+  // Selection
+  selection_mode: "multi-node" | "multi-leaf"
+  cascade: boolean
+  // The checked nodes to show, in tree order
+  default: string[]
+  indeterminate: string[]
+  // The starting value, without internal nodes in `multi-leaf`
+  selection: string[]
+}
+
+export type Args = SelectArgs | CheckboxArgs
+
+// The component state that Python returns, with the IDs in tree order.
+export type State = { selection: string[] }
