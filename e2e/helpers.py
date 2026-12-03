@@ -1,11 +1,18 @@
 from pathlib import Path
 
+import pytest
 from playwright.sync_api import Locator, Page, expect
 
 DEMO_APP = Path(__file__).parents[1] / "app" / "example.py"
 
 # Test ID of the element hosting each component's shadow root.
 COMPONENT_TEST_ID = "stBidiComponentIsolated"
+
+# The apps that pass the `kwargs` of `open_app()` to each component.
+GENERIC_APPS = [
+    pytest.param(marks=pytest.mark.app(app), id=app)
+    for app in ("tree_select.py", "tree_checkbox.py")
+]
 
 
 def component(page: Page) -> Locator:

@@ -1,5 +1,5 @@
 import pytest
-from helpers import component, style
+from helpers import GENERIC_APPS, component, style
 from playwright.sync_api import Page, expect
 
 STYLE_PROPERTIES = [
@@ -9,12 +9,6 @@ STYLE_PROPERTIES = [
     "color",
     "margin-bottom",
     "min-height",
-]
-
-
-GENERIC_APPS = [
-    pytest.param(marks=pytest.mark.app(app), id=app)
-    for app in ("tree_select.py", "tree_checkbox.py")
 ]
 
 

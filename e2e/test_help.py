@@ -1,5 +1,5 @@
 import pytest
-from helpers import component, style
+from helpers import GENERIC_APPS, component, style
 from playwright.sync_api import Locator, Page, expect
 
 ICON_STYLE = ["stroke", "stroke-width", "width", "height", "cursor"]
@@ -12,11 +12,6 @@ TOOLTIP_STYLE = [
     "max-width",
 ]
 TOOLTIP_BOX_STYLE = ["background-color", "border-radius"]
-
-GENERIC_APPS = [
-    pytest.param(marks=pytest.mark.app(app), id=app)
-    for app in ("tree_select.py", "tree_checkbox.py")
-]
 
 
 @pytest.mark.parametrize((), GENERIC_APPS)
