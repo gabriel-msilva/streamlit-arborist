@@ -26,6 +26,9 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   const isMulti = selectionMode.startsWith("multi-")
   const selectInternalNodes = selectionMode.endsWith("-node")
 
+  // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
+  const disabled = args["disabled"] as boolean
+
   // Like react-arborist, nodes with a children list are internal, even an empty one.
   const isInternal = (nodeData: any) =>
     Array.isArray(nodeData[args["children_accessor"]])
@@ -84,10 +87,11 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
   )
 
   return (
-    <div>
+    <div className={clsx(disabled && styles.disabled)}>
       <WidgetLabel
         label={args["label"]}
         labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+        disabled={disabled}
       >
         {args["help"] && (
           <WidgetLabelHelpIcon content={args["help"]} label={args["label"]} />
@@ -98,7 +102,7 @@ function TreeSelect({ args, setStateValue }: ComponentProps): React.ReactElement
         ref={treeRef}
         data={data}
         disableMultiSelection={!isMulti}
-        disableSelect={selectInternalNodes ? false : isInternal}
+        disableSelect={disabled || (selectInternalNodes ? false : isInternal)}
         onSelect={handleSelect}
         onActivate={handleActivate}
       >

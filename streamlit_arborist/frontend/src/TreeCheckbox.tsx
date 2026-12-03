@@ -26,6 +26,9 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   const leavesOnly = args["selection_mode"] === "multi-leaf"
 
   // Without cascading, checking an internal node in `multi-leaf` would select nothing.
+  // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
+  const disabled = args["disabled"] as boolean
+
   const hasCheckbox = (node: NodeApi<any>) =>
     !(leavesOnly && !cascade && node.isInternal)
 
@@ -62,6 +65,8 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
   }, [checked, leavesOnly, setStateValue])
 
   const toggleNode = (node: NodeApi<any>) => {
+    if (disabled) return
+
     const nextChecked = new Set(checked)
     const nextIndeterminate = new Set(indeterminate)
     const willCheck = !checked.has(node.id)
@@ -97,6 +102,7 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
       icons={icons}
       isChecked={checked.has(rendererProps.node.id)}
       isIndeterminate={indeterminate.has(rendererProps.node.id)}
+      disabled={disabled}
       hasCheckbox={hasCheckbox(rendererProps.node)}
       onToggle={toggleNode}
     />
@@ -104,10 +110,11 @@ function TreeCheckbox({ args, setStateValue }: ComponentProps): React.ReactEleme
 
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
-    <div onKeyDownCapture={handleKeyDown}>
+    <div className={clsx(disabled && styles.disabled)} onKeyDownCapture={handleKeyDown}>
       <WidgetLabel
         label={args["label"]}
         labelVisibility={labelVisibilityArgToEnum(args["label_visibility"])}
+        disabled={disabled}
       >
         {args["help"] && (
           <WidgetLabelHelpIcon content={args["help"]} label={args["label"]} />
@@ -167,6 +174,7 @@ interface NodeRowProps {
   rendererProps: NodeRendererProps<any>
   icons: Icons
   isChecked: boolean
+  disabled: boolean
   isIndeterminate: boolean
   hasCheckbox: boolean
   onToggle: (node: NodeApi<any>) => void
@@ -178,6 +186,7 @@ function NodeRow({
   isChecked,
   isIndeterminate,
   hasCheckbox,
+  disabled,
   onToggle,
 }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
@@ -225,6 +234,7 @@ function NodeRow({
           nodeId={node.id}
           checked={isChecked}
           indeterminate={isIndeterminate}
+          disabled={disabled}
           onToggle={() => onToggle(node)}
         />
       ) : (
@@ -241,11 +251,13 @@ function CheckboxCell({
   nodeId,
   checked,
   indeterminate,
+  disabled,
   onToggle,
 }: {
   nodeId: string
   checked: boolean
   indeterminate: boolean
+  disabled: boolean
   onToggle: () => void
 }) {
   const ref = useRef<HTMLInputElement>(null)
@@ -263,6 +275,7 @@ function CheckboxCell({
         className={styles.checkbox}
         data-node-id={nodeId}
         checked={checked}
+        disabled={disabled}
         onChange={onToggle}
         onClick={(e) => e.stopPropagation()}
         tabIndex={-1}

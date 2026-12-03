@@ -218,10 +218,21 @@ superset of what you passed in:
 .. note::
 
     Like other Streamlit widgets, ``default`` only sets the starting checked nodes.
-    Passing a different list on a later rerun doesn't change the checked nodes of a widget with a
-    ``key``.
+    Passing a different list on a later rerun doesn't change the checked nodes of a
+    widget with a ``key``.
 
     Passing different ``data`` resets the checked nodes to ``default``.
+
+Disabled trees
+--------------
+
+Like other Streamlit widgets, ``disabled=True`` keeps the user from changing the value of
+:py:func:`tree_select` and :py:func:`tree_checkbox`.
+The user can still open and close nodes and see the help tooltip:
+
+.. code-block:: python
+
+    tree_select("Select a node", data, disabled=True)
 
 Appearance
 ----------

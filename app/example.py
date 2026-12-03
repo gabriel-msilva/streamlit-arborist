@@ -122,6 +122,12 @@ with st.sidebar:
         "Search term", help="Only show nodes that match this term"
     )
 
+    disabled = st.checkbox(
+        "Disabled",
+        value=False,
+        help="The value can't change, but nodes still open and close.",
+    )
+
 st.title("streamlit-arborist")
 
 st.header("Tree View")
@@ -169,6 +175,7 @@ with col1:
         default=tree_default,
         selection_mode=selection_mode,
         search_term=search_term,
+        disabled=disabled,
         height=300,
         help="Click a node to select it.",
     )
@@ -221,6 +228,7 @@ with col3:
         default=checked,
         open_by_default=open_by_default,
         search_term=search_term,
+        disabled=disabled,
         height=300,
         help="Click a node to check it, or its chevron to open or close it.",
     )

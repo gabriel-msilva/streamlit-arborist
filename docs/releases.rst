@@ -19,6 +19,9 @@ Enhancements
   select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
   Shift-click.
   They return a list of IDs.
+* Added ``disabled`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, styled like
+  Streamlit's disabled widgets.
+  The user can't change the value, but can still open and close nodes.
 * Added ``selection_mode`` and ``cascade`` to :py:func:`tree_checkbox`.
   ``"multi-leaf"`` returns only checked leaves, and ``cascade=False`` checks each node on its own.
 

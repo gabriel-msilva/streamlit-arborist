@@ -32,7 +32,8 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
     transparentize(darkenedBgMix100, 0.75),
   )
 
-  // Like Streamlit's `fadedText60`, for the help icon.
+  // Like Streamlit's `fadedText40` and `fadedText60`, for disabled widgets and the help icon.
+  element.style.setProperty("--arborist-faded-text-40", transparentize(textColor, 0.6))
   element.style.setProperty("--arborist-faded-text-60", transparentize(textColor, 0.4))
 
   // Like Streamlit's `StyledTooltipContentWrapper`.

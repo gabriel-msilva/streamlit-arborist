@@ -64,6 +64,7 @@ def tree_select(
     key: Key | None = None,
     help: str | None = None,  # noqa: A002
     on_change: Callable[..., None] | None = None,
+    disabled: bool = False,
     label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> str | list[str] | None:
     """
@@ -183,6 +184,11 @@ def tree_select(
         An optional callback invoked when a node is selected.
         No arguments are passed to it.
 
+    disabled : bool, default False
+        An optional boolean that disables the widget if set to ``True``.
+        Like other Streamlit widgets, the user can't change its value, but can still open and
+        close nodes and see the help tooltip, like scrolling a disabled ``st.data_editor``.
+
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
@@ -252,6 +258,7 @@ def tree_select(
             "widget": "select",
             "label": label,
             "label_visibility": label_visibility,
+            "disabled": disabled,
             "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,
@@ -322,6 +329,7 @@ def tree_checkbox(
     key: Key | None = None,
     help: str | None = None,  # noqa: A002
     on_change: Callable[..., None] | None = None,
+    disabled: bool = False,
     label_visibility: Literal["visible", "hidden", "collapsed"] = "visible",
 ) -> list[str]:
     """
@@ -443,6 +451,11 @@ def tree_checkbox(
         An optional callback invoked when a node is selected.
         No arguments are passed to it.
 
+    disabled : bool, default False
+        An optional boolean that disables the widget if set to ``True``.
+        Like other Streamlit widgets, the user can't change its value, but can still open and
+        close nodes and see the help tooltip, like scrolling a disabled ``st.data_editor``.
+
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
@@ -511,6 +524,7 @@ def tree_checkbox(
             "widget": "checkbox",
             "label": label,
             "label_visibility": label_visibility,
+            "disabled": disabled,
             "help": dedent(help) if help is not None else None,
             "data": data,
             "icons": icons,

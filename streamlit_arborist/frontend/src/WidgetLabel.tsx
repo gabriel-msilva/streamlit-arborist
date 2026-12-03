@@ -25,16 +25,23 @@ export function labelVisibilityArgToEnum(value: string | undefined): LabelVisibi
 interface WidgetLabelProps {
   label: string
   labelVisibility: LabelVisibility
+  disabled?: boolean
   // Other elements inside the label, like a help icon.
   children?: React.ReactNode
 }
 
 // Like Streamlit's `WidgetLabel`.
-export function WidgetLabel({ label, labelVisibility, children }: WidgetLabelProps) {
+export function WidgetLabel({
+  label,
+  labelVisibility,
+  disabled = false,
+  children,
+}: WidgetLabelProps) {
   return (
     <label
       className={styles.widgetLabel}
       style={{
+        color: disabled ? "var(--arborist-faded-text-40)" : undefined,
         display: labelVisibility === LabelVisibility.Collapsed ? "none" : "flex",
         visibility: labelVisibility === LabelVisibility.Hidden ? "hidden" : "visible",
       }}
