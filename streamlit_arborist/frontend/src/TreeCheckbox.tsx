@@ -29,10 +29,15 @@ function TreeCheckbox({
   const cascade = args.cascade
   const leavesOnly = args.selection_mode === "multi-leaf"
 
-  // Without cascading, checking an internal node in `multi-leaf` would select nothing.
   // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
   const disabled = args.disabled
 
+  // Python finds the nodes that `disable_select` disables, with their descendants when
+  // cascading.
+  const unselectableIds = new Set(args.disable_select)
+  const isNodeDisabled = (id: string) => disabled || unselectableIds.has(id)
+
+  // Without cascading, checking an internal node in `multi-leaf` would select nothing.
   const hasCheckbox = (node: NodeApi<NodeData>) =>
     !(leavesOnly && !cascade && node.isInternal)
 
@@ -69,14 +74,14 @@ function TreeCheckbox({
   }, [checked, leavesOnly, setStateValue])
 
   const toggleNode = (node: NodeApi<NodeData>) => {
-    if (disabled) return
+    if (isNodeDisabled(node.id)) return
 
     const nextChecked = new Set(checked)
     const nextIndeterminate = new Set(indeterminate)
     const willCheck = !checked.has(node.id)
 
     if (cascade) {
-      cascadeDown(node, willCheck, nextChecked, nextIndeterminate)
+      cascadeDown(node, willCheck, nextChecked, nextIndeterminate, unselectableIds)
       cascadeUp(node, nextChecked, nextIndeterminate)
     } else if (willCheck) {
       nextChecked.add(node.id)
@@ -106,7 +111,7 @@ function TreeCheckbox({
       icons={icons}
       isChecked={checked.has(rendererProps.node.id)}
       isIndeterminate={indeterminate.has(rendererProps.node.id)}
-      disabled={disabled}
+      disabled={isNodeDisabled(rendererProps.node.id)}
       hasCheckbox={hasCheckbox(rendererProps.node)}
       onToggle={toggleNode}
     />
@@ -114,7 +119,7 @@ function TreeCheckbox({
 
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
-    <div className={clsx(disabled && styles.disabled)} onKeyDownCapture={handleKeyDown}>
+    <div onKeyDownCapture={handleKeyDown}>
       <WidgetLabel
         label={args.label}
         labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
@@ -130,22 +135,30 @@ function TreeCheckbox({
 }
 
 // react-arborist builds `children` for collapsed and filtered-out nodes too.
+// Like react-checkbox-tree, disabled nodes keep their state.
 function cascadeDown(
   node: NodeApi<NodeData>,
   willCheck: boolean,
   checked: Set<string>,
   indeterminate: Set<string>,
+  unselectableIds: Set<string>,
 ) {
-  if (willCheck) {
-    checked.add(node.id)
-  } else {
-    checked.delete(node.id)
+  const enabledChildren = (node.children ?? []).filter(
+    (child) => !unselectableIds.has(child.id),
+  )
+  for (const child of enabledChildren) {
+    cascadeDown(child, willCheck, checked, indeterminate, unselectableIds)
   }
 
-  indeterminate.delete(node.id)
-
-  for (const child of node.children ?? []) {
-    cascadeDown(child, willCheck, checked, indeterminate)
+  // With disabled children, the node follows them instead.
+  if (enabledChildren.length < (node.children?.length ?? 0)) {
+    updateFromChildren(node, checked, indeterminate)
+  } else if (willCheck) {
+    checked.add(node.id)
+    indeterminate.delete(node.id)
+  } else {
+    checked.delete(node.id)
+    indeterminate.delete(node.id)
   }
 }
 
@@ -155,20 +168,29 @@ function cascadeUp(
   indeterminate: Set<string>,
 ) {
   for (let parent = node.parent; parent && !parent.isRoot; parent = parent.parent) {
-    const children = parent.children ?? []
-    const allChecked = children.every((child) => checked.has(child.id))
-    const anyChecked = children.some(
-      (child) => checked.has(child.id) || indeterminate.has(child.id),
-    )
+    updateFromChildren(parent, checked, indeterminate)
+  }
+}
 
-    checked.delete(parent.id)
-    indeterminate.delete(parent.id)
+// Checked if all children are, indeterminate if some are.
+function updateFromChildren(
+  node: NodeApi<NodeData>,
+  checked: Set<string>,
+  indeterminate: Set<string>,
+) {
+  const children = node.children ?? []
+  const allChecked = children.every((child) => checked.has(child.id))
+  const anyChecked = children.some(
+    (child) => checked.has(child.id) || indeterminate.has(child.id),
+  )
 
-    if (allChecked) {
-      checked.add(parent.id)
-    } else if (anyChecked) {
-      indeterminate.add(parent.id)
-    }
+  checked.delete(node.id)
+  indeterminate.delete(node.id)
+
+  if (allChecked) {
+    checked.add(node.id)
+  } else if (anyChecked) {
+    indeterminate.add(node.id)
   }
 }
 
@@ -224,7 +246,7 @@ function NodeRow({
 
   return (
     <div
-      className={clsx(styles.node, node.state)}
+      className={clsx(styles.node, disabled && styles.disabledNode, node.state)}
       ref={dragHandle}
       style={style}
       onClick={handleRowClick}

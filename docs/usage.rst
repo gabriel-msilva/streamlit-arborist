@@ -255,6 +255,27 @@ The user can still open and close nodes and see the help tooltip:
 
     tree_select("Select a node", data, disabled=True)
 
+Disable selecting some nodes with ``disable_select``, like react-arborist's ``disableSelect``:
+``True`` for all nodes, a key in the node data, or a function of the node.
+Unlike ``disabled=True``, the widget itself stays enabled:
+
+.. code-block:: python
+
+    data = [
+        {"id": "1", "name": "Draft"},
+        {"id": "2", "name": "Published", "locked": True},
+    ]
+
+    tree_select("Select a node", data, disable_select="locked")
+    tree_select("Select a node", data, disable_select=lambda node: node["name"] == "Published")
+
+The user can't select a disabled node, so :py:func:`tree_select` raises :py:exc:`ValueError` if
+``default`` includes one.
+In :py:func:`tree_checkbox`, ``default`` can check a disabled node, which the user then can't
+uncheck.
+With ``cascade=True``, the descendants of a disabled node are disabled too, and checking or
+unchecking an ancestor leaves them as they are, like in react-checkbox-tree.
+
 Appearance
 ----------
 

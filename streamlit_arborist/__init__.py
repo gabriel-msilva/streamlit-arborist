@@ -9,6 +9,7 @@ from streamlit.elements.lib.utils import Key
 from streamlit.runtime.state import WidgetArgs, WidgetCallback, WidgetKwargs
 
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
+from streamlit_arborist._disable_select import find_unselectable
 from streamlit_arborist._validation import (
     index_nodes,
     normalize_default,
@@ -58,6 +59,7 @@ def tree_select(
         "single-leaf", "single-node", "multi-leaf", "multi-node"
     ] = "single-leaf",
     default: str | Iterable[str] | None = None,
+    disable_select: bool | str | Callable[[dict], bool] = False,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
@@ -162,6 +164,16 @@ def tree_select(
         Like other Streamlit widgets, changing it doesn't change the selection of a widget
         with a `key`.
 
+    disable_select : bool, str or callable, default False
+        The nodes that the user can't select, like react-arborist's ``disableSelect``:
+
+        - ``True`` for all nodes.
+        - A key in the node data, like ``"locked"``, for the nodes with a truthy value under it.
+        - A function of the node data for the nodes it returns ``True`` for.
+
+        They look like the options of Streamlit's disabled widgets.
+        The user can't select them, and ``default`` can't include them.
+
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open
         (`True`) or closed (`False`) when rendered.
@@ -252,9 +264,17 @@ def tree_select(
     )
     is_multi = selection_mode.startswith("multi-")
 
+    unselectable_ids = find_unselectable(
+        data, disable_select, id_accessor, children_accessor, include_descendants=False
+    )
+
     default_ids = normalize_default(default, is_multi)
     for node_id in default_ids:
         validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
+
+        # The user couldn't select it.
+        if node_id in unselectable_ids:
+            raise ValueError(f"Selection {node_id!r} is disabled by `disable_select`.")
 
     # In tree order, like the frontend sends them, and without IDs not in `data`.
     default_ids = [node_id for node_id in nodes_by_id if node_id in set(default_ids)]
@@ -283,6 +303,8 @@ def tree_select(
             # Selection
             "selection_mode": selection_mode,
             "default": default_ids,
+            # In tree order
+            "disable_select": [i for i in nodes_by_id if i in unselectable_ids],
             "initial_open_state": initial_open_state,
             # Search
             "search_term": search_term,
@@ -330,6 +352,7 @@ def tree_checkbox(
     selection_mode: Literal["multi-node", "multi-leaf"] = "multi-node",
     cascade: bool = True,
     default: Iterable[str] | None = None,
+    disable_select: bool | str | Callable[[dict], bool] = False,
     initial_open_state: dict[str, bool] | None = None,
     # Search
     search_term: str | None = None,
@@ -436,6 +459,18 @@ def tree_checkbox(
         with a `key`.
         Passing different `data` resets the checked nodes to `default`.
 
+    disable_select : bool, str or callable, default False
+        The nodes that the user can't select, like react-arborist's ``disableSelect``:
+
+        - ``True`` for all nodes.
+        - A key in the node data, like ``"locked"``, for the nodes with a truthy value under it.
+        - A function of the node data for the nodes it returns ``True`` for.
+
+        They look like the options of Streamlit's disabled widgets.
+        The user can't check or uncheck them, but ``default`` can check them.
+        With ``cascade=True``, the descendants of a disabled node are disabled too, and checking
+        or unchecking an ancestor leaves them as they are.
+
     initial_open_state : dict[str, bool], optional
         A dict of node ID keys and bool values indicating whether the node is open
         (`True`) or closed (`False`) when rendered.
@@ -509,6 +544,16 @@ def tree_checkbox(
     nodes_by_id = index_nodes(data, id_accessor, children_accessor)
 
     validate_selection_mode(selection_mode, ("multi-node", "multi-leaf"))
+
+    # Like react-checkbox-tree, cascading disables the descendants of disabled nodes.
+    unselectable_ids = find_unselectable(
+        data,
+        disable_select,
+        id_accessor,
+        children_accessor,
+        include_descendants=cascade,
+    )
+
     default_ids = normalize_default(default, is_multi=True)
 
     # Without cascading, internal nodes have no checkbox in `multi-leaf`.
@@ -557,6 +602,8 @@ def tree_checkbox(
             "selection_mode": selection_mode,
             "cascade": cascade,
             "default": checked,
+            # In tree order
+            "disable_select": [i for i in nodes_by_id if i in unselectable_ids],
             "indeterminate": sorted(indeterminate),
             "selection": selection,
             "initial_open_state": initial_open_state,

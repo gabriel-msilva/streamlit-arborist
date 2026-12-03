@@ -135,12 +135,12 @@
 }
 
 /* Like the options of Streamlit's disabled widgets: faded, without a hover highlight */
-.disabled .node {
+.disabledNode {
   color: var(--arborist-faded-text-40);
   cursor: not-allowed;
 }
 
-.disabled [aria-selected="false"] > .node:hover {
+[aria-selected="false"] > .disabledNode:hover {
   background-color: transparent;
 }
 

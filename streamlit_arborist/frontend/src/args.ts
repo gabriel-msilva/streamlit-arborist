@@ -30,6 +30,8 @@ export interface SharedArgs {
   id_accessor: string
   open_by_default: boolean
   // Selection, after the selection parameters of each widget, like `default`
+  // The IDs that `disable_select` disables, in tree order
+  disable_select: string[]
   initial_open_state: Record<string, boolean> | null
   // Search
   search_term: string | null

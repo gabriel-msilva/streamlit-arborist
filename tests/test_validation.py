@@ -83,6 +83,17 @@ def test_that_tree_select_raises_on_invalid_selection_mode():
         tree_select("Tree", [{"id": "1"}], selection_mode="invalid-mode")  # ty: ignore[invalid-argument-type]
 
 
+@pytest.mark.parametrize(
+    "disable_select", [True, "locked", lambda node: node["id"] == "1"]
+)
+def test_that_tree_select_raises_on_unselectable_default(disable_select):
+    # The user couldn't select it.
+    data = [{"id": "1", "locked": True}]
+
+    with pytest.raises(ValueError, match="'1'.*`disable_select`"):
+        tree_select("Tree", data, default="1", disable_select=disable_select)
+
+
 def test_that_tree_select_raises_on_internal_default_in_multi_leaf_mode():
     data = [{"id": "parent", "children": [{"id": "child"}]}]
 

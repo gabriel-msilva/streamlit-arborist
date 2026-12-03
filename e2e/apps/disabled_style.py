@@ -10,3 +10,12 @@ st.checkbox("Native checked", value=True, disabled=True)
 
 tree_select("Select", data, disabled=True)
 tree_checkbox("Checkbox", data, default=["checked"], disabled=True)
+
+nodes = [
+    {"id": "locked checked", "locked": True},
+    {"id": "locked unchecked", "locked": True},
+]
+tree_select("Locked rows", nodes, disable_select="locked")
+tree_checkbox(
+    "Locked boxes", nodes, default=["locked checked"], disable_select="locked"
+)

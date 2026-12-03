@@ -33,9 +33,17 @@ function TreeSelect({
   // Like Streamlit's disabled widgets, the value can't change, but nodes still open and close.
   const disabled = args.disabled
 
+  // Python finds the nodes that `disable_select` disables.
+  const unselectableIds = new Set(args.disable_select)
+  const isNodeDisabled = (id: string) => disabled || unselectableIds.has(id)
+
   // Like react-arborist, nodes with a children list are internal, even an empty one.
   const isInternal = (nodeData: NodeData) =>
     Array.isArray(nodeData[args.children_accessor])
+
+  const isUnselectable = (nodeData: NodeData) =>
+    isNodeDisabled(nodeData[args.id_accessor] as string) ||
+    (!selectInternalNodes && isInternal(nodeData))
 
   // react-arborist activates a node on click, after selecting it if it's selectable.
   const handleActivate = (node: NodeApi<NodeData>) => {
@@ -95,11 +103,12 @@ function TreeSelect({
       rendererProps={rendererProps}
       icons={icons}
       selectInternalNodes={selectInternalNodes}
+      isDisabled={isNodeDisabled(rendererProps.node.id)}
     />
   )
 
   return (
-    <div className={clsx(disabled && styles.disabled)}>
+    <div>
       <WidgetLabel
         label={args.label}
         labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
@@ -112,7 +121,7 @@ function TreeSelect({
         ref={treeRef}
         data={data}
         disableMultiSelection={!isMulti}
-        disableSelect={disabled || (selectInternalNodes ? false : isInternal)}
+        disableSelect={isUnselectable}
         onSelect={handleSelect}
         onActivate={handleActivate}
       >
@@ -126,10 +135,22 @@ interface NodeRowProps {
   rendererProps: NodeRendererProps<NodeData>
   icons: Icons
   selectInternalNodes: boolean
+  isDisabled: boolean
 }
 
-function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
+function NodeRow({
+  rendererProps,
+  icons,
+  selectInternalNodes,
+  isDisabled,
+}: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
+
+  // react-arborist deselects a node on Ctrl/Cmd-click without checking `disableSelect`,
+  // e.g. a selected node that `data` disabled on a rerun.
+  const handleClick = (e: React.MouseEvent) => {
+    if ((e.ctrlKey || e.metaKey) && !node.isSelectable) e.stopPropagation()
+  }
 
   // A click selects selectable internal nodes, so a double-click also opens or closes them.
   const handleDoubleClick = () => {
@@ -138,9 +159,15 @@ function NodeRow({ rendererProps, icons, selectInternalNodes }: NodeRowProps) {
 
   return (
     <div
-      className={clsx(styles.node, styles.selectNode, node.state)}
+      className={clsx(
+        styles.node,
+        styles.selectNode,
+        isDisabled && styles.disabledNode,
+        node.state,
+      )}
       ref={dragHandle}
       style={style}
+      onClick={handleClick}
       onDoubleClick={handleDoubleClick}
     >
       <Chevron node={node} />

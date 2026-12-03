@@ -110,7 +110,9 @@ def test_that_disabled_tree_still_opens_and_closes(page: Page, open_app):
 
 
 @pytest.mark.app("disabled_style.py")
-def test_that_disabled_trees_look_like_disabled_native_widgets(page: Page, open_app):
+def test_that_disabled_trees_and_nodes_look_like_disabled_native_widgets(
+    page: Page, open_app
+):
     open_app()
     native_option = page.get_by_text("Option", exact=True)
     native_label = page.get_by_test_id("stRadio").get_by_test_id("stWidgetLabel")
@@ -120,7 +122,7 @@ def test_that_disabled_trees_look_like_disabled_native_widgets(page: Page, open_
 
         assert style(ours_label, ["color"]) == style(native_label, ["color"])
 
-    for name in ("checked", "unchecked"):
+    for name in ("checked", "unchecked", "locked checked", "locked unchecked"):
         node = row(page, name).nth(0)
         text = node.get_by_text(name, exact=True)
 
@@ -133,10 +135,11 @@ def test_that_disabled_trees_look_like_disabled_native_widgets(page: Page, open_
             "background-color", "rgba(0, 0, 0, 0)"
         )
 
-    for name in ("checked", "unchecked"):
+    for name in ("checked", "unchecked", "locked checked", "locked unchecked"):
+        native_name = name.removeprefix("locked ")
         native_box = (
             page.get_by_test_id("stCheckbox")
-            .filter(has=page.get_by_text(f"Native {name}", exact=True))
+            .filter(has=page.get_by_text(f"Native {native_name}", exact=True))
             .locator("label span")
             .first
         )
@@ -144,3 +147,125 @@ def test_that_disabled_trees_look_like_disabled_native_widgets(page: Page, open_
         assert style(checkbox(page, name), CHECKBOX_STYLE) == style(
             native_box, CHECKBOX_STYLE
         )
+
+
+# Nodes that the user can't select or check, with `disable_select="locked"`
+NODES = [
+    {"id": "free", "name": "Free"},
+    {"id": "locked", "name": "Locked file", "locked": True},
+    {
+        "id": "parent",
+        "name": "Parent",
+        "children": [
+            {
+                "id": "locked folder",
+                "name": "Locked folder",
+                "locked": True,
+                "children": [{"id": "inside", "name": "Inside"}],
+            },
+            {"id": "other", "name": "Other"},
+        ],
+    },
+]
+
+
+@pytest.mark.app("tree_select.py")
+def test_that_disabled_node_cant_be_selected(page: Page, open_app):
+    open_app(data=NODES, disable_select="locked")
+
+    row(page, "Locked file").click()
+
+    expect(row(page, "Locked file")).to_have_attribute("aria-selected", "false")
+    expect_value(page, None)
+
+
+@pytest.mark.app("tree_select.py")
+def test_that_select_all_skips_disabled_nodes(page: Page, open_app):
+    open_app(data=NODES, selection_mode="multi-node", disable_select="locked")
+
+    row(page, "Free").click()
+    page.get_by_role("tree").press("ControlOrMeta+a")
+
+    # Unlike in `tree_checkbox`, the children of a disabled node can be selected.
+    expect_value(page, ["free", "parent", "inside", "other"])
+
+
+@pytest.mark.app("tree_select_disabled_node.py")
+def test_that_ctrl_click_keeps_selected_node_that_became_disabled(page: Page, open_app):
+    # `default` can't include a disabled node, but the user's selection can.
+    open_app()
+    row(page, "Selected").click()
+    expect_value(page, ["selected"])
+
+    page.get_by_text("Disable selected node").click()
+    row(page, "Selected").click(modifiers=["ControlOrMeta"])
+
+    expect(row(page, "Selected")).to_have_attribute("aria-selected", "true")
+    expect_value(page, ["selected"])
+
+    # Like a checked but disabled radio button, selecting another node replaces it.
+    row(page, "Other").click()
+
+    expect_value(page, ["other"])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_disabled_node_cant_be_checked(page: Page, open_app):
+    open_app(data=NODES, disable_select="locked")
+
+    expect(checkbox(page, "locked")).to_be_disabled()
+
+    row(page, "Locked file").click()
+    page.get_by_role("tree").press(" ")
+
+    expect(checkbox(page, "locked")).not_to_be_checked()
+    expect_value(page, [])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_checking_parent_skips_disabled_subtree(page: Page, open_app):
+    # Like react-checkbox-tree, the children of a disabled node are disabled too.
+    open_app(data=NODES, disable_select="locked")
+
+    expect(checkbox(page, "inside")).to_be_disabled()
+
+    checkbox(page, "parent").click()
+
+    expect(checkbox(page, "other")).to_be_checked()
+    expect(checkbox(page, "locked folder")).not_to_be_checked()
+    expect(checkbox(page, "inside")).not_to_be_checked()
+    expect(checkbox(page, "parent")).to_have_js_property("indeterminate", True)
+    expect_value(page, ["other"])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_unchecking_parent_keeps_disabled_subtree_checked(page: Page, open_app):
+    open_app(data=NODES, default=["parent"], disable_select="locked")
+
+    checkbox(page, "parent").click()
+
+    expect(checkbox(page, "other")).not_to_be_checked()
+    expect(checkbox(page, "locked folder")).to_be_checked()
+    expect(checkbox(page, "inside")).to_be_checked()
+    expect_value(page, ["locked folder", "inside"])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_default_checks_disabled_node(page: Page, open_app):
+    # Like a checked but disabled checkbox, the user can't remove it.
+    open_app(data=NODES, default=["locked"], disable_select="locked")
+
+    expect(checkbox(page, "locked")).to_be_checked()
+    expect_value(page, ["locked"])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_children_of_disabled_node_can_be_checked_without_cascade(
+    page: Page, open_app
+):
+    open_app(data=NODES, cascade=False, disable_select="locked")
+
+    checkbox(page, "inside").click()
+
+    expect(checkbox(page, "inside")).to_be_checked()
+    expect_value(page, ["inside"])
