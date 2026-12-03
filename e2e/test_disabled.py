@@ -41,6 +41,32 @@ def test_that_disabled_multi_tree_select_doesnt_add_nodes(page: Page, open_app):
     expect_value(page, ["1"])
 
 
+@pytest.mark.app("tree_select.py")
+def test_that_clicking_below_disabled_tree_select_keeps_its_selection(
+    page: Page, open_app
+):
+    # react-arborist deselects all nodes on a click below the rows.
+    open_app(data=DATA, default="1", disabled=True)
+    tree = page.get_by_role("tree")
+    height = tree.evaluate("e => e.clientHeight")
+
+    tree.click(position={"x": 10, "y": height - 10})
+
+    expect(row(page, "Unread")).to_have_attribute("aria-selected", "true")
+    expect_value(page, "1")
+
+
+@pytest.mark.app("tree_select.py")
+def test_that_select_all_keeps_disabled_tree_select_selection(page: Page, open_app):
+    # react-arborist selects only the selectable nodes, so none in a disabled tree.
+    open_app(data=DATA, selection_mode="multi-node", default=["1"], disabled=True)
+
+    page.get_by_role("tree").press("ControlOrMeta+a")
+
+    expect(row(page, "Unread")).to_have_attribute("aria-selected", "true")
+    expect_value(page, ["1"])
+
+
 @pytest.mark.app("tree_checkbox.py")
 def test_that_disabled_tree_checkbox_keeps_its_checks(page: Page, open_app):
     open_app(data=DATA, default=["1"], disabled=True)

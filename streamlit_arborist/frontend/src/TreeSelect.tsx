@@ -55,14 +55,22 @@ function TreeSelect({
   const readyRef = useRef(false)
 
   const handleSelect = (nodes: NodeApi<NodeData>[]) => {
-    const root = treeRef.current?.root
-    if (!readyRef.current || !root) return
+    const tree = treeRef.current
+    if (!readyRef.current || !tree) return
 
-    const value = inTreeOrder(new Set(nodes.map((node) => node.id)), root)
-    if (!arraysEqual(value, sentRef.current)) {
-      sentRef.current = value
-      setStateValue("selection", value)
+    const value = inTreeOrder(new Set(nodes.map((node) => node.id)), tree.root)
+    if (arraysEqual(value, sentRef.current)) return
+
+    // Some react-arborist actions don't check `disableSelect`, like a click below the rows,
+    // which deselects all nodes, so put the selection back.
+    if (disabled) {
+      const last = sentRef.current.at(-1) ?? null
+      tree.setSelection({ ids: sentRef.current, anchor: last, mostRecent: last })
+      return
     }
+
+    sentRef.current = value
+    setStateValue("selection", value)
   }
 
   useEffect(() => {
