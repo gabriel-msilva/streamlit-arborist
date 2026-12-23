@@ -135,6 +135,8 @@ function TreeCheckbox({
       <div ref={setArea} style={areaStyle}>
         <Tree
           {...sharedTreeProps(args)}
+          // The visible label is hidden from screen readers, like Streamlit's widget labels.
+          aria-label={args.label}
           height={height}
           onToggle={handleToggle}
           ref={treeRef}

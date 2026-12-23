@@ -1,7 +1,7 @@
 import { CSSProperties, RefObject, useEffect, useLayoutEffect, useState } from "react"
 import { TreeApi } from "react-arborist"
 
-import { NodeData, SharedArgs } from "./args"
+import { NodeData, TreeArgs } from "./args"
 
 // Like the heights of `st.dataframe`
 const AUTO_MAX_ROWS = 10
@@ -13,7 +13,7 @@ const CONTENT_MAX_HEIGHT = 10_000
 
 // react-arborist only renders the rows in view, so it needs the tree's height in pixels.
 export function useTreeHeight(
-  args: SharedArgs,
+  args: TreeArgs,
   treeRef: RefObject<TreeApi<NodeData> | undefined>,
 ) {
   const paddingTop = args.padding_top ?? args.padding ?? 0

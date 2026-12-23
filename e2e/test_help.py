@@ -1,5 +1,5 @@
 import pytest
-from helpers import GENERIC_APPS, component, style
+from helpers import WIDGET_APPS, component, style
 from playwright.sync_api import Locator, Page, expect
 
 ICON_STYLE = ["stroke", "stroke-width", "width", "height", "cursor"]
@@ -14,7 +14,7 @@ TOOLTIP_STYLE = [
 TOOLTIP_BOX_STYLE = ["background-color", "border-radius"]
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_help_shows_tooltip_on_hover(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
     button = component(page).get_by_role("button", name="Help for Files")
@@ -32,7 +32,7 @@ def test_that_help_shows_tooltip_on_hover(page: Page, open_app):
     expect(tooltip).to_be_hidden()
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_help_shows_tooltip_on_focus(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
 
@@ -41,7 +41,7 @@ def test_that_help_shows_tooltip_on_focus(page: Page, open_app):
     expect(component(page).get_by_role("tooltip")).to_be_visible()
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_there_is_no_help_by_default(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}])
 
@@ -50,7 +50,7 @@ def test_that_there_is_no_help_by_default(page: Page, open_app):
     )
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_help_is_hidden_with_the_label(page: Page, open_app):
     # Like Streamlit, the help icon only shows with a visible label.
     open_app(
@@ -148,7 +148,7 @@ def test_that_tooltip_isnt_clipped_by_a_scrolling_container(page: Page, open_app
     )
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_escape_closes_tooltip(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
     tooltip = component(page).get_by_role("tooltip")
@@ -162,7 +162,7 @@ def test_that_escape_closes_tooltip(page: Page, open_app):
     expect(tooltip).to_be_hidden()
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_tooltip_closes_after_a_delay(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
     button = component(page).get_by_role("button", name="Help for Files")
@@ -195,7 +195,7 @@ def test_that_tooltip_closes_after_a_delay(page: Page, open_app):
 
 
 @pytest.mark.browser_context_args(has_touch=True)
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_tap_opens_tooltip(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
 

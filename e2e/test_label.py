@@ -1,5 +1,5 @@
 import pytest
-from helpers import GENERIC_APPS, component, style
+from helpers import WIDGET_APPS, component, style
 from playwright.sync_api import Page, expect
 
 STYLE_PROPERTIES = [
@@ -12,7 +12,7 @@ STYLE_PROPERTIES = [
 ]
 
 
-@pytest.mark.parametrize((), GENERIC_APPS)
+@pytest.mark.parametrize((), WIDGET_APPS)
 def test_that_label_names_tree(page: Page, open_app):
     open_app(label="Files", data=[{"id": "a"}])
 

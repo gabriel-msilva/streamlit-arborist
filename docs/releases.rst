@@ -15,6 +15,8 @@ Enhancements
 * Migrated :py:func:`tree_select` and :py:func:`tree_checkbox` to Streamlit's `custom components v2
   <https://docs.streamlit.io/develop/concepts/custom-components/components-v2>`_.
   The trees render in the app page instead of an iframe and use the app's font.
+* Added :py:func:`tree_view`, to display a tree that the user can open and close, but not select
+  from.
 * Added the ``"multi-leaf"`` and ``"multi-node"`` selection modes to :py:func:`tree_select`, to
   select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
   Shift-click.
@@ -34,6 +36,9 @@ API changes
 ~~~~~~~~~~~
 
 * Renamed ``tree_view()`` to :py:func:`tree_select`.
+  The name :py:func:`tree_view` now belongs to a display-only tree, which returns ``None``.
+  It has no ``on_change`` and no selection parameters, so most calls written for 0.x raise
+  :py:exc:`TypeError`, but ``value = tree_view(data)`` silently gets ``None``.
 * :py:func:`tree_select` and :py:func:`tree_checkbox` take a ``label`` as their first argument,
   like other Streamlit widgets.
   It's shown above the tree and names it for screen readers.

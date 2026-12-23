@@ -11,8 +11,11 @@ COMPONENT_TEST_ID = "stBidiComponentIsolated"
 # The apps that pass the `kwargs` of `open_app()` to each component.
 GENERIC_APPS = [
     pytest.param(marks=pytest.mark.app(app), id=app)
-    for app in ("tree_select.py", "tree_checkbox.py")
+    for app in ("tree_view.py", "tree_select.py", "tree_checkbox.py")
 ]
+
+# The generic apps of the widgets, which have a label.
+WIDGET_APPS = GENERIC_APPS[1:]
 
 
 def component(page: Page) -> Locator:

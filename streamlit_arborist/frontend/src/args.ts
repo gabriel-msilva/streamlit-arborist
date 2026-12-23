@@ -11,9 +11,8 @@ export interface Icons {
   leaf: string
 }
 
-// In the order of the parameters of `tree_select` and `tree_checkbox`.
-export interface SharedArgs {
-  label: string
+// In the order of the parameters of `tree_view`.
+export interface TreeArgs {
   data: NodeData[]
   icons: Icons
   // Sizes
@@ -29,12 +28,21 @@ export interface SharedArgs {
   children_accessor: string
   id_accessor: string
   open_by_default: boolean
-  // Selection, after the selection parameters of each widget, like `default`
-  // The IDs that `disable_select` disables, in tree order
-  disable_select: string[]
   initial_open_state: Record<string, boolean> | null
   // Search
   search_term: string | null
+}
+
+export interface ViewArgs extends TreeArgs {
+  widget: "view"
+}
+
+// The parameters that `tree_select` and `tree_checkbox` add, in their order.
+export interface SharedArgs extends TreeArgs {
+  label: string
+  // Selection, after the selection parameters of each widget, like `default`
+  // The IDs that `disable_select` disables, in tree order
+  disable_select: string[]
   // Streamlit
   help: string | null
   disabled: boolean
@@ -61,7 +69,7 @@ export interface CheckboxArgs extends SharedArgs {
   selection: string[]
 }
 
-export type Args = SelectArgs | CheckboxArgs
+export type Args = ViewArgs | SelectArgs | CheckboxArgs
 
 // The component state that Python returns, with the IDs in tree order.
 export type State = { selection: string[] }

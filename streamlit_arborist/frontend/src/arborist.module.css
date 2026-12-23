@@ -125,6 +125,15 @@
   background-color: var(--arborist-hover-color);
 }
 
+/* Rows that clicks don't change, like the leaves of `tree_view` */
+.staticNode {
+  cursor: default;
+}
+
+.staticNode:hover {
+  background-color: transparent;
+}
+
 /* After `:hover`, so selected rows keep their color when hovered */
 [aria-selected="true"] > .node {
   background-color: var(--arborist-selected-color);

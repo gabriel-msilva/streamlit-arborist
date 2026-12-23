@@ -3,7 +3,7 @@ import { darken, getLuminance, lighten, mix, transparentize } from "color2k"
 import { useMemo } from "react"
 import { NodeApi } from "react-arborist"
 
-import { Args, Icons, NodeData, SharedArgs, State } from "./args"
+import { Args, Icons, NodeData, State, TreeArgs } from "./args"
 import styles from "./arborist.module.css"
 
 export interface ComponentProps<A extends Args = Args> {
@@ -47,12 +47,10 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
   )
 }
 
-// Props that both trees pass to react-arborist.
+// Props that all trees pass to react-arborist.
 // react-arborist takes `undefined`, not `null`, for its defaults.
-export function sharedTreeProps(args: SharedArgs) {
+export function sharedTreeProps(args: TreeArgs) {
   return {
-    // The visible label is hidden from screen readers, like Streamlit's widget labels.
-    "aria-label": args.label,
     // Sizes
     rowHeight: args.row_height,
     // Streamlit sizes the element to `width`.
@@ -66,7 +64,6 @@ export function sharedTreeProps(args: SharedArgs) {
     childrenAccessor: args.children_accessor,
     idAccessor: args.id_accessor,
     openByDefault: args.open_by_default,
-    // Selection
     initialOpenState: args.initial_open_state ?? undefined,
     // Search
     searchTerm: args.search_term ?? undefined,

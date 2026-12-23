@@ -1,3 +1,4 @@
+from functools import partial
 from unittest import mock
 
 import pytest
@@ -7,8 +8,15 @@ from streamlit.errors import (
     StreamlitInvalidWidthError,
 )
 
-from streamlit_arborist import tree_checkbox, tree_select
+from streamlit_arborist import tree_checkbox, tree_select, tree_view
 from streamlit_arborist._validation import index_nodes
+
+# Each function, with a label for the widgets.
+TREES = [
+    pytest.param(tree_view, id="tree_view"),
+    pytest.param(partial(tree_select, "Tree"), id="tree_select"),
+    pytest.param(partial(tree_checkbox, "Tree"), id="tree_checkbox"),
+]
 
 
 def index(data: list[dict]) -> dict[str, dict]:
@@ -68,10 +76,10 @@ def test_that_uses_accessors():
         )
 
 
-@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
-def test_that_components_validate_data(component):
+@pytest.mark.parametrize("tree", TREES)
+def test_that_trees_validate_data(tree):
     with pytest.raises(ValueError, match="Duplicate node ID"):
-        component("Tree", [{"id": "1"}, {"id": "1"}])
+        tree([{"id": "1"}, {"id": "1"}])
 
 
 @pytest.mark.parametrize("children", [[{"id": "child"}], []])
@@ -155,15 +163,15 @@ def test_that_components_warn_on_empty_label(component):
     assert "`label` got an empty value" in logger.warning.call_args.args[0]
 
 
-@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+@pytest.mark.parametrize("tree", TREES)
 @pytest.mark.parametrize("width", ["auto", "content", 0])
-def test_that_components_raise_on_invalid_width(component, width):
+def test_that_trees_raise_on_invalid_width(tree, width):
     with pytest.raises(StreamlitInvalidWidthError):
-        component("Tree", [{"id": "1"}], width=width)
+        tree([{"id": "1"}], width=width)
 
 
-@pytest.mark.parametrize("component", [tree_select, tree_checkbox])
+@pytest.mark.parametrize("tree", TREES)
 @pytest.mark.parametrize("height", ["fill", 0])
-def test_that_components_raise_on_invalid_height(component, height):
+def test_that_trees_raise_on_invalid_height(tree, height):
     with pytest.raises(StreamlitInvalidHeightError):
-        component("Tree", [{"id": "1"}], height=height)
+        tree([{"id": "1"}], height=height)

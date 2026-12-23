@@ -35,6 +35,174 @@ def _get_component():
     )
 
 
+def tree_view(
+    data: list[dict],
+    *,
+    icons: dict[str, str] | None = None,
+    # Sizes
+    row_height: int = 24,
+    width: int | Literal["stretch"] = "stretch",
+    height: int | Literal["auto", "content", "stretch"] = "auto",
+    indent: int = 24,
+    overscan_count: int = 1,
+    padding_top: int | None = None,
+    padding_bottom: int | None = None,
+    padding: int | None = None,
+    # Config
+    children_accessor: str = "children",
+    id_accessor: str = "id",
+    open_by_default: bool = True,
+    initial_open_state: dict[str, bool] | None = None,
+    # Search
+    search_term: str | None = None,
+    # Streamlit
+    key: Key | None = None,
+) -> None:
+    """
+    Display a tree.
+
+    The user can open and close its nodes, but not select them.
+    To let the user select nodes, use :py:func:`tree_select` or :py:func:`tree_checkbox`.
+
+    Parameters
+    ----------
+    data : list of dict
+        A list of dictionaries representing the tree data.
+        Each dictionary must have an `id` key with a unique, non-empty string.
+        Optional keys are `name` for display (otherwise uses `id`), and `children` for
+        child nodes.
+
+        Passing different `data` on a rerun updates the tree.
+        Nodes keep their open/closed state as long as their ID does not change.
+
+    icons : dict, optional
+        A dict of keys ``"open"``, ``"closed"``, and ``"leaf"`` with string values
+        representing the icons to use for open internal nodes, closed internal nodes,
+        and leaf nodes, respectively.
+
+        The following options are valid values:
+
+        * A single-character emoji.
+          For example, you can set ``icons={"open": "🔓", "closed": "🔒", "leaf": "🍀"}``.
+          Emoji short codes are not supported.
+
+        * An icon from the Material Symbols library (rounded style) in the format
+          ``":material/icon_name:"`` where `icon_name` is the name of the icon in
+          snake case.
+
+    row_height : int, default 24
+        Height of each row in pixels.
+
+    width : "stretch" or int, default "stretch"
+        The width of the element.
+        This can be one of the following:
+
+        - ``"stretch"`` (default): The width of the element matches the width of the
+          parent container.
+        - An integer specifying the width in pixels: The element has a fixed width.
+          If the specified width is greater than the width of the parent container,
+          the width of the element matches the width of the parent container.
+
+    height : "auto", "content", "stretch" or int, default "auto"
+        The height of the element.
+        This can be one of the following:
+
+        - ``"auto"``: The height of the visible rows, up to ten rows.
+        - ``"content"``: The height of the element matches the height of its content,
+          capped at 10,000 pixels.
+          The tree renders every row within its height, so the cap keeps large trees fast.
+        - ``"stretch"``: The height of the element expands to fill the available vertical
+          space in its parent container.
+        - An integer specifying the height in pixels: The element has a fixed height.
+
+        The tree scrolls when its height doesn't fit all the visible rows.
+
+    indent : int, default 24
+        Node indentation in pixels.
+
+    overscan_count : int, default 1
+        Number of additional rows rendered outside the visible viewport to ensure smooth
+        scrolling and better performance.
+
+    padding_top : int, optional
+        Space between the tree and its top border, in pixels.
+
+    padding_bottom : int, optional
+        Space between the tree and its bottom border, in pixels.
+
+    padding : int, optional
+        Space between the tree and its top/bottom borders, in pixels.
+        Overrides both `padding_top` and `padding_bottom`.
+
+    children_accessor : str, default "children"
+        The children key in the tree data.
+
+    id_accessor : str, default "id"
+        The ID key in the tree data.
+
+    open_by_default : bool, default True
+        Whether all nodes should be open when rendered.
+
+    initial_open_state : dict[str, bool], optional
+        A dict of node ID keys and bool values indicating whether the node is open
+        (`True`) or closed (`False`) when rendered.
+
+    search_term : str, optional
+        Only show nodes that match `search_term`.
+        If a child matches, all its parents also match.
+        Internal nodes are opened when filtering.
+
+    key : str, optional
+        An optional string or integer to use as the unique key for the element.
+        If this is omitted, a key will be generated for the element based on its content.
+        Two trees with the same content need different keys.
+
+    Examples
+    --------
+    >>> from streamlit_arborist import tree_view
+    >>> tree_view(
+    ...     [
+    ...         {
+    ...             "id": "1",
+    ...             "name": "Parent",
+    ...             "children": [{"id": "1.1", "name": "Child"}],
+    ...         }
+    ...     ]
+    ... )
+    """
+    validate_width(width)
+    validate_height(height, allow_content=True, additional_allowed=["auto"])
+    index_nodes(data, id_accessor, children_accessor)
+
+    _get_component()(
+        data={
+            "widget": "view",
+            "data": data,
+            "icons": normalize_icons(icons or {}),
+            # Sizes
+            "row_height": row_height,
+            "height": height,
+            "indent": indent,
+            "overscan_count": overscan_count,
+            "padding_top": padding_top,
+            "padding_bottom": padding_bottom,
+            "padding": padding,
+            # Config
+            "children_accessor": children_accessor,
+            "id_accessor": id_accessor,
+            "open_by_default": open_by_default,
+            "initial_open_state": initial_open_state,
+            # Search
+            "search_term": search_term,
+        },
+        # Streamlit
+        key=key,
+        width=width,
+        # The frontend sizes the tree to its rows.
+        height="content" if height in ("auto", "content") else height,
+    )
+
+
 # Like `st.pills`, the return type depends on `selection_mode`.
 @overload
 def tree_select(

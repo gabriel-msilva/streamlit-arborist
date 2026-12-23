@@ -7,9 +7,12 @@ import "./material-symbols.css"
 import { ComponentProps, setThemeVariables } from "./shared"
 import TreeCheckbox from "./TreeCheckbox"
 import TreeSelect from "./TreeSelect"
+import TreeView from "./TreeView"
 
 function Router({ args, setStateValue }: ComponentProps): React.ReactElement {
   switch (args.widget) {
+    case "view":
+      return <TreeView args={args} setStateValue={setStateValue} />
     case "select":
       return <TreeSelect args={args} setStateValue={setStateValue} />
     case "checkbox":

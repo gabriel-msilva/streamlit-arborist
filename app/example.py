@@ -2,7 +2,7 @@ import json
 
 import streamlit as st
 
-from streamlit_arborist import tree_checkbox, tree_select
+from streamlit_arborist import tree_checkbox, tree_select, tree_view
 
 st.set_page_config(page_title="streamlit-arborist")
 
@@ -130,8 +130,41 @@ with st.sidebar:
 
 st.title("streamlit-arborist")
 
+with st.expander("Sample data"):
+    st.json(data)
+
 st.header("Tree View")
 
+st.markdown(
+    """
+    Displays a tree without selection.
+    Click on an internal node (folder), or its chevron, to open or close it.
+    """
+)
+
+st.code(
+    f"""
+    from streamlit_arborist import tree_view
+
+    tree_view(
+        data,
+        icons={icons!r},
+        open_by_default={open_by_default!r},
+        search_term={search_term!r},
+    )
+    """
+)
+
+tree_view(
+    data,
+    icons=icons,
+    open_by_default=open_by_default,
+    search_term=search_term,
+)
+
+st.divider()
+
+st.header("Tree Select")
 
 st.markdown(
     """
@@ -143,9 +176,6 @@ st.markdown(
     Explore some of the configurations in the sidebar.
     """
 )
-
-with st.expander("Sample data"):
-    st.json(data)
 
 st.code(
     f"""
@@ -168,7 +198,7 @@ col1, col2 = st.columns(2)
 
 with col1:
     value = tree_select(
-        "Interact with the tree view:",
+        "Interact with the tree:",
         data,
         icons=icons,
         open_by_default=open_by_default,

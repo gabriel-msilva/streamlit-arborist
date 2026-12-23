@@ -9,8 +9,9 @@ Usage
 *streamlit-arborist* is mostly a wrapper around `react-arborist <https://github.com/brimdata/react-arborist>`_.
 Note that not every feature from *react-arborist* is available in *streamlit-arborist*.
 
-It exposes two custom components:
+It exposes three custom components:
 
+- :py:func:`tree_view`: display a tree that the user can open and close, but not select from.
 - :py:func:`tree_select`: display a tree and let the user pick **one** node.
   Use when the user picks a single node, e.g. file pickers or navigation
 - :py:func:`tree_checkbox`: display a tree with a checkbox per row for **multi-selection with cascading**.
@@ -91,6 +92,22 @@ Change the default key names using ``children_accessor`` and ``id_accessor``.
 
 Passing different data on a rerun updates the tree.
 Nodes keep their open/closed state as long as their ID does not change.
+
+Display only (``tree_view``)
+----------------------------
+
+:py:func:`tree_view` shows a tree without a label and returns ``None``.
+The user can open and close its nodes, but not select them.
+It takes the same data and appearance options as the widgets.
+
+.. code-block:: python
+
+    from streamlit_arborist import tree_view
+
+    tree_view(data)
+
+Without a ``key``, two trees with the same arguments raise Streamlit's duplicate ID error, so
+give each a different ``key``.
 
 Single selection (``tree_select``)
 ----------------------------------
