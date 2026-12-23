@@ -95,6 +95,9 @@ Bug fixes
 * Fixed :py:func:`tree_checkbox` returning ``default`` as passed on the first run, without the
   cascaded IDs.
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.
+* Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` without a ``key`` losing their
+  selection when ``search_term``, ``icons``, a size, ``disabled`` or ``label_visibility`` changes.
+  They get a key generated from the arguments that define them, which ``st.session_state`` shows.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.

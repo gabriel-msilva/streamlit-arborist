@@ -91,7 +91,8 @@ Change the default key names using ``children_accessor`` and ``id_accessor``.
     tree_select("Select a node", data3, children_accessor="contents", id_accessor="key")
 
 Passing different data on a rerun updates the tree.
-Nodes keep their open/closed state as long as their ID does not change.
+With a ``key``, nodes keep their open/closed state as long as their ID does not change.
+Without one, the tree starts over.
 
 Display only (``tree_view``)
 ----------------------------
@@ -106,8 +107,8 @@ It takes the same data and appearance options as the widgets.
 
     tree_view(data)
 
-Without a ``key``, two trees with the same arguments raise Streamlit's duplicate ID error, so
-give each a different ``key``.
+Without a ``key``, two trees with the same data raise Streamlit's duplicate key error, so give
+each a different ``key``.
 
 Single selection (``tree_select``)
 ----------------------------------

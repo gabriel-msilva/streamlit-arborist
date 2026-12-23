@@ -1,4 +1,6 @@
 import functools
+import hashlib
+import json
 from collections.abc import Callable, Iterable
 from textwrap import dedent
 from typing import Literal, overload
@@ -73,7 +75,8 @@ def tree_view(
         child nodes.
 
         Passing different `data` on a rerun updates the tree.
-        Nodes keep their open/closed state as long as their ID does not change.
+        With a `key`, nodes keep their open/closed state as long as their ID does not change.
+        Without one, the tree starts over.
 
     icons : dict, optional
         A dict of keys ``"open"``, ``"closed"``, and ``"leaf"`` with string values
@@ -154,8 +157,12 @@ def tree_view(
 
     key : str, optional
         An optional string or integer to use as the unique key for the element.
-        If this is omitted, a key will be generated for the element based on its content.
-        Two trees with the same content need different keys.
+        If this is omitted, a key is generated from `data`, `id_accessor` and
+        `children_accessor`, so changing other arguments, like `search_term`, keeps the open
+        nodes.
+        Two trees with the same data need different keys.
+        Unlike the keys of Streamlit's elements, the generated key is shown in
+        ``st.session_state``.
 
     Examples
     --------
@@ -173,6 +180,14 @@ def tree_view(
     validate_width(width)
     validate_height(height, allow_content=True, additional_allowed=["auto"])
     index_nodes(data, id_accessor, children_accessor)
+
+    if key is None:
+        key = _generated_key(
+            "view",
+            data=data,
+            id_accessor=id_accessor,
+            children_accessor=children_accessor,
+        )
 
     _get_component()(
         data={
@@ -371,7 +386,8 @@ def tree_select(
         child nodes.
 
         Passing different `data` on a rerun updates the tree.
-        Nodes keep their open/closed state as long as their ID does not change.
+        With a `key`, nodes keep their open/closed state as long as their ID does not change.
+        Without one, the tree starts over.
 
     icons : dict, optional
         A dict of keys ``"open"``, ``"closed"``, and ``"leaf"`` with string values
@@ -483,7 +499,12 @@ def tree_select(
 
     key : str, optional
         An optional string or integer to use as the unique key for the widget.
-        If this is omitted, a key will be generated for the widget based on its content.
+        If this is omitted, a key is generated from `label`, `data`, `id_accessor`,
+        `children_accessor`, `selection_mode`, `default`, `disable_select` and `help`.
+        Changing them starts the widget over, while changing other arguments, like
+        `search_term`, keeps its selection.
+        Unlike the keys of Streamlit's widgets, the generated key is shown in
+        ``st.session_state``.
         Multiple widgets of the same type may not share the same key.
 
     help : str, optional
@@ -578,6 +599,20 @@ def tree_select(
 
     # In tree order, like the frontend sends them, and without IDs not in `data`.
     default_ids = [node_id for node_id in nodes_by_id if node_id in set(default_ids)]
+    unselectable = [node_id for node_id in nodes_by_id if node_id in unselectable_ids]
+
+    if key is None:
+        key = _generated_key(
+            "select",
+            label=label,
+            data=data,
+            id_accessor=id_accessor,
+            children_accessor=children_accessor,
+            selection_mode=selection_mode,
+            default=default_ids,
+            disable_select=unselectable,
+            help=help,
+        )
 
     icons = normalize_icons(icons or {})
 
@@ -603,7 +638,7 @@ def tree_select(
             "selection_mode": selection_mode,
             "default": default_ids,
             # In tree order
-            "disable_select": [i for i in nodes_by_id if i in unselectable_ids],
+            "disable_select": unselectable,
             "initial_open_state": initial_open_state,
             # Search
             "search_term": search_term,
@@ -688,7 +723,8 @@ def tree_checkbox(
         child nodes.
 
         Passing different `data` on a rerun updates the tree.
-        Nodes keep their open/closed state as long as their ID does not change.
+        With a `key`, nodes keep their open/closed state as long as their ID does not change.
+        Without one, the tree starts over.
 
     icons : dict, optional
         A dict of keys ``"open"``, ``"closed"``, and ``"leaf"`` with string values
@@ -793,7 +829,12 @@ def tree_checkbox(
 
     key : str, optional
         An optional string or integer to use as the unique key for the widget.
-        If this is omitted, a key will be generated for the widget based on its content.
+        If this is omitted, a key is generated from `label`, `data`, `id_accessor`,
+        `children_accessor`, `selection_mode`, `cascade`, `default`, `disable_select` and `help`.
+        Changing them starts the widget over, while changing other arguments, like
+        `search_term`, keeps its selection.
+        Unlike the keys of Streamlit's widgets, the generated key is shown in
+        ``st.session_state``.
         Multiple widgets of the same type may not share the same key.
 
     help : str, optional
@@ -874,6 +915,8 @@ def tree_checkbox(
         for node_id in default_ids:
             validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
 
+    unselectable = [node_id for node_id in nodes_by_id if node_id in unselectable_ids]
+
     icons = normalize_icons(icons or {})
 
     if cascade:
@@ -891,6 +934,21 @@ def tree_checkbox(
     # The checked nodes to show, and the value, with only leaves in `multi-leaf`.
     checked = [node_id for node_id in nodes_by_id if node_id in checked_ids]
     selection = [node_id for node_id in checked if in_value(node_id)]
+
+    if key is None:
+        key = _generated_key(
+            "checkbox",
+            label=label,
+            data=data,
+            id_accessor=id_accessor,
+            children_accessor=children_accessor,
+            selection_mode=selection_mode,
+            cascade=cascade,
+            # The checked nodes, in tree order
+            default=checked,
+            disable_select=unselectable,
+            help=help,
+        )
 
     result = _get_component()(
         data={
@@ -915,7 +973,7 @@ def tree_checkbox(
             "cascade": cascade,
             "default": checked,
             # In tree order
-            "disable_select": [i for i in nodes_by_id if i in unselectable_ids],
+            "disable_select": unselectable,
             "indeterminate": sorted(indeterminate),
             "selection": selection,
             "initial_open_state": initial_open_state,
@@ -944,6 +1002,16 @@ def tree_checkbox(
         for node_id in nodes_by_id
         if node_id in result_ids and in_value(node_id)
     ]
+
+
+def _generated_key(tree: str, **identity: object) -> str:
+    # Without a key, Streamlit identifies a component by all its arguments, so changing a
+    # display option, like `search_term`, would start the tree over.
+    # Like native widgets, only the arguments that define the tree identify it.
+    content = json.dumps(identity, sort_keys=True, default=str)
+    digest = hashlib.sha256(content.encode()).hexdigest()
+
+    return f"streamlit_arborist-{tree}-{digest[:16]}"
 
 
 def _bind_callback(
