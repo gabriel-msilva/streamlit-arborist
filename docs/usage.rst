@@ -6,92 +6,76 @@ Usage
 
 .. currentmodule:: streamlit_arborist
 
-*streamlit-arborist* is mostly a wrapper around `react-arborist <https://github.com/brimdata/react-arborist>`_.
-Note that not every feature from *react-arborist* is available in *streamlit-arborist*.
+*streamlit-arborist* displays trees with
+`react-arborist <https://github.com/brimdata/react-arborist>`_, which only renders the rows in
+view, so large trees stay fast.
+Not every feature of *react-arborist* is available.
 
-It exposes three custom components:
+It has three functions:
 
-- :py:func:`tree_view`: display a tree that the user can open and close, but not select from.
-- :py:func:`tree_select`: display a tree and let the user pick **one** node.
-  Use when the user picks a single node, e.g. file pickers or navigation
-- :py:func:`tree_checkbox`: display a tree with a checkbox per row for **multi-selection with cascading**.
-  Use when the user picks a *set* of nodes, e.g. picking categories or selecting items for a downstream operation.
+- :py:func:`tree_view` displays a tree that the user can open and close, but not select from.
+- :py:func:`tree_select` lets the user select one or several nodes, e.g. in a file picker.
+- :py:func:`tree_checkbox` lets the user check nodes, with checks that cascade from parents to
+  children, e.g. to pick categories.
 
-Both components share almost all parameters, including appearance and search options.
+They share the parameters for data, appearance and search.
 
 .. seealso::
 
-    See all available parameters in the :ref:`api`.
+    See all parameters in the :ref:`api`.
 
 Data
 ----
 
-:py:func:`tree_select` and :py:func:`tree_checkbox` take a label first, shown above the tree, then
-the data.
-All other arguments are keyword-only.
+The data is a list of dicts, one per node, with these keys:
 
-The label also names the tree for screen readers, so it's required even when it isn't shown.
-Hide it with ``label_visibility="hidden"``, which keeps its space so the tree lines up with other
-widgets, or ``label_visibility="collapsed"``, which removes the space too:
+* ``id``: a unique string (required).
+* ``name``: the text to display (optional, the ID by default).
+* ``children``: a list of nested nodes (optional).
 
-.. code-block:: python
-
-    tree_select("Files", data, label_visibility="collapsed")
-
-Add a tooltip next to a visible label with ``help``:
+The examples on this page use this data:
 
 .. code-block:: python
-
-    tree_select("Files", data, help="Pick the file to open.")
-
-The data should be a list of dictionaries, where each dictionary represents a node in the tree.
-Each node should have the following keys:
-
-* ``id``: unique string (required)
-* ``name``: string to display (optional), and
-* ``children``: list of nested nodes (optional)
-
-.. code-block:: python
-
-    from streamlit_arborist import tree_select
 
     data = [
         {
             "id": "1",
-            "name": "Child 1",
+            "name": "Parent 1",
+            "children": [
+                {"id": "1.1", "name": "Child 1.1"},
+                {"id": "1.2", "name": "Child 1.2"},
+            ],
         },
         {
             "id": "2",
             "name": "Parent 2",
             "children": [
                 {"id": "2.1", "name": "Child 2.1"},
-                {"id": "2.2", "name": "Child 2.2"}
-            ]
-        }
+                {"id": "2.2", "name": "Child 2.2"},
+            ],
+        },
     ]
 
-    tree_select("Select a node", data)
-
-You may include additional keys in the node's data:
+Nodes may have other keys too:
 
 .. code-block:: python
 
-    data2 = [
+    data = [
         {"id": "1", "name": "Node 1", "description": "This is node 1"},
-        {"id": "2", "name": "Node 2", "description": "This is node 2"}
+        {"id": "2", "name": "Node 2", "description": "This is node 2"},
     ]
 
-    tree_select("Select a node", data2)
-
-Change the default key names using ``children_accessor`` and ``id_accessor``.
+Use other keys for the IDs and children with ``id_accessor`` and ``children_accessor``:
 
 .. code-block:: python
 
-    data3 = [{"key": "A", "contents": [{"key": "A.1"}, {"key": "A.2"}]}]
-    tree_select("Select a node", data3, children_accessor="contents", id_accessor="key")
+    from streamlit_arborist import tree_select
+
+    data = [{"key": "A", "contents": [{"key": "A.1"}, {"key": "A.2"}]}]
+    tree_select("Select a node", data, id_accessor="key", children_accessor="contents")
 
 Passing different data on a rerun updates the tree.
-With a ``key``, nodes keep their open/closed state as long as their ID does not change.
+With a ``key``, nodes keep their open/closed state as long as their ID doesn't change.
 Without one, the tree starts over.
 
 Display only (``tree_view``)
@@ -99,7 +83,6 @@ Display only (``tree_view``)
 
 :py:func:`tree_view` shows a tree without a label and returns ``None``.
 The user can open and close its nodes, but not select them.
-It takes the same data and appearance options as the widgets.
 
 .. code-block:: python
 
@@ -107,26 +90,23 @@ It takes the same data and appearance options as the widgets.
 
     tree_view(data)
 
-Without a ``key``, two trees with the same data raise Streamlit's duplicate key error, even if one
-is in the sidebar or they're in different forms, so give each a different ``key``.
+Selection (``tree_select``)
+---------------------------
 
-Single selection (``tree_select``)
-----------------------------------
-
-:py:func:`tree_select` allows selecting leaf nodes by clicking on them.
-The component returns the selected node's ID.
+:py:func:`tree_select` lets the user select a leaf node, and returns its ID.
 
 .. code-block:: python
 
-    >>> selected = tree_select("Select a node", data)
-    >>> selected
+    >>> from streamlit_arborist import tree_select
+    >>> tree_select("Select a node", data)
     '1.1'
 
-Row interaction:
+The user can:
 
 - Click a leaf node to select it.
 - Click an internal node, or its chevron, to open or close it.
-- Use arrow keys and space to interact via the keyboard.
+- Move with the arrow keys, and press :kbd:`Space` to select a leaf node or open and close an
+  internal node.
 
 Select a node when the tree first renders by passing its ID as ``default``:
 
@@ -138,44 +118,39 @@ Select a node when the tree first renders by passing its ID as ``default``:
 Changing it on a later rerun doesn't change the selection of a widget with a ``key``.
 To change the selection, see :ref:`changing-the-selection`.
 
-Set ``selection_mode="single-node"`` to allow the selection of internal nodes.
-The behavior of internal nodes changes:
+Set ``selection_mode="single-node"`` to also select internal nodes.
+Then the user can:
 
-- Click the chevron to open or close it
-- Click the row to select it
-- Double-click the row to select it and open or close it
-
-Selecting an internal node returns its ID too.
+- Click the chevron to open or close a node.
+- Click the row to select it.
+- Double-click the row to select it and open/close it.
 
 .. code-block:: python
 
-    >>> selected = tree_select("Select a node", data, selection_mode="single-node")
-    >>> selected
+    >>> tree_select("Select a node", data, selection_mode="single-node")
     '2'
 
-Set ``selection_mode`` to ``"multi-leaf"`` or ``"multi-node"`` to select several nodes, like in a
-file explorer:
+Set ``selection_mode="multi-leaf"`` or ``selection_mode="multi-node"`` to select several nodes,
+like in a file explorer:
 
 - Click a node to select only that node.
-- Ctrl-click (Cmd-click on macOS) a node to add it to or remove it from the selection.
-- Shift-click a node to select the range from the last selected node.
+- :kbd:`Ctrl`-click (:kbd:`Cmd`-click on macOS) a node to add it to or remove it from the selection.
+- :kbd:`Shift`-click a node to select the range from the last selected node.
 
-The component returns the IDs of the selected nodes, in tree order.
+It returns the IDs of the selected nodes, in tree order:
 
 .. code-block:: python
 
-    >>> selected = tree_select("Select a node", data, selection_mode="multi-leaf", default=["1", "2.1"])
-    >>> selected
-    ['1', '2.1']
+    >>> tree_select("Select nodes", data, selection_mode="multi-leaf", default=["1.1", "2.1"])
+    ['1.1', '2.1']
 
-Checkbox multi-selection (``tree_checkbox``)
---------------------------------------------
+Checkboxes (``tree_checkbox``)
+------------------------------
 
-Use :py:func:`tree_checkbox` to let users select multiple nodes with checkboxes.
-The component returns a list of checked node IDs, in tree order.
-
-Checking an internal node cascades down to its children, and a node whose children are only
-partially checked renders as *indeterminate*.
+:py:func:`tree_checkbox` shows a checkbox on each row, and returns the IDs of the checked nodes,
+in tree order.
+Checking an internal node checks its children, and a node with only some of its children checked
+looks *indeterminate*.
 
 .. code-block:: python
 
@@ -183,17 +158,33 @@ partially checked renders as *indeterminate*.
 
     tree_checkbox("Check nodes", data)
 
-Row interaction:
+The user can:
 
-- Click the chevron at the start of an internal row to open/close
-  (does not change the check state).
-- Click anywhere on a row (or its checkbox) to toggle the check.
-  Internal nodes cascade to all children.
-- Double-click an internal row to toggle the check *and* open/close in one gesture.
-- Press space on a focused row to toggle the check via the keyboard.
+- Click the chevron of an internal node to open or close it, without changing its check.
+- Click a row, or its checkbox, to check or uncheck it.
+- Double-click an internal row to check or uncheck it and open or close it.
+- Press :kbd:`Space` on a focused row to check or uncheck it.
 
-Choose which checked nodes the component returns with ``selection_mode``, and whether checks
-cascade with ``cascade``:
+Check nodes when the tree first renders with ``default``.
+Checking an internal node also checks its children, so the value can have more IDs than ``default``:
+
+.. code-block:: python
+
+    >>> tree_checkbox("Check nodes", data, default=["1"])
+    ['1', '1.1', '1.2']
+
+``default`` only sets the starting checked nodes.
+Changing it on a later rerun doesn't change the checked nodes of a widget with a ``key``.
+
+When ``data`` changes, a widget with a ``key`` cascades its value again, keeping the IDs
+that are still in ``data``.
+
+- In ``"multi-node"``, the value includes checked parents, so they also check the children
+  added to them.
+- In ``"multi-leaf"``, new children start unchecked.
+
+Choose which checked nodes it returns with ``selection_mode``, and whether checks cascade
+with ``cascade``:
 
 .. list-table::
     :header-rows: 1
@@ -217,34 +208,39 @@ cascade with ``cascade``:
     >>> tree_checkbox("Check nodes", data, selection_mode="multi-leaf", default=["2"])
     ['2.1', '2.2']
 
-Set the nodes checked when the tree first renders with ``default``:
+Labels
+------
+
+:py:func:`tree_select` and :py:func:`tree_checkbox` take a label first, shown above the
+tree, then the data.
+All other arguments are keyword-only.
+
+The label also names the tree for screen readers, so it's required even when it isn't shown.
+Hide it with ``label_visibility="hidden"``, which keeps its space so the tree lines up
+with other widgets, or ``label_visibility="collapsed"``, which removes the space too:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox("Check nodes", data, default=["1.1"])
-    >>> checked
-    ['1.1']
+    tree_select("Files", data, label_visibility="collapsed")
 
-Including an internal node auto-checks its children, so the returned list may be a
-superset of what you passed in:
+Add a tooltip next to a visible label with ``help``:
 
 .. code-block:: python
 
-    >>> checked = tree_checkbox("Check nodes", data, default=["1"])
-    >>> checked
-    ['1', '1.1', '1.2']
+    tree_select("Files", data, help="Pick the file to open.")
 
-.. note::
+Keys
+----
 
-    ``default`` only sets the starting checked nodes.
-    Passing a different list on a later rerun doesn't change the checked nodes of a widget with
-    a ``key``.
+Without a ``key``, each tree gets a key generated from the arguments that define it, like
+``data`` and ``label``.
+Changing them starts the tree over, while changing other arguments, like ``search_term``,
+keeps its selection and open nodes.
+See the arguments of each function in the :ref:`api`.
 
-    When ``data`` changes, a widget with a ``key`` cascades its value again, keeping the IDs
-    that are still in ``data``.
-    In ``"multi-node"``, the value includes checked parents, so they also check the children
-    added to them.
-    In ``"multi-leaf"``, new children start unchecked.
+Two trees with the same values for these arguments need different keys, even if one is
+in the sidebar or they're in different forms.
+Otherwise, they raise Streamlit's duplicate key error.
 
 .. _changing-the-selection:
 
@@ -264,16 +260,15 @@ To change the selection, assign it before the widget renders, e.g. in a callback
     st.button("Clear", on_click=clear)
     tree_select("Files", data, key="files", selection_mode="multi-leaf")
 
-The tree drops the IDs that aren't in ``data`` or that ``selection_mode`` can't select, and
-:py:func:`tree_checkbox` cascades them like ``default``.
-Assigning anything but a dict with a list of IDs under ``"selection"`` raises
-:py:exc:`TypeError`.
+The tree drops the IDs that aren't in ``data`` or that ``selection_mode`` can't select,
+and :py:func:`tree_checkbox` cascades them like ``default``.
+Assigning anything but a dict with a list of IDs under ``"selection"`` raises :py:exc:`TypeError`.
 
 Callbacks
 ---------
 
-:py:func:`tree_select` and :py:func:`tree_checkbox` call ``on_change`` when the user changes their
-value.
+:py:func:`tree_select` and :py:func:`tree_checkbox` call ``on_change`` when the user
+changes their value.
 Pass arguments to it with ``args`` and ``kwargs``:
 
 .. code-block:: python
@@ -320,19 +315,18 @@ The user can't select a disabled node, so :py:func:`tree_select` raises :py:exc:
 In :py:func:`tree_checkbox`, ``default`` can check a disabled node, which the user then can't
 uncheck.
 With ``cascade=True``, the descendants of a disabled node are disabled too, and checking or
-unchecking an ancestor leaves them as they are, like in react-checkbox-tree.
+unchecking an ancestor leaves them as they are.
 
 Appearance
 ----------
 
-Set icons for *open*/*closed* internal nodes and *leaf* nodes using the ``icons``
-parameter.
+Set icons for *open* and *closed* internal nodes and for *leaf* nodes with ``icons``:
 
 .. code-block:: python
 
     tree_select("Select a node", data, icons={"open": "📂", "closed": "📁", "leaf": "📄"})
 
-Material Symbols icons are also supported.
+Material Symbols icons work too:
 
 .. code-block:: python
 
@@ -342,20 +336,20 @@ Material Symbols icons are also supported.
         icons={
             "open": ":material/folder_open:",
             "closed": ":material/folder:",
-            "leaf": ":material/docs:"
-        }
+            "leaf": ":material/docs:",
+        },
     )
 
 The tree is as tall as its visible rows, up to ten rows, and scrolls past them.
-Set ``height="content"`` to show all visible rows, ``height="stretch"`` to fill a container with
-a fixed height, or a height in pixels, which includes the label:
+Set ``height="content"`` to show all visible rows, ``height="stretch"`` to fill a container
+with a fixed height, or a height in pixels, which includes the label:
 
 .. code-block:: python
 
     with st.container(height=400):
         tree_select("Select a node", data, height="stretch")
 
-``width`` is ``"stretch"``, the width of the parent container, or a width in pixels.
+Set ``width="stretch"`` (the width of the parent container) or a width in pixels.
 
 Customize sizes and padding:
 
@@ -372,19 +366,19 @@ Customize sizes and padding:
 Search
 ------
 
-Add a search term to only show nodes whose displayed name contains it, ignoring case:
+Only show the nodes whose displayed name contains ``search_term``, ignoring case, and
+their parents:
 
 .. code-block:: python
 
     tree_checkbox("Check nodes", data, search_term="Child")
 
-
 Combine it with `st.text_input() <https://docs.streamlit.io/develop/api-reference/widgets/st.text_input>`_
-to allow users to search interactively:
+to let the user search:
 
 .. code-block:: python
 
     import streamlit as st
 
-    search_term = st.text_input("Search term")
+    search_term = st.text_input("Search")
     tree_checkbox("Check nodes", data, search_term=search_term)
