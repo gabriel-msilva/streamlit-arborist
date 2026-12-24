@@ -154,7 +154,7 @@ def tree_view(
         (`True`) or closed (`False`) when rendered.
 
     search_term : str, optional
-        Only show nodes that match `search_term`.
+        Only show nodes whose displayed name contains `search_term`, ignoring case.
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
@@ -497,7 +497,7 @@ def tree_select(
         (`True`) or closed (`False`) when rendered.
 
     search_term : str, optional
-        Only show nodes that match `search_term`.
+        Only show nodes whose displayed name contains `search_term`, ignoring case.
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 
@@ -848,7 +848,7 @@ def tree_checkbox(
         (`True`) or closed (`False`) when rendered.
 
     search_term : str, optional
-        Only show nodes that match `search_term`.
+        Only show nodes whose displayed name contains `search_term`, ignoring case.
         If a child matches, all its parents also match.
         Internal nodes are opened when filtering.
 

@@ -374,7 +374,7 @@ Customize sizes and padding:
 Search
 ------
 
-Add a search term to filter matching names:
+Add a search term to only show nodes whose displayed name contains it, ignoring case:
 
 .. code-block:: python
 

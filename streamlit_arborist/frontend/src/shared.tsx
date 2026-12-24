@@ -74,6 +74,7 @@ export function useSharedTreeProps(args: TreeArgs) {
     initialOpenState: initialOpenState ?? undefined,
     // Search
     searchTerm: args.search_term ?? undefined,
+    searchMatch: matchesLabel,
     // Only single selection, and no editing or drag and drop
     disableMultiSelection: true,
     disableEdit: true,
@@ -177,6 +178,12 @@ export function arraysEqual(a: string[], b: string[]): boolean {
 // Like react-arborist's default node renderer, show the name, or the ID without one.
 export function nodeLabel(node: NodeApi<NodeData>): string {
   return node.data.name ? String(node.data.name) : node.id
+}
+
+// react-arborist matches the search term against all values of the node data, including its ID
+// and children, so match the label that the row shows instead.
+function matchesLabel(node: NodeApi<NodeData>, term: string): boolean {
+  return nodeLabel(node).toLocaleLowerCase().includes(term.toLocaleLowerCase())
 }
 
 export function renderIcon(node: NodeApi<NodeData>, icons: Icons) {
