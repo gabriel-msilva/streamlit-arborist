@@ -23,30 +23,41 @@ pip install streamlit-arborist
 
 A minimal `app.py` file with sample data:
 
+- `tree_view()` displays a tree that the user can open and close.
+- `tree_select()` lets the user select one or several nodes.
+- `tree_checkbox()` lets the user check nodes, with checks that cascade from parents to children.
+
 ```python
-from streamlit_arborist import tree_select, tree_checkbox
+import streamlit as st
+
+from streamlit_arborist import tree_checkbox, tree_select, tree_view
 
 data = [
-   {
-      "id": "1",
-      "name": "Parent 1",
-      "children": [
-         {"id": "1.1", "name": "Child 1"},
-         {"id": "1.2", "name": "Child 2"}
-      ]
-   },
-   {
-      "id": "2",
-      "name": "Parent 2",
-      "children": [
-         {"id": "2.1", "name": "Child 3"},
-         {"id": "2.2", "name": "Child 4"}
-      ]
-   }
+    {
+        "id": "1",
+        "name": "Parent 1",
+        "children": [
+            {"id": "1.1", "name": "Child 1.1"},
+            {"id": "1.2", "name": "Child 1.2"},
+        ],
+    },
+    {
+        "id": "2",
+        "name": "Parent 2",
+        "children": [
+            {"id": "2.1", "name": "Child 2.1"},
+            {"id": "2.2", "name": "Child 2.2"},
+        ],
+    },
 ]
 
-tree_select("Select a node", data)
-tree_checkbox("Check nodes", data)
+tree_view(data)
+
+selected = tree_select("Select a node", data)
+st.write("Selected:", selected)
+
+checked = tree_checkbox("Check nodes", data)
+st.write("Checked:", checked)
 ```
 
 Run Streamlit:
@@ -60,6 +71,6 @@ for all available parameters.
 
 ## Contributing
 
-Contributions are welcome! See the
-[contributing guide](https://github.com/gabriel-msilva/streamlit-arborist/blob/main/CONTRIBUTING.md)
+Contributions are welcome!
+See the [contributing guide](https://github.com/gabriel-msilva/streamlit-arborist/blob/main/CONTRIBUTING.md)
 to set up a development environment, run the example app and tests, and build the package.
