@@ -81,9 +81,9 @@ The `open_app` fixture starts the app's server once per session and opens it in 
 Servers use a pinned light theme, so colors don't change with Streamlit's defaults.
 Test the dark theme with `pytest.mark.app("tree_select.py", theme="dark")`.
 
-The [tree_select.py](./e2e/apps/tree_select.py) and [tree_checkbox.py](./e2e/apps/tree_checkbox.py)
-apps pass the arguments of `open_app()` to their component and show its value as `Value: ...`,
-so each test states its inputs:
+The [tree_view.py](./e2e/apps/tree_view.py), [tree_select.py](./e2e/apps/tree_select.py) and
+[tree_checkbox.py](./e2e/apps/tree_checkbox.py) apps pass the arguments of `open_app()` to their
+component and show its value as `Value: ...`, so each test states its inputs:
 
 ```python
 pytestmark = pytest.mark.app("tree_select.py")
