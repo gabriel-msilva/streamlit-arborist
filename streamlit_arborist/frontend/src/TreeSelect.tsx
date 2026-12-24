@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import React, { useEffect, useRef, useState } from "react"
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { Icons, NodeData, SelectArgs } from "./args"
@@ -10,7 +10,7 @@ import {
   inTreeOrder,
   nodeLabel,
   renderIcon,
-  sharedTreeProps,
+  useSharedTreeProps,
   useStableValue,
   useSyncedState,
 } from "./shared"
@@ -27,7 +27,8 @@ function TreeSelect({
   setStateValue,
 }: ComponentProps<SelectArgs>): React.ReactElement {
   const data = useStableValue(args.data)
-  const icons = args.icons
+  const icons = useStableValue(args.icons)
+  const treeProps = useSharedTreeProps(args)
   const selectionMode = args.selection_mode
   const isMulti = selectionMode.startsWith("multi-")
   const selectInternalNodes = selectionMode.endsWith("-node")
@@ -36,21 +37,32 @@ function TreeSelect({
   const disabled = args.disabled
 
   // Python finds the nodes that `disable_select` disables.
-  const unselectableIds = new Set(args.disable_select)
-  const isNodeDisabled = (id: string) => disabled || unselectableIds.has(id)
+  // react-arborist rebuilds its whole node index when any prop changes identity, so the
+  // functions passed to it only change with their values.
+  const disableSelect = useStableValue(args.disable_select)
+  const unselectableIds = useMemo(() => new Set(disableSelect), [disableSelect])
+  const isNodeDisabled = useCallback(
+    (id: string) => disabled || unselectableIds.has(id),
+    [disabled, unselectableIds],
+  )
 
   // Like react-arborist, nodes with a children list are internal, even an empty one.
-  const isInternal = (nodeData: NodeData) =>
-    Array.isArray(nodeData[args.children_accessor])
-
-  const isUnselectable = (nodeData: NodeData) =>
-    isNodeDisabled(nodeData[args.id_accessor] as string) ||
-    (!selectInternalNodes && isInternal(nodeData))
+  const idAccessor = args.id_accessor
+  const childrenAccessor = args.children_accessor
+  const isUnselectable = useCallback(
+    (nodeData: NodeData) =>
+      isNodeDisabled(nodeData[idAccessor] as string) ||
+      (!selectInternalNodes && Array.isArray(nodeData[childrenAccessor])),
+    [isNodeDisabled, idAccessor, childrenAccessor, selectInternalNodes],
+  )
 
   // react-arborist activates a node on click, after selecting it if it's selectable.
-  const handleActivate = (node: NodeApi<NodeData>) => {
-    if (node.isInternal && !selectInternalNodes) node.toggle()
-  }
+  const handleActivate = useCallback(
+    (node: NodeApi<NodeData>) => {
+      if (node.isInternal && !selectInternalNodes) node.toggle()
+    },
+    [selectInternalNodes],
+  )
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
@@ -58,10 +70,10 @@ function TreeSelect({
     treeRef,
   )
 
-  const setSelection = (ids: string[]) => {
+  const setSelection = useCallback((ids: string[]) => {
     const last = ids.at(-1) ?? null
     treeRef.current?.setSelection({ ids, anchor: last, mostRecent: last })
-  }
+  }, [])
 
   // Python sends the current selection in tree order, so only send changes from it to avoid
   // reruns.
@@ -72,23 +84,26 @@ function TreeSelect({
   // react-arborist sets its own selection while it mounts, before the selection is applied.
   const readyRef = useRef(false)
 
-  const handleSelect = (nodes: NodeApi<NodeData>[]) => {
-    const tree = treeRef.current
-    if (!readyRef.current || !tree) return
+  const handleSelect = useCallback(
+    (nodes: NodeApi<NodeData>[]) => {
+      const tree = treeRef.current
+      if (!readyRef.current || !tree) return
 
-    const value = inTreeOrder(new Set(nodes.map((node) => node.id)), tree.root)
-    if (arraysEqual(value, currentRef.current)) return
+      const value = inTreeOrder(new Set(nodes.map((node) => node.id)), tree.root)
+      if (arraysEqual(value, currentRef.current)) return
 
-    // Some react-arborist actions don't check `disableSelect`, like a click below the rows,
-    // which deselects all nodes, so put the selection back.
-    if (disabled) {
-      setSelection(currentRef.current)
-      return
-    }
+      // Some react-arborist actions don't check `disableSelect`, like a click below the
+      // rows, which deselects all nodes, so put the selection back.
+      if (disabled) {
+        setSelection(currentRef.current)
+        return
+      }
 
-    record(value)
-    setStateValue("selection", value)
-  }
+      record(value)
+      setStateValue("selection", value)
+    },
+    [disabled, currentRef, record, setSelection, setStateValue],
+  )
 
   useEffect(() => {
     readyRef.current = true
@@ -107,13 +122,17 @@ function TreeSelect({
     }
   }, [initialSelection])
 
-  const renderNode = (rendererProps: NodeRendererProps<NodeData>) => (
-    <NodeRow
-      rendererProps={rendererProps}
-      icons={icons}
-      selectInternalNodes={selectInternalNodes}
-      isDisabled={isNodeDisabled(rendererProps.node.id)}
-    />
+  // react-arborist renders rows with it as a component, so a new function would remount them.
+  const renderNode = useCallback(
+    (rendererProps: NodeRendererProps<NodeData>) => (
+      <NodeRow
+        rendererProps={rendererProps}
+        icons={icons}
+        selectInternalNodes={selectInternalNodes}
+        isDisabled={isNodeDisabled(rendererProps.node.id)}
+      />
+    ),
+    [icons, selectInternalNodes, isNodeDisabled],
   )
 
   return (
@@ -127,7 +146,7 @@ function TreeSelect({
       </WidgetLabel>
       <div ref={setArea} style={areaStyle}>
         <Tree
-          {...sharedTreeProps(args)}
+          {...treeProps}
           // The visible label is hidden from screen readers, like Streamlit's widget labels.
           aria-label={args.label}
           height={height}

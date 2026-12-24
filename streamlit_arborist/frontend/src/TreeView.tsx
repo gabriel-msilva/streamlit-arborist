@@ -1,5 +1,5 @@
 import clsx from "clsx"
-import React, { useRef } from "react"
+import React, { useCallback, useRef } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { Icons, NodeData, ViewArgs } from "./args"
@@ -8,7 +8,7 @@ import {
   ComponentProps,
   nodeLabel,
   renderIcon,
-  sharedTreeProps,
+  useSharedTreeProps,
   useStableValue,
 } from "./shared"
 import { useTreeHeight } from "./size"
@@ -16,7 +16,8 @@ import styles from "./arborist.module.css"
 
 function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
   const data = useStableValue(args.data)
-  const icons = args.icons
+  const icons = useStableValue(args.icons)
+  const treeProps = useSharedTreeProps(args)
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
@@ -25,19 +26,23 @@ function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
   )
 
   // react-arborist activates a node on click.
-  const handleActivate = (node: NodeApi<NodeData>) => {
+  const handleActivate = useCallback((node: NodeApi<NodeData>) => {
     if (node.isInternal) node.toggle()
-  }
+  }, [])
 
-  const renderNode = (rendererProps: NodeRendererProps<NodeData>) => (
-    <NodeRow rendererProps={rendererProps} icons={icons} />
+  // react-arborist renders rows with it as a component, so a new function would remount them.
+  const renderNode = useCallback(
+    (rendererProps: NodeRendererProps<NodeData>) => (
+      <NodeRow rendererProps={rendererProps} icons={icons} />
+    ),
+    [icons],
   )
 
   return (
     <div style={rootStyle}>
       <div ref={setArea} style={areaStyle}>
         <Tree
-          {...sharedTreeProps(args)}
+          {...treeProps}
           height={height}
           onToggle={handleToggle}
           ref={treeRef}

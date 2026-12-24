@@ -1,4 +1,11 @@
-import { CSSProperties, RefObject, useEffect, useLayoutEffect, useState } from "react"
+import {
+  CSSProperties,
+  RefObject,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useState,
+} from "react"
 import { TreeApi } from "react-arborist"
 
 import { NodeData, TreeArgs } from "./args"
@@ -25,7 +32,7 @@ export function useTreeHeight(
   // them after those renders. react-arborist only reports opening and closing.
   const [visibleRows, setVisibleRows] = useState(0)
   const [toggleCount, setToggleCount] = useState(0)
-  const handleToggle = () => setToggleCount((count) => count + 1)
+  const handleToggle = useCallback(() => setToggleCount((count) => count + 1), [])
 
   useLayoutEffect(() => {
     setVisibleRows(treeRef.current?.visibleNodes.length ?? 0)

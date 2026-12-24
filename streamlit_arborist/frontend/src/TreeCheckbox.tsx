@@ -1,5 +1,13 @@
 import clsx from "clsx"
-import React, { useEffect, useRef, useState } from "react"
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { CheckboxArgs, Icons, NodeData } from "./args"
@@ -10,7 +18,7 @@ import {
   inTreeOrder,
   nodeLabel,
   renderIcon,
-  sharedTreeProps,
+  useSharedTreeProps,
   useStableValue,
   useSyncedState,
 } from "./shared"
@@ -22,12 +30,28 @@ import {
 } from "./WidgetLabel"
 import styles from "./arborist.module.css"
 
+// The checked state of the rows.
+// A context, so the row renderer passed to react-arborist doesn't change when it does:
+// react-arborist rebuilds its whole node index when any prop changes identity.
+interface CheckState {
+  checked: Set<string>
+  indeterminate: Set<string>
+  toggleNode: (node: NodeApi<NodeData>) => void
+}
+
+const CheckStateContext = createContext<CheckState>({
+  checked: new Set(),
+  indeterminate: new Set(),
+  toggleNode: () => {},
+})
+
 function TreeCheckbox({
   args,
   setStateValue,
 }: ComponentProps<CheckboxArgs>): React.ReactElement {
   const data = useStableValue(args.data)
-  const icons = args.icons
+  const icons = useStableValue(args.icons)
+  const treeProps = useSharedTreeProps(args)
   const cascade = args.cascade
   const leavesOnly = args.selection_mode === "multi-leaf"
 
@@ -36,12 +60,18 @@ function TreeCheckbox({
 
   // Python finds the nodes that `disable_select` disables, with their descendants when
   // cascading.
-  const unselectableIds = new Set(args.disable_select)
-  const isNodeDisabled = (id: string) => disabled || unselectableIds.has(id)
+  const disableSelect = useStableValue(args.disable_select)
+  const unselectableIds = useMemo(() => new Set(disableSelect), [disableSelect])
+  const isNodeDisabled = useCallback(
+    (id: string) => disabled || unselectableIds.has(id),
+    [disabled, unselectableIds],
+  )
 
   // Without cascading, checking an internal node in `multi-leaf` would select nothing.
-  const hasCheckbox = (node: NodeApi<NodeData>) =>
-    !(leavesOnly && !cascade && node.isInternal)
+  const hasCheckbox = useCallback(
+    (node: NodeApi<NodeData>) => !(leavesOnly && !cascade && node.isInternal),
+    [leavesOnly, cascade],
+  )
 
   // Python sends the nodes that the current selection checks, cascaded and in tree order,
   // with its indeterminate nodes.
@@ -80,25 +110,33 @@ function TreeCheckbox({
     )
   }, [checked, leavesOnly, setStateValue, currentRef, record])
 
-  const toggleNode = (node: NodeApi<NodeData>) => {
-    if (isNodeDisabled(node.id)) return
+  const toggleNode = useCallback(
+    (node: NodeApi<NodeData>) => {
+      if (isNodeDisabled(node.id)) return
 
-    const nextChecked = new Set(checked)
-    const nextIndeterminate = new Set(indeterminate)
-    const willCheck = !checked.has(node.id)
+      const nextChecked = new Set(checked)
+      const nextIndeterminate = new Set(indeterminate)
+      const willCheck = !checked.has(node.id)
 
-    if (cascade) {
-      cascadeDown(node, willCheck, nextChecked, nextIndeterminate, unselectableIds)
-      cascadeUp(node, nextChecked, nextIndeterminate)
-    } else if (willCheck) {
-      nextChecked.add(node.id)
-    } else {
-      nextChecked.delete(node.id)
-    }
+      if (cascade) {
+        cascadeDown(node, willCheck, nextChecked, nextIndeterminate, unselectableIds)
+        cascadeUp(node, nextChecked, nextIndeterminate)
+      } else if (willCheck) {
+        nextChecked.add(node.id)
+      } else {
+        nextChecked.delete(node.id)
+      }
 
-    setChecked(nextChecked)
-    setIndeterminate(nextIndeterminate)
-  }
+      setChecked(nextChecked)
+      setIndeterminate(nextIndeterminate)
+    },
+    [checked, indeterminate, cascade, isNodeDisabled, unselectableIds],
+  )
+
+  const checkState = useMemo(
+    () => ({ checked, indeterminate, toggleNode }),
+    [checked, indeterminate, toggleNode],
+  )
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== " ") return
@@ -112,16 +150,17 @@ function TreeCheckbox({
     toggleNode(focused)
   }
 
-  const renderNode = (rendererProps: NodeRendererProps<NodeData>) => (
-    <NodeRow
-      rendererProps={rendererProps}
-      icons={icons}
-      isChecked={checked.has(rendererProps.node.id)}
-      isIndeterminate={indeterminate.has(rendererProps.node.id)}
-      disabled={isNodeDisabled(rendererProps.node.id)}
-      hasCheckbox={hasCheckbox(rendererProps.node)}
-      onToggle={toggleNode}
-    />
+  // react-arborist renders rows with it as a component, so a new function would remount them.
+  const renderNode = useCallback(
+    (rendererProps: NodeRendererProps<NodeData>) => (
+      <NodeRow
+        rendererProps={rendererProps}
+        icons={icons}
+        disabled={isNodeDisabled(rendererProps.node.id)}
+        hasCheckbox={hasCheckbox(rendererProps.node)}
+      />
+    ),
+    [icons, isNodeDisabled, hasCheckbox],
   )
 
   return (
@@ -135,17 +174,19 @@ function TreeCheckbox({
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
       <div ref={setArea} style={areaStyle}>
-        <Tree
-          {...sharedTreeProps(args)}
-          // The visible label is hidden from screen readers, like Streamlit's widget labels.
-          aria-label={args.label}
-          height={height}
-          onToggle={handleToggle}
-          ref={treeRef}
-          data={data}
-        >
-          {renderNode}
-        </Tree>
+        <CheckStateContext.Provider value={checkState}>
+          <Tree
+            {...treeProps}
+            // The visible label is hidden from screen readers, like Streamlit's widget labels.
+            aria-label={args.label}
+            height={height}
+            onToggle={handleToggle}
+            ref={treeRef}
+            data={data}
+          >
+            {renderNode}
+          </Tree>
+        </CheckStateContext.Provider>
       </div>
     </div>
   )
@@ -214,23 +255,15 @@ function updateFromChildren(
 interface NodeRowProps {
   rendererProps: NodeRendererProps<NodeData>
   icons: Icons
-  isChecked: boolean
   disabled: boolean
-  isIndeterminate: boolean
   hasCheckbox: boolean
-  onToggle: (node: NodeApi<NodeData>) => void
 }
 
-function NodeRow({
-  rendererProps,
-  icons,
-  isChecked,
-  isIndeterminate,
-  hasCheckbox,
-  disabled,
-  onToggle,
-}: NodeRowProps) {
+function NodeRow({ rendererProps, icons, hasCheckbox, disabled }: NodeRowProps) {
   const { node, style, dragHandle } = rendererProps
+  const { checked, indeterminate, toggleNode: onToggle } = useContext(CheckStateContext)
+  const isChecked = checked.has(node.id)
+  const isIndeterminate = indeterminate.has(node.id)
 
   const handleRowClick = (e: React.MouseEvent) => {
     // Click toggles the check (cascade for internals). We DON'T stop propagation here:

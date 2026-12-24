@@ -1,6 +1,6 @@
 import { FrontendRendererArgs } from "@streamlit/component-v2-lib"
 import { darken, getLuminance, lighten, mix, transparentize } from "color2k"
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { NodeApi } from "react-arborist"
 
 import { Args, Icons, NodeData, State, TreeArgs } from "./args"
@@ -49,7 +49,11 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
 
 // Props that all trees pass to react-arborist.
 // react-arborist takes `undefined`, not `null`, for its defaults.
-export function sharedTreeProps(args: TreeArgs) {
+// It rebuilds its whole node index when any prop changes identity, so objects stay stable
+// across reruns that send the same values.
+export function useSharedTreeProps(args: TreeArgs) {
+  const initialOpenState = useStableValue(args.initial_open_state)
+
   return {
     // Sizes
     rowHeight: args.row_height,
@@ -64,7 +68,7 @@ export function sharedTreeProps(args: TreeArgs) {
     childrenAccessor: args.children_accessor,
     idAccessor: args.id_accessor,
     openByDefault: args.open_by_default,
-    initialOpenState: args.initial_open_state ?? undefined,
+    initialOpenState: initialOpenState ?? undefined,
     // Search
     searchTerm: args.search_term ?? undefined,
     // Only single selection, and no editing or drag and drop
@@ -118,10 +122,10 @@ export function useSyncedState(
   }, [state, revision])
 
   // Record a change before sending it to Python.
-  const record = (next: string[]) => {
+  const record = useCallback((next: string[]) => {
     currentRef.current = next
     pendingRef.current.push(next)
-  }
+  }, [])
 
   return { currentRef, record }
 }
