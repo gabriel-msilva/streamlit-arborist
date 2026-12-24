@@ -155,9 +155,10 @@ def tree_view(
         If this is omitted, a key is generated from `data`, `id_accessor` and
         `children_accessor`, so changing other arguments, like `search_term`, keeps the open
         nodes.
-        Two trees with the same data need different keys.
         Unlike the keys of Streamlit's elements, the generated key is shown in
         ``st.session_state``.
+        Two trees with the same data need different keys, even if one is in the sidebar or
+        they're in different forms.
 
     Examples
     --------
@@ -493,7 +494,8 @@ def tree_select(
         Changing them starts the widget over, while changing other arguments, like
         `search_term`, keeps its selection.
         Unlike the keys of Streamlit's widgets, the generated key is shown in
-        ``st.session_state``.
+        ``st.session_state``, and two widgets with the same values for these need different
+        keys, even if one is in the sidebar or they're in different forms.
         Multiple widgets of the same type may not share the same key.
 
     help : str, optional
@@ -844,7 +846,8 @@ def tree_checkbox(
         Changing them starts the widget over, while changing other arguments, like
         `search_term`, keeps its selection.
         Unlike the keys of Streamlit's widgets, the generated key is shown in
-        ``st.session_state``.
+        ``st.session_state``, and two widgets with the same values for these need different
+        keys, even if one is in the sidebar or they're in different forms.
         Multiple widgets of the same type may not share the same key.
 
     help : str, optional

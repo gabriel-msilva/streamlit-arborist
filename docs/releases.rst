@@ -104,6 +104,8 @@ Bug fixes
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` without a ``key`` losing their
   selection when ``search_term``, ``icons``, a size, ``disabled`` or ``label_visibility`` changes.
   They get a key generated from the arguments that define them, which ``st.session_state`` shows.
+  Two widgets with the same values for these need different keys, even if one is in the sidebar
+  or they're in different forms.
 * Fixed ``search_term`` matching nodes by any value in their data, like their ID or the keys of
   their children, instead of only by their displayed name.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.

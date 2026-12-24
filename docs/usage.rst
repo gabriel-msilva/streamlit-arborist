@@ -107,8 +107,8 @@ It takes the same data and appearance options as the widgets.
 
     tree_view(data)
 
-Without a ``key``, two trees with the same data raise Streamlit's duplicate key error, so give
-each a different ``key``.
+Without a ``key``, two trees with the same data raise Streamlit's duplicate key error, even if one
+is in the sidebar or they're in different forms, so give each a different ``key``.
 
 Single selection (``tree_select``)
 ----------------------------------
