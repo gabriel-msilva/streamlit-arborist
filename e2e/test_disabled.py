@@ -20,6 +20,15 @@ TEXT_STYLE = ["color", "cursor"]
 CHECKBOX_STYLE = ["background-color", "border-color", "border-width", "cursor"]
 
 
+# Waits for a rerun to disable or enable a node, before clicking it.
+def expect_row_disabled(page: Page, label: str, disabled: bool = True):
+    node = row(page, label).locator(":scope > div")
+    if disabled:
+        expect(node).to_have_css("cursor", "not-allowed")
+    else:
+        expect(node).not_to_have_css("cursor", "not-allowed")
+
+
 @pytest.mark.app("tree_select.py")
 def test_that_disabled_tree_select_keeps_its_selection(page: Page, open_app):
     open_app(data=DATA, default="1", disabled=True)
@@ -209,6 +218,7 @@ def test_that_ctrl_click_keeps_selected_node_that_became_disabled(page: Page, op
     expect_value(page, ["selected"])
 
     page.get_by_text("Disable selected node").click()
+    expect_row_disabled(page, "Selected")
     row(page, "Selected").click(modifiers=["ControlOrMeta"])
 
     expect(row(page, "Selected")).to_have_attribute("aria-selected", "true")
@@ -218,6 +228,46 @@ def test_that_ctrl_click_keeps_selected_node_that_became_disabled(page: Page, op
     row(page, "Other").click()
 
     expect_value(page, ["other"])
+
+
+@pytest.mark.app("tree_select_disabled_node.py")
+def test_that_tree_select_disabled_on_rerun_ignores_clicks_until_enabled(
+    page: Page, open_app
+):
+    open_app()
+
+    page.get_by_text("Disable tree").click()
+    expect_row_disabled(page, "Other")
+    row(page, "Other").click()
+    page.get_by_text("Disable tree").click()
+    expect_row_disabled(page, "Other", disabled=False)
+    row(page, "Selected").click(modifiers=["ControlOrMeta"])
+
+    # "Other" wasn't selected while the tree was disabled.
+    expect_value(page, ["selected"])
+
+    row(page, "Other").click(modifiers=["ControlOrMeta"])
+
+    expect_value(page, ["selected", "other"])
+
+
+@pytest.mark.app("tree_select_disabled_node.py")
+def test_that_node_disabled_on_rerun_ignores_clicks_until_enabled(page: Page, open_app):
+    open_app()
+
+    page.get_by_text("Lock other").click()
+    expect_row_disabled(page, "Other")
+    row(page, "Other").click()
+    page.get_by_text("Lock other").click()
+    expect_row_disabled(page, "Other", disabled=False)
+    row(page, "Selected").click(modifiers=["ControlOrMeta"])
+
+    # "Other" wasn't selected while it was disabled.
+    expect_value(page, ["selected"])
+
+    row(page, "Other").click(modifiers=["ControlOrMeta"])
+
+    expect_value(page, ["selected", "other"])
 
 
 @pytest.mark.app("tree_checkbox.py")
