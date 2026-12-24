@@ -84,13 +84,13 @@ export function useStableValue<T>(value: T): T {
   return useMemo(() => value, [key])
 }
 
-// Python sends the current state on every run, with a new `run` ID: the user's own changes
-// once their rerun gets them, or a value that the app assigned through
-// `st.session_state[key]`.
+// Python sends the current state: the user's own changes once their rerun gets them, or a
+// value that the app assigned through `st.session_state[key]`, with a new `revision` if
+// `on_change` assigned it.
 // Show it, unless the user made newer changes that Python hasn't got yet.
 export function useSyncedState(
   state: string[],
-  run: string,
+  revision: string | null,
   apply: (state: string[]) => void,
 ) {
   // The state shown, and the changes sent to Python that it hasn't sent back yet, in order.
@@ -115,7 +115,7 @@ export function useSyncedState(
     pendingRef.current = []
     currentRef.current = state
     applyRef.current(state)
-  }, [state, run])
+  }, [state, revision])
 
   // Record a change before sending it to Python.
   const record = (next: string[]) => {

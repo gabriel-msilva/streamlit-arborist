@@ -1,6 +1,7 @@
 import functools
 import hashlib
 import json
+import threading
 import uuid
 from collections.abc import Callable, Iterable, Mapping
 from textwrap import dedent
@@ -659,10 +660,7 @@ def tree_select(
             "help": dedent(help) if help is not None else None,
             "disabled": disabled,
             "label_visibility": label_visibility,
-            # Streamlit only renders the component again when these arguments change, so
-            # assigning the selection that Python sent before, like a callback that rejects
-            # the user's change, wouldn't show without a new ID on every run.
-            "run": uuid.uuid4().hex,
+            "revision": _revision(key),
         },
         # Streamlit
         key=key,
@@ -670,7 +668,7 @@ def tree_select(
         # The frontend sizes the tree to its rows.
         height="content" if height in ("auto", "content") else height,
         default={"selection": default_ids},
-        on_selection_change=_bind_callback(on_change, args, kwargs),
+        on_selection_change=_bind_callback(on_change, args, kwargs, key),
     )
 
     # The result is empty when there's no script run context.
@@ -1039,10 +1037,7 @@ def tree_checkbox(
             "help": dedent(help) if help is not None else None,
             "disabled": disabled,
             "label_visibility": label_visibility,
-            # Streamlit only renders the component again when these arguments change, so
-            # assigning the selection that Python sent before, like a callback that rejects
-            # the user's change, wouldn't show without a new ID on every run.
-            "run": uuid.uuid4().hex,
+            "revision": _revision(key),
         },
         # Streamlit
         key=key,
@@ -1050,7 +1045,7 @@ def tree_checkbox(
         # The frontend sizes the tree to its rows.
         height="content" if height in ("auto", "content") else height,
         default={"selection": value_of(default_checked)},
-        on_selection_change=_bind_callback(on_change, args, kwargs),
+        on_selection_change=_bind_callback(on_change, args, kwargs, key),
     )
 
     # The result is empty when there's no script run context.
@@ -1109,16 +1104,50 @@ def _generated_key(tree: str, **identity: object) -> str:
     return f"streamlit_arborist-{tree}-{digest[:16]}"
 
 
+# The keys of the widgets whose `on_change` changed their selection in the current run.
+# Streamlit runs callbacks in the script's thread, before the script.
+_changed_by_callback = threading.local()
+
+
+def _keys_changed_by_callback() -> set[str]:
+    if not hasattr(_changed_by_callback, "keys"):
+        _changed_by_callback.keys = set()
+
+    return _changed_by_callback.keys
+
+
+def _revision(key: Key) -> str | None:
+    # Streamlit only renders the component again when its arguments change, so a selection
+    # that `on_change` assigned back to the one Python sent before, like a callback that
+    # rejects the user's change, needs a new revision to show.
+    # Other runs send `None`, so Streamlit doesn't send unchanged trees again.
+    keys = _keys_changed_by_callback()
+    if str(key) not in keys:
+        return None
+
+    keys.discard(str(key))
+    return uuid.uuid4().hex
+
+
 def _bind_callback(
     on_change: WidgetCallback | None,
     args: WidgetArgs | None,
     kwargs: WidgetKwargs | None,
+    key: Key,
 ) -> Callable[[], None]:
     if on_change is None:
         return _noop
 
-    # Like Streamlit, unpack the arguments only when calling the callback.
-    return lambda: on_change(*(args or ()), **(kwargs or {}))
+    def callback() -> None:
+        before = _session_selection(key)
+
+        # Like Streamlit, unpack the arguments only when calling the callback.
+        on_change(*(args or ()), **(kwargs or {}))
+
+        if _session_selection(key) != before:
+            _keys_changed_by_callback().add(str(key))
+
+    return callback
 
 
 def _noop() -> None:

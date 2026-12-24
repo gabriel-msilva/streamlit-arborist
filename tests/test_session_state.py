@@ -1,4 +1,3 @@
-from collections.abc import Iterator
 from unittest import mock
 
 import pytest
@@ -6,21 +5,6 @@ import pytest
 from streamlit_arborist import tree_checkbox, tree_select
 
 DATA = [{"id": "1", "children": [{"id": "1.1"}, {"id": "1.2"}]}, {"id": "2"}]
-
-
-@pytest.fixture
-def mount() -> Iterator[mock.MagicMock]:
-    with mock.patch("streamlit_arborist._get_component") as get_component:
-        # Outside a running app, the component returns no state.
-        get_component.return_value.return_value = {}
-        yield get_component.return_value
-
-
-@pytest.fixture
-def session_state() -> Iterator[dict]:
-    state: dict = {}
-    with mock.patch("streamlit.session_state", state):
-        yield state
 
 
 def sent(mount: mock.MagicMock) -> dict:

@@ -1,4 +1,4 @@
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from functools import partial
 from unittest import mock
 
@@ -46,13 +46,6 @@ WIDGET_IDENTITY_ARGS = [
     {"help": "Pick one"},
     {"disable_select": True},
 ]
-
-
-@pytest.fixture
-def mount() -> Iterator[mock.MagicMock]:
-    with mock.patch("streamlit_arborist._get_component") as get_component:
-        get_component.return_value.return_value = {}
-        yield get_component.return_value
 
 
 def key(mount: mock.MagicMock, tree: Callable, *args, **kwargs) -> str:

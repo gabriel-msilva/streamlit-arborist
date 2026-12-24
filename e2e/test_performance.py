@@ -22,20 +22,7 @@ def record_frames(page: Page) -> list[bytes]:
     return frames
 
 
-# The widgets send a new `run` ID on every run, so their arguments always change.
-RESENT = pytest.mark.xfail(
-    strict=True, reason="The widgets send a new ID on every run."
-)
-
-
-@pytest.mark.parametrize(
-    "tree",
-    [
-        "tree_view",
-        pytest.param("tree_select", marks=RESENT),
-        pytest.param("tree_checkbox", marks=RESENT),
-    ],
-)
+@pytest.mark.parametrize("tree", ["tree_view", "tree_select", "tree_checkbox"])
 @pytest.mark.parametrize("key", [None, "tree"])
 def test_that_unrelated_rerun_does_not_send_tree_again(
     page: Page, open_app, tree: str, key: str | None

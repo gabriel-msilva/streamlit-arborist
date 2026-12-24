@@ -52,7 +52,7 @@ function TreeCheckbox({
   const [indeterminate, setIndeterminate] = useState(() => new Set(argsIndeterminate))
 
   // Also when `data` changes, which can change the cascaded nodes.
-  const { currentRef, record } = useSyncedState(argsChecked, args.run, (ids) => {
+  const { currentRef, record } = useSyncedState(argsChecked, args.revision, (ids) => {
     setChecked(new Set(ids))
     setIndeterminate(new Set(argsIndeterminate))
   })

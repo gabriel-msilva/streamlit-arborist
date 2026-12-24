@@ -47,8 +47,9 @@ export interface SharedArgs extends TreeArgs {
   help: string | null
   disabled: boolean
   label_visibility: "visible" | "hidden" | "collapsed"
-  // A new ID on every run, so Streamlit renders the component again
-  run: string
+  // A new ID on runs where `on_change` changed the selection, so Streamlit renders the
+  // component again even if the selection is the one it sent before
+  revision: string | null
 }
 
 export interface SelectArgs extends SharedArgs {

@@ -66,7 +66,7 @@ function TreeSelect({
   // Python sends the current selection in tree order, so only send changes from it to avoid
   // reruns.
   const selection = useStableValue(args.selection)
-  const { currentRef, record } = useSyncedState(selection, args.run, setSelection)
+  const { currentRef, record } = useSyncedState(selection, args.revision, setSelection)
   const [initialSelection] = useState(() => selection)
 
   // react-arborist sets its own selection while it mounts, before the selection is applied.
