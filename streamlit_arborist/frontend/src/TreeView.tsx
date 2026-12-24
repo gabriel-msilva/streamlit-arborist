@@ -1,11 +1,12 @@
 import clsx from "clsx"
-import React, { useCallback, useRef } from "react"
+import React, { createContext, useCallback, useContext, useRef } from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { Icons, NodeData, ViewArgs } from "./args"
 import {
   Chevron,
   ComponentProps,
+  NO_ICONS,
   nodeLabel,
   renderIcon,
   useSharedTreeProps,
@@ -13,6 +14,11 @@ import {
 } from "./shared"
 import { useTreeHeight } from "./size"
 import styles from "./arborist.module.css"
+
+// The icons of the rows.
+// A context, so react-arborist gets the same row component on every render: it renders rows
+// with it as a component type, and rebuilds its whole node index when any prop changes.
+const IconsContext = createContext<Icons>(NO_ICONS)
 
 function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
   const data = useStableValue(args.data)
@@ -30,40 +36,29 @@ function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
     if (node.isInternal) node.toggle()
   }, [])
 
-  // react-arborist renders rows with it as a component, so a new function would remount them.
-  const renderNode = useCallback(
-    (rendererProps: NodeRendererProps<NodeData>) => (
-      <NodeRow rendererProps={rendererProps} icons={icons} />
-    ),
-    [icons],
-  )
-
   return (
     <div style={rootStyle}>
       <div ref={setArea} style={areaStyle}>
-        <Tree
-          {...treeProps}
-          height={height}
-          onToggle={handleToggle}
-          ref={treeRef}
-          data={data}
-          disableSelect
-          onActivate={handleActivate}
-        >
-          {renderNode}
-        </Tree>
+        <IconsContext.Provider value={icons}>
+          <Tree
+            {...treeProps}
+            height={height}
+            onToggle={handleToggle}
+            ref={treeRef}
+            data={data}
+            disableSelect
+            onActivate={handleActivate}
+          >
+            {NodeRow}
+          </Tree>
+        </IconsContext.Provider>
       </div>
     </div>
   )
 }
 
-interface NodeRowProps {
-  rendererProps: NodeRendererProps<NodeData>
-  icons: Icons
-}
-
-function NodeRow({ rendererProps, icons }: NodeRowProps) {
-  const { node, style, dragHandle } = rendererProps
+function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
+  const icons = useContext(IconsContext)
 
   return (
     <div

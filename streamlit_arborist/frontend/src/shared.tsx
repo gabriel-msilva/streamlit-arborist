@@ -47,6 +47,9 @@ export function setThemeVariables(element: HTMLElement, themeElement: Element) {
   )
 }
 
+// The default of the contexts that give rows their icons.
+export const NO_ICONS: Icons = { open: "", closed: "", leaf: "" }
+
 // Props that all trees pass to react-arborist.
 // react-arborist takes `undefined`, not `null`, for its defaults.
 // It rebuilds its whole node index when any prop changes identity, so objects stay stable

@@ -16,6 +16,7 @@ import {
   Chevron,
   ComponentProps,
   inTreeOrder,
+  NO_ICONS,
   nodeLabel,
   renderIcon,
   useSharedTreeProps,
@@ -30,16 +31,22 @@ import {
 } from "./WidgetLabel"
 import styles from "./arborist.module.css"
 
-// The checked state of the rows.
-// A context, so the row renderer passed to react-arborist doesn't change when it does:
-// react-arborist rebuilds its whole node index when any prop changes identity.
-interface CheckState {
+// What the rows need from the arguments, and their checked state.
+// A context, so react-arborist gets the same row component on every render: it renders rows
+// with it as a component type, and rebuilds its whole node index when any prop changes.
+interface RowState {
+  icons: Icons
+  isNodeDisabled: (id: string) => boolean
+  hasCheckbox: (node: NodeApi<NodeData>) => boolean
   checked: Set<string>
   indeterminate: Set<string>
   toggleNode: (node: NodeApi<NodeData>) => void
 }
 
-const CheckStateContext = createContext<CheckState>({
+const RowContext = createContext<RowState>({
+  icons: NO_ICONS,
+  isNodeDisabled: () => false,
+  hasCheckbox: () => true,
   checked: new Set(),
   indeterminate: new Set(),
   toggleNode: () => {},
@@ -133,9 +140,9 @@ function TreeCheckbox({
     [checked, indeterminate, cascade, isNodeDisabled, unselectableIds],
   )
 
-  const checkState = useMemo(
-    () => ({ checked, indeterminate, toggleNode }),
-    [checked, indeterminate, toggleNode],
+  const rowState = useMemo(
+    () => ({ icons, isNodeDisabled, hasCheckbox, checked, indeterminate, toggleNode }),
+    [icons, isNodeDisabled, hasCheckbox, checked, indeterminate, toggleNode],
   )
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
@@ -150,19 +157,6 @@ function TreeCheckbox({
     toggleNode(focused)
   }
 
-  // react-arborist renders rows with it as a component, so a new function would remount them.
-  const renderNode = useCallback(
-    (rendererProps: NodeRendererProps<NodeData>) => (
-      <NodeRow
-        rendererProps={rendererProps}
-        icons={icons}
-        disabled={isNodeDisabled(rendererProps.node.id)}
-        hasCheckbox={hasCheckbox(rendererProps.node)}
-      />
-    ),
-    [icons, isNodeDisabled, hasCheckbox],
-  )
-
   return (
     // Capture Space before react-arborist, which would also open or close internal rows.
     <div style={rootStyle} onKeyDownCapture={handleKeyDown}>
@@ -174,7 +168,7 @@ function TreeCheckbox({
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
       <div ref={setArea} style={areaStyle}>
-        <CheckStateContext.Provider value={checkState}>
+        <RowContext.Provider value={rowState}>
           <Tree
             {...treeProps}
             // The visible label is hidden from screen readers, like Streamlit's widget labels.
@@ -184,9 +178,9 @@ function TreeCheckbox({
             ref={treeRef}
             data={data}
           >
-            {renderNode}
+            {NodeRow}
           </Tree>
-        </CheckStateContext.Provider>
+        </RowContext.Provider>
       </div>
     </div>
   )
@@ -252,18 +246,13 @@ function updateFromChildren(
   }
 }
 
-interface NodeRowProps {
-  rendererProps: NodeRendererProps<NodeData>
-  icons: Icons
-  disabled: boolean
-  hasCheckbox: boolean
-}
-
-function NodeRow({ rendererProps, icons, hasCheckbox, disabled }: NodeRowProps) {
-  const { node, style, dragHandle } = rendererProps
-  const { checked, indeterminate, toggleNode: onToggle } = useContext(CheckStateContext)
-  const isChecked = checked.has(node.id)
-  const isIndeterminate = indeterminate.has(node.id)
+function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
+  const rowState = useContext(RowContext)
+  const disabled = rowState.isNodeDisabled(node.id)
+  const hasCheckbox = rowState.hasCheckbox(node)
+  const isChecked = rowState.checked.has(node.id)
+  const isIndeterminate = rowState.indeterminate.has(node.id)
+  const onToggle = rowState.toggleNode
 
   const handleRowClick = (e: React.MouseEvent) => {
     // Click toggles the check (cascade for internals). We DON'T stop propagation here:
@@ -315,7 +304,7 @@ function NodeRow({ rendererProps, icons, hasCheckbox, disabled }: NodeRowProps) 
         // Keeps labels aligned with the rows that have a checkbox.
         <span className={styles.checkboxWrapper} aria-hidden="true" />
       )}
-      {renderIcon(node, icons)}
+      {renderIcon(node, rowState.icons)}
       {nodeLabel(node)}
     </div>
   )

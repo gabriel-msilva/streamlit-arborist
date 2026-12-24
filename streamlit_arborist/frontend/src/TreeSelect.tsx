@@ -1,5 +1,13 @@
 import clsx from "clsx"
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react"
 import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 
 import { Icons, NodeData, SelectArgs } from "./args"
@@ -8,6 +16,7 @@ import {
   Chevron,
   ComponentProps,
   inTreeOrder,
+  NO_ICONS,
   nodeLabel,
   renderIcon,
   useSharedTreeProps,
@@ -21,6 +30,21 @@ import {
   WidgetLabelHelpIcon,
 } from "./WidgetLabel"
 import styles from "./arborist.module.css"
+
+// What the rows need from the arguments.
+// A context, so react-arborist gets the same row component on every render: it renders rows
+// with it as a component type, and rebuilds its whole node index when any prop changes.
+interface RowSettings {
+  icons: Icons
+  selectInternalNodes: boolean
+  isNodeDisabled: (id: string) => boolean
+}
+
+const RowContext = createContext<RowSettings>({
+  icons: NO_ICONS,
+  selectInternalNodes: false,
+  isNodeDisabled: () => false,
+})
 
 function TreeSelect({
   args,
@@ -122,16 +146,8 @@ function TreeSelect({
     }
   }, [initialSelection])
 
-  // react-arborist renders rows with it as a component, so a new function would remount them.
-  const renderNode = useCallback(
-    (rendererProps: NodeRendererProps<NodeData>) => (
-      <NodeRow
-        rendererProps={rendererProps}
-        icons={icons}
-        selectInternalNodes={selectInternalNodes}
-        isDisabled={isNodeDisabled(rendererProps.node.id)}
-      />
-    ),
+  const rowSettings = useMemo(
+    () => ({ icons, selectInternalNodes, isNodeDisabled }),
     [icons, selectInternalNodes, isNodeDisabled],
   )
 
@@ -145,40 +161,31 @@ function TreeSelect({
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
       <div ref={setArea} style={areaStyle}>
-        <Tree
-          {...treeProps}
-          // The visible label is hidden from screen readers, like Streamlit's widget labels.
-          aria-label={args.label}
-          height={height}
-          onToggle={handleToggle}
-          ref={treeRef}
-          data={data}
-          disableMultiSelection={!isMulti}
-          disableSelect={isUnselectable}
-          onSelect={handleSelect}
-          onActivate={handleActivate}
-        >
-          {renderNode}
-        </Tree>
+        <RowContext.Provider value={rowSettings}>
+          <Tree
+            {...treeProps}
+            // The visible label is hidden from screen readers, like Streamlit's widget labels.
+            aria-label={args.label}
+            height={height}
+            onToggle={handleToggle}
+            ref={treeRef}
+            data={data}
+            disableMultiSelection={!isMulti}
+            disableSelect={isUnselectable}
+            onSelect={handleSelect}
+            onActivate={handleActivate}
+          >
+            {NodeRow}
+          </Tree>
+        </RowContext.Provider>
       </div>
     </div>
   )
 }
 
-interface NodeRowProps {
-  rendererProps: NodeRendererProps<NodeData>
-  icons: Icons
-  selectInternalNodes: boolean
-  isDisabled: boolean
-}
-
-function NodeRow({
-  rendererProps,
-  icons,
-  selectInternalNodes,
-  isDisabled,
-}: NodeRowProps) {
-  const { node, style, dragHandle } = rendererProps
+function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
+  const { icons, selectInternalNodes, isNodeDisabled } = useContext(RowContext)
+  const isDisabled = isNodeDisabled(node.id)
 
   // react-arborist deselects a node on Ctrl/Cmd-click without checking `disableSelect`,
   // e.g. a selected node that `data` disabled on a rerun.
