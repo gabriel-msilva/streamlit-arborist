@@ -1,6 +1,6 @@
 import { FrontendRendererArgs } from "@streamlit/component-v2-lib"
 import { darken, getLuminance, lighten, mix, transparentize } from "color2k"
-import { useMemo } from "react"
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { NodeApi } from "react-arborist"
 
 import { Args, Icons, NodeData, State, TreeArgs } from "./args"
@@ -82,6 +82,48 @@ export function useStableValue<T>(value: T): T {
   const key = useMemo(() => JSON.stringify(value), [value])
   // eslint-disable-next-line react-hooks/exhaustive-deps
   return useMemo(() => value, [key])
+}
+
+// Python sends the current state on every run, with a new `run` ID: the user's own changes
+// once their rerun gets them, or a value that the app assigned through
+// `st.session_state[key]`.
+// Show it, unless the user made newer changes that Python hasn't got yet.
+export function useSyncedState(
+  state: string[],
+  run: string,
+  apply: (state: string[]) => void,
+) {
+  // The state shown, and the changes sent to Python that it hasn't sent back yet, in order.
+  const currentRef = useRef(state)
+  const pendingRef = useRef<string[][]>([])
+
+  const applyRef = useRef(apply)
+  useLayoutEffect(() => {
+    applyRef.current = apply
+  })
+
+  useEffect(() => {
+    const pending = pendingRef.current
+    const index = pending.findIndex((sent) => arraysEqual(sent, state))
+    if (index >= 0) {
+      pending.splice(0, index + 1)
+      if (pending.length > 0) return
+    }
+
+    if (arraysEqual(state, currentRef.current)) return
+
+    pendingRef.current = []
+    currentRef.current = state
+    applyRef.current(state)
+  }, [state, run])
+
+  // Record a change before sending it to Python.
+  const record = (next: string[]) => {
+    currentRef.current = next
+    pendingRef.current.push(next)
+  }
+
+  return { currentRef, record }
 }
 
 // Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.

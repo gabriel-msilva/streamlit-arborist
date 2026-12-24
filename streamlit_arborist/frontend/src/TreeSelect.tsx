@@ -12,6 +12,7 @@ import {
   renderIcon,
   sharedTreeProps,
   useStableValue,
+  useSyncedState,
 } from "./shared"
 import { useTreeHeight } from "./size"
 import {
@@ -57,14 +58,18 @@ function TreeSelect({
     treeRef,
   )
 
-  // Like Streamlit widgets, `default` only sets the starting selection.
-  // Python sends it in tree order.
-  const [initialSelection] = useState(() => args.default)
+  const setSelection = (ids: string[]) => {
+    const last = ids.at(-1) ?? null
+    treeRef.current?.setSelection({ ids, anchor: last, mostRecent: last })
+  }
 
-  // Python starts from `default`, so only send changes from it to avoid reruns.
-  const sentRef = useRef<string[]>(initialSelection)
+  // Python sends the current selection in tree order, so only send changes from it to avoid
+  // reruns.
+  const selection = useStableValue(args.selection)
+  const { currentRef, record } = useSyncedState(selection, args.run, setSelection)
+  const [initialSelection] = useState(() => selection)
 
-  // react-arborist sets its own selection while it mounts, before `default` is applied.
+  // react-arborist sets its own selection while it mounts, before the selection is applied.
   const readyRef = useRef(false)
 
   const handleSelect = (nodes: NodeApi<NodeData>[]) => {
@@ -72,17 +77,16 @@ function TreeSelect({
     if (!readyRef.current || !tree) return
 
     const value = inTreeOrder(new Set(nodes.map((node) => node.id)), tree.root)
-    if (arraysEqual(value, sentRef.current)) return
+    if (arraysEqual(value, currentRef.current)) return
 
     // Some react-arborist actions don't check `disableSelect`, like a click below the rows,
     // which deselects all nodes, so put the selection back.
     if (disabled) {
-      const last = sentRef.current.at(-1) ?? null
-      tree.setSelection({ ids: sentRef.current, anchor: last, mostRecent: last })
+      setSelection(currentRef.current)
       return
     }
 
-    sentRef.current = value
+    record(value)
     setStateValue("selection", value)
   }
 
@@ -97,7 +101,7 @@ function TreeSelect({
     }
 
     // When remounted, like StrictMode does in development, react-arborist sets its own
-    // selection again before this effect applies `default` again.
+    // selection again before this effect applies the selection again.
     return () => {
       readyRef.current = false
     }

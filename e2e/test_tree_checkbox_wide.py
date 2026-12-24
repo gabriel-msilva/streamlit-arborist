@@ -45,17 +45,19 @@ def test_that_checked_state_survives_rerun(page: Page, open_app):
     expect_value(page, ["data", "child"])
 
 
-def test_that_changed_data_reseeds_checked_state(page: Page, open_app):
+def test_that_changed_data_cascades_checked_parent_to_new_children(
+    page: Page, open_app
+):
     open_app()
-    child = checkbox(page, "child")
-    child.check()
+    checkbox(page, "child").check()
 
     expect_value(page, ["data", "child"])
 
     page.get_by_text("Replace data").click()
 
-    expect(child).not_to_be_checked()
-    expect_value(page, [])
+    expect(checkbox(page, "new")).to_be_checked()
+    expect(checkbox(page, "child")).to_be_checked()
+    expect_value(page, ["data", "child", "new"])
 
 
 def test_that_changed_data_rerenders_tree(page: Page, open_app):

@@ -136,6 +136,7 @@ Select a node when the tree first renders by passing its ID as ``default``:
 
 Like other Streamlit widgets, ``default`` only sets the starting selection.
 Changing it on a later rerun doesn't change the selection of a widget with a ``key``.
+To change the selection, see :ref:`changing-the-selection`.
 
 Set ``selection_mode="single-node"`` to allow the selection of internal nodes.
 The behavior of internal nodes changes:
@@ -239,7 +240,34 @@ superset of what you passed in:
     Passing a different list on a later rerun doesn't change the checked nodes of a
     widget with a ``key``.
 
-    Passing different ``data`` resets the checked nodes to ``default``.
+    When ``data`` changes, a widget with a ``key`` cascades its value again, keeping the IDs
+    that are still in ``data``.
+    In ``"multi-node"``, the value includes checked parents, so they also check the children
+    added to them.
+    In ``"multi-leaf"``, new children start unchecked.
+
+.. _changing-the-selection:
+
+Changing the selection
+----------------------
+
+With a ``key``, ``st.session_state[key]`` holds the selected or checked IDs under
+``"selection"``, in every ``selection_mode``.
+To change the selection, assign it before the widget renders, e.g. in a callback:
+
+.. code-block:: python
+
+    def clear():
+        st.session_state.files["selection"] = []
+
+
+    st.button("Clear", on_click=clear)
+    tree_select("Files", data, key="files", selection_mode="multi-leaf")
+
+The tree drops the IDs that aren't in ``data`` or that ``selection_mode`` can't select, and
+:py:func:`tree_checkbox` cascades them like ``default``.
+Assigning anything but a dict with a list of IDs under ``"selection"`` raises
+:py:exc:`TypeError`.
 
 Callbacks
 ---------

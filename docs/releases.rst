@@ -29,6 +29,9 @@ Enhancements
   nodes, a key in the node data, or a function of the node.
 * Added ``args`` and ``kwargs`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, to pass
   arguments to the ``on_change`` callback, like other Streamlit widgets.
+* :py:func:`tree_select` and :py:func:`tree_checkbox` show a selection assigned to
+  ``st.session_state[key]["selection"]`` before they render, e.g. in a callback that changes or
+  rejects the user's selection.
 * Added ``selection_mode`` and ``cascade`` to :py:func:`tree_checkbox`.
   ``"multi-leaf"`` returns only checked leaves, and ``cascade=False`` checks each node on its own.
 
@@ -60,6 +63,9 @@ API changes
   no ID, an empty ID, or the same ID as another node.
   They raise :py:exc:`TypeError` if an ID isn't a string or a node's children aren't a list.
 * :py:func:`tree_checkbox` returns the checked IDs in tree order instead of alphabetical order.
+* When ``data`` changes, :py:func:`tree_checkbox` with a ``key`` keeps its checked nodes that are
+  still in ``data``, cascaded again, instead of resetting them to ``default``.
+  In ``"multi-node"``, a checked parent also checks the children added to it.
 * Internal nodes have a chevron to open or close them, in :py:func:`tree_select` as in
   :py:func:`tree_checkbox`.
   With ``selection_mode="single-node"``, the chevron replaces the icon as the control to open or

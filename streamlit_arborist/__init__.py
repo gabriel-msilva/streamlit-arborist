@@ -1,10 +1,12 @@
 import functools
 import hashlib
 import json
-from collections.abc import Callable, Iterable
+import uuid
+from collections.abc import Callable, Iterable, Mapping
 from textwrap import dedent
 from typing import Literal, overload
 
+import streamlit as st
 import streamlit.components.v2
 from streamlit.elements.lib.layout_utils import validate_height, validate_width
 from streamlit.elements.lib.policies import maybe_raise_label_warnings
@@ -475,8 +477,9 @@ def tree_select(
         The ID of the node to select when the widget first renders, or a list of IDs in the
         ``multi-`` modes.
         The nodes must be leaves, unless `selection_mode` is a ``-node`` mode.
-        Like other Streamlit widgets, changing it doesn't change the selection of a widget
-        with a `key`.
+        Changing it doesn't change the selection of a widget with a `key`.
+        To change the selection, assign ``st.session_state[key]["selection"]`` before the
+        widget renders, e.g. in a callback.
 
     disable_select : bool, str or callable, default False
         The nodes that the user can't select, like react-arborist's ``disableSelect``:
@@ -614,6 +617,15 @@ def tree_select(
             help=help,
         )
 
+    # Show a selection that the app assigned through `st.session_state[key]`.
+    assigned = _session_selection(key)
+    selection = _shown_selection(
+        default_ids if assigned is None else assigned,
+        nodes_by_id,
+        children_accessor,
+        selection_mode,
+    )
+
     icons = normalize_icons(icons or {})
 
     result = _get_component()(
@@ -636,7 +648,8 @@ def tree_select(
             "open_by_default": open_by_default,
             # Selection
             "selection_mode": selection_mode,
-            "default": default_ids,
+            # The current selection, in tree order
+            "selection": selection,
             # In tree order
             "disable_select": unselectable,
             "initial_open_state": initial_open_state,
@@ -646,6 +659,10 @@ def tree_select(
             "help": dedent(help) if help is not None else None,
             "disabled": disabled,
             "label_visibility": label_visibility,
+            # Streamlit only renders the component again when these arguments change, so
+            # assigning the selection that Python sent before, like a callback that rejects
+            # the user's change, wouldn't show without a new ID on every run.
+            "run": uuid.uuid4().hex,
         },
         # Streamlit
         key=key,
@@ -658,8 +675,12 @@ def tree_select(
 
     # The result is empty when there's no script run context.
     # The frontend may not have sent the selection for changed `data` yet, so drop unknown IDs.
-    selection = set(result.get("selection", default_ids))
-    selected_ids = [node_id for node_id in nodes_by_id if node_id in selection]
+    selected_ids = _shown_selection(
+        result.get("selection", selection),
+        nodes_by_id,
+        children_accessor,
+        selection_mode,
+    )
 
     if is_multi:
         return selected_ids
@@ -802,9 +823,15 @@ def tree_checkbox(
         The IDs of the nodes to check when the widget first renders.
         Checking an internal node checks itself *and* all children.
 
-        Like other Streamlit widgets, changing it doesn't change the checked nodes of a widget
-        with a `key`.
-        Passing different `data` resets the checked nodes to `default`.
+        Changing it doesn't change the checked nodes of a widget with a `key`.
+        To change them, assign ``st.session_state[key]["selection"]`` before the widget
+        renders, e.g. in a callback.
+
+        When `data` changes, a widget with a `key` cascades its value again, keeping the IDs
+        that are still in `data`.
+        In ``"multi-node"``, the value includes checked parents, so they also check the
+        children added to them.
+        In ``"multi-leaf"``, new children start unchecked.
 
     disable_select : bool, str or callable, default False
         The nodes that the user can't select, like react-arborist's ``disableSelect``:
@@ -917,23 +944,44 @@ def tree_checkbox(
 
     unselectable = [node_id for node_id in nodes_by_id if node_id in unselectable_ids]
 
-    icons = normalize_icons(icons or {})
+    def is_leaf(node_id: str) -> bool:
+        return nodes_by_id[node_id].get(children_accessor) is None
 
-    if cascade:
-        checked_ids = cascade_checked(data, default_ids, id_accessor, children_accessor)
-        indeterminate = find_indeterminate(
-            data, checked_ids, id_accessor, children_accessor
+    def checked_state(node_ids: Iterable[str]) -> tuple[list[str], list[str]]:
+        # Without cascading, internal nodes have no checkbox in `multi-leaf`.
+        node_ids = set(node_ids)
+        node_ids = {
+            node_id
+            for node_id in nodes_by_id
+            if node_id in node_ids
+            and (cascade or selection_mode == "multi-node" or is_leaf(node_id))
+        }
+
+        if cascade:
+            checked_ids = cascade_checked(
+                data, node_ids, id_accessor, children_accessor
+            )
+            indeterminate_ids = find_indeterminate(
+                data, checked_ids, id_accessor, children_accessor
+            )
+        else:
+            checked_ids, indeterminate_ids = node_ids, set()
+
+        # In tree order, without IDs that aren't in `data`.
+        return (
+            [node_id for node_id in nodes_by_id if node_id in checked_ids],
+            [node_id for node_id in nodes_by_id if node_id in indeterminate_ids],
         )
-    else:
-        checked_ids, indeterminate = set(default_ids), set()
 
-    def in_value(node_id: str) -> bool:
-        is_leaf = nodes_by_id[node_id].get(children_accessor) is None
-        return selection_mode == "multi-node" or is_leaf
+    # The value has only leaves in `multi-leaf`.
+    def value_of(checked: list[str]) -> list[str]:
+        return [
+            node_id
+            for node_id in checked
+            if selection_mode == "multi-node" or is_leaf(node_id)
+        ]
 
-    # The checked nodes to show, and the value, with only leaves in `multi-leaf`.
-    checked = [node_id for node_id in nodes_by_id if node_id in checked_ids]
-    selection = [node_id for node_id in checked if in_value(node_id)]
+    default_checked, _ = checked_state(default_ids)
 
     if key is None:
         key = _generated_key(
@@ -945,10 +993,18 @@ def tree_checkbox(
             selection_mode=selection_mode,
             cascade=cascade,
             # The checked nodes, in tree order
-            default=checked,
+            default=default_checked,
             disable_select=unselectable,
             help=help,
         )
+
+    # Show a selection that the app assigned through `st.session_state[key]`.
+    assigned = _session_selection(key)
+    checked, indeterminate = checked_state(
+        default_ids if assigned is None else assigned
+    )
+
+    icons = normalize_icons(icons or {})
 
     result = _get_component()(
         data={
@@ -971,11 +1027,11 @@ def tree_checkbox(
             # Selection
             "selection_mode": selection_mode,
             "cascade": cascade,
-            "default": checked,
+            # The nodes that the current selection checks, in tree order
+            "checked": checked,
+            "indeterminate": indeterminate,
             # In tree order
             "disable_select": unselectable,
-            "indeterminate": sorted(indeterminate),
-            "selection": selection,
             "initial_open_state": initial_open_state,
             # Search
             "search_term": search_term,
@@ -983,25 +1039,64 @@ def tree_checkbox(
             "help": dedent(help) if help is not None else None,
             "disabled": disabled,
             "label_visibility": label_visibility,
+            # Streamlit only renders the component again when these arguments change, so
+            # assigning the selection that Python sent before, like a callback that rejects
+            # the user's change, wouldn't show without a new ID on every run.
+            "run": uuid.uuid4().hex,
         },
         # Streamlit
         key=key,
         width=width,
         # The frontend sizes the tree to its rows.
         height="content" if height in ("auto", "content") else height,
-        default={"selection": selection},
+        default={"selection": value_of(default_checked)},
         on_selection_change=_bind_callback(on_change, args, kwargs),
     )
 
     # The result is empty when there's no script run context.
-    # The frontend may not have sent the IDs for changed `data` yet, so drop unknown IDs.
-    result_ids = set(result.get("selection", selection))
+    # An assigned selection isn't cascaded yet, and the frontend may not have sent the IDs for
+    # changed `data` yet.
+    result_checked, _ = checked_state(result.get("selection", value_of(checked)))
 
-    return [
+    return value_of(result_checked)
+
+
+def _session_selection(key: Key) -> list[str] | None:
+    # Native widgets take any value, but the component's state is a dict.
+    if str(key) not in st.session_state:
+        return None
+
+    state = st.session_state[str(key)]
+    selection = state.get("selection") if isinstance(state, Mapping) else None
+
+    if not isinstance(selection, (list, tuple)) or not all(
+        isinstance(node_id, str) for node_id in selection
+    ):
+        raise TypeError(
+            f"`st.session_state[{str(key)!r}]` must be a dict with a list of node"
+            f' IDs under "selection", like {{"selection": ["a"]}}, not {state!r}.'
+        )
+
+    return list(selection)
+
+
+def _shown_selection(
+    node_ids: Iterable[str],
+    nodes_by_id: dict[str, dict],
+    children_accessor: str,
+    selection_mode: str,
+) -> list[str]:
+    # In tree order, without the IDs that aren't in `data` or that `selection_mode` can't select.
+    node_ids = set(node_ids)
+    leaves_only = selection_mode.endswith("-leaf")
+    shown = [
         node_id
-        for node_id in nodes_by_id
-        if node_id in result_ids and in_value(node_id)
+        for node_id, node in nodes_by_id.items()
+        if node_id in node_ids
+        and not (leaves_only and node.get(children_accessor) is not None)
     ]
+
+    return shown if selection_mode.startswith("multi-") else shown[:1]
 
 
 def _generated_key(tree: str, **identity: object) -> str:

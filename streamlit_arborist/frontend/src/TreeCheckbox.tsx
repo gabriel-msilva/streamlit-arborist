@@ -12,6 +12,7 @@ import {
   renderIcon,
   sharedTreeProps,
   useStableValue,
+  useSyncedState,
 } from "./shared"
 import { useTreeHeight } from "./size"
 import {
@@ -42,21 +43,19 @@ function TreeCheckbox({
   const hasCheckbox = (node: NodeApi<NodeData>) =>
     !(leavesOnly && !cascade && node.isInternal)
 
-  // Python sends `default` cascaded and in tree order, with its indeterminate nodes.
-  const seed = useStableValue(args.default)
-  const seedIndeterminate = useStableValue(args.indeterminate)
+  // Python sends the nodes that the current selection checks, cascaded and in tree order,
+  // with its indeterminate nodes.
+  const argsChecked = useStableValue(args.checked)
+  const argsIndeterminate = useStableValue(args.indeterminate)
 
-  const [checked, setChecked] = useState(() => new Set(seed))
-  const [indeterminate, setIndeterminate] = useState(() => new Set(seedIndeterminate))
+  const [checked, setChecked] = useState(() => new Set(argsChecked))
+  const [indeterminate, setIndeterminate] = useState(() => new Set(argsIndeterminate))
 
-  // Reset to `default` when `data` changes, but not when only `default` changes,
-  // so reruns don't overwrite the user's checks.
-  const [prevData, setPrevData] = useState(data)
-  if (data !== prevData) {
-    setPrevData(data)
-    setChecked(new Set(seed))
-    setIndeterminate(new Set(seedIndeterminate))
-  }
+  // Also when `data` changes, which can change the cascaded nodes.
+  const { currentRef, record } = useSyncedState(argsChecked, args.run, (ids) => {
+    setChecked(new Set(ids))
+    setIndeterminate(new Set(argsIndeterminate))
+  })
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
@@ -64,19 +63,22 @@ function TreeCheckbox({
     treeRef,
   )
 
-  // Python starts from the value of `default`, so only send changes from it to avoid reruns.
-  const sentRef = useRef(args.selection)
+  // Python sends the current state, so only send changes from it to avoid reruns.
   useEffect(() => {
     const root = treeRef.current?.root
     if (!root) return
 
+    const checkedIds = inTreeOrder(checked, root)
+    if (arraysEqual(checkedIds, currentRef.current)) return
+
+    record(checkedIds)
+
     // In `multi-leaf`, checked internal nodes are shown but not part of the value.
-    const value = inTreeOrder(checked, root, (node) => !leavesOnly || node.isLeaf)
-    if (!arraysEqual(value, sentRef.current)) {
-      sentRef.current = value
-      setStateValue("selection", value)
-    }
-  }, [checked, leavesOnly, setStateValue])
+    setStateValue(
+      "selection",
+      inTreeOrder(checked, root, (node) => !leavesOnly || node.isLeaf),
+    )
+  }, [checked, leavesOnly, setStateValue, currentRef, record])
 
   const toggleNode = (node: NodeApi<NodeData>) => {
     if (isNodeDisabled(node.id)) return

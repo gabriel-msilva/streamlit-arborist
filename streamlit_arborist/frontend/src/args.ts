@@ -47,14 +47,16 @@ export interface SharedArgs extends TreeArgs {
   help: string | null
   disabled: boolean
   label_visibility: "visible" | "hidden" | "collapsed"
+  // A new ID on every run, so Streamlit renders the component again
+  run: string
 }
 
 export interface SelectArgs extends SharedArgs {
   widget: "select"
   // Selection
   selection_mode: "single-leaf" | "single-node" | "multi-leaf" | "multi-node"
-  // In tree order, without IDs that aren't in `data`
-  default: string[]
+  // The current selection: the one in `st.session_state[key]`, or `default`, in tree order
+  selection: string[]
 }
 
 export interface CheckboxArgs extends SharedArgs {
@@ -62,11 +64,9 @@ export interface CheckboxArgs extends SharedArgs {
   // Selection
   selection_mode: "multi-node" | "multi-leaf"
   cascade: boolean
-  // The checked nodes to show, in tree order
-  default: string[]
+  // The nodes that the current selection checks, in tree order
+  checked: string[]
   indeterminate: string[]
-  // The starting value, without internal nodes in `multi-leaf`
-  selection: string[]
 }
 
 export type Args = ViewArgs | SelectArgs | CheckboxArgs
