@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -61,8 +62,6 @@ function TreeSelect({
   const disabled = args.disabled
 
   // Python finds the nodes that `disable_select` disables.
-  // react-arborist rebuilds its whole node index when any prop changes identity, so the
-  // functions passed to it only change with their values.
   const disableSelect = useStableValue(args.disable_select)
   const unselectableIds = useMemo(() => new Set(disableSelect), [disableSelect])
   const isNodeDisabled = useCallback(
@@ -70,14 +69,23 @@ function TreeSelect({
     [disabled, unselectableIds],
   )
 
+  // react-arborist rebuilds its whole node index when any prop changes identity, but only reads
+  // `disableSelect` and calls `onSelect` when the selection changes.
+  // So they read what changes on a rerun from a ref, and keep their identity.
+  // Streamlit also passes a new `setStateValue` whenever the arguments change.
+  const latestRef = useRef({ disabled, isNodeDisabled, setStateValue })
+  useLayoutEffect(() => {
+    latestRef.current = { disabled, isNodeDisabled, setStateValue }
+  })
+
   // Like react-arborist, nodes with a children list are internal, even an empty one.
   const idAccessor = args.id_accessor
   const childrenAccessor = args.children_accessor
   const isUnselectable = useCallback(
     (nodeData: NodeData) =>
-      isNodeDisabled(nodeData[idAccessor] as string) ||
+      latestRef.current.isNodeDisabled(nodeData[idAccessor] as string) ||
       (!selectInternalNodes && Array.isArray(nodeData[childrenAccessor])),
-    [isNodeDisabled, idAccessor, childrenAccessor, selectInternalNodes],
+    [idAccessor, childrenAccessor, selectInternalNodes],
   )
 
   // react-arborist activates a node on click, after selecting it if it's selectable.
@@ -118,15 +126,15 @@ function TreeSelect({
 
       // Some react-arborist actions don't check `disableSelect`, like a click below the
       // rows, which deselects all nodes, so put the selection back.
-      if (disabled) {
+      if (latestRef.current.disabled) {
         setSelection(currentRef.current)
         return
       }
 
       record(value)
-      setStateValue("selection", value)
+      latestRef.current.setStateValue("selection", value)
     },
-    [disabled, currentRef, record, setSelection, setStateValue],
+    [currentRef, record, setSelection],
   )
 
   useEffect(() => {
