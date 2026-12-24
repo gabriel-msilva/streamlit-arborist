@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from playwright.sync_api import Locator, Page, expect
 
-DEMO_APP = Path(__file__).parents[1] / "app" / "example.py"
+DEMO_APP = Path(__file__).parents[1] / "demo" / "streamlit_app.py"
 
 # Test ID of the element hosting each component's shadow root.
 COMPONENT_TEST_ID = "stBidiComponentIsolated"

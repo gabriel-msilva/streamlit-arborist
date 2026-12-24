@@ -9,7 +9,7 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 ├── streamlit_arborist/
 │   ├── __init__.py      # Python API
 │   └── frontend/src/    # React components
-├── app/                 # Demo app
+├── demo/                # Demo app
 ├── tests/               # Unit tests
 ├── e2e/                 # End-to-end tests
 │   └── apps/            # Streamlit apps the end-to-end tests open

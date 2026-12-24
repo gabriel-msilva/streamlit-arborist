@@ -101,7 +101,8 @@ For scenarios that rerun the app, like changing `data`, add a small app to `e2e/
 Show its values in captions like `Value: ...`, so tests can find them with `expect_value()`.
 
 [helpers.py](./e2e/helpers.py) locates rows by label and values by text, never by position.
-The [demo app](./app/example.py) only has a smoke test, so changing its layout doesn't break tests.
+The [demo app](./demo/streamlit_app.py) only has a smoke test, so changing its layout doesn't break
+tests.
 
 ### Benchmarking
 
@@ -216,7 +217,7 @@ Pushing a tag makes CI build the package and publish it to PyPI.
 
 2. To publish a release candidate, tag the branch's latest commit with `X.Y.ZrcN` and push the tag.
 3. When the release is ready, replace `(unreleased)` with the release date, and update the version
-   pinned in [app/requirements.txt](./app/requirements.txt) for the demo app.
+   pinned in [demo/requirements.txt](./demo/requirements.txt) for the demo app.
 4. After merging to `main`, create a
    [GitHub release](https://github.com/gabriel-msilva/streamlit-arborist/releases/new)
    with a new `X.Y.Z` tag on `main`, using the version as the title.
