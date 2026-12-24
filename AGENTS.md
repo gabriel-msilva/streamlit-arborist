@@ -45,6 +45,8 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
   See [Writing end-to-end tests](./CONTRIBUTING.md#writing-end-to-end-tests).
 - Locate elements with [helpers.py](./e2e/helpers.py), by label or text, never by position.
 - Wait with `expect()`, never with `wait_for_timeout()` or `time.sleep()`.
+- Large trees must stay fast: run the [benchmark](./CONTRIBUTING.md#benchmarking) before and after
+  changing what Python sends on each run or the props of react-arborist's `Tree`.
 
 ## Writing documentation
 
