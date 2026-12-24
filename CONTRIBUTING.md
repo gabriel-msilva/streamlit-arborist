@@ -103,6 +103,39 @@ Show its values in captions like `Value: ...`, so tests can find them with `expe
 [helpers.py](./e2e/helpers.py) locates rows by label and values by text, never by position.
 The [demo app](./app/example.py) only has a smoke test, so changing its layout doesn't break tests.
 
+### Benchmarking
+
+Staying fast with large trees is what sets streamlit-arborist apart
+([#5](https://github.com/gabriel-msilva/streamlit-arborist/issues/5)).
+[test_performance.py](./e2e/test_performance.py) checks that a rerun doesn't send an unchanged tree
+again: Streamlit sends a cached reference instead of messages of 10 KB or more that didn't change.
+
+[benchmark_performance.py](./e2e/benchmark_performance.py) times clicks, toggles and reruns of
+trees with 1,364 and 11,110 nodes, and measures how much each rerun sends.
+It isn't collected with the tests, since timings vary by machine:
+
+```sh
+uv run pytest e2e/benchmark_performance.py -s
+```
+
+Run it before and after changing what Python sends on each run or the props of react-arborist's
+`Tree`, and put both results in the commit message.
+react-arborist rebuilds its whole node index when any `Tree` prop changes identity.
+
+Results for 1.0.0 with headless Chromium on an Apple M4 Pro:
+
+| Tree            |  Nodes |  Click | Toggle | First load | Per rerun |
+| --------------- | -----: | -----: | -----: | ---------: | --------: |
+| `tree_view`     |  1,364 |      – | 2.0 ms |    68.5 KB |    0.8 KB |
+| `tree_select`   |  1,364 | 1.2 ms | 2.2 ms |    68.5 KB |    0.8 KB |
+| `tree_checkbox` |  1,364 | 1.7 ms | 1.8 ms |    68.6 KB |    0.8 KB |
+| `tree_view`     | 11,110 |      – | 4.0 ms |   489.8 KB |    0.8 KB |
+| `tree_select`   | 11,110 | 1.0 ms | 4.3 ms |   489.8 KB |    0.8 KB |
+| `tree_checkbox` | 11,110 | 2.5 ms | 4.0 ms |   489.9 KB |    0.8 KB |
+
+Clicks and toggles are the JavaScript time until the next task, before the browser paints.
+A rerun takes about 100 ms on localhost, mostly Streamlit's own work.
+
 ## Linting
 
 `pre-commit` hooks format and lint the code on every commit.
