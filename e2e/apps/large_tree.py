@@ -40,11 +40,15 @@ node["name"] = MARKER
 
 st.button("Rerun")
 
+# Arguments that only change how the tree looks.
+icons = {"open": "📂", "closed": "📁", "leaf": "📄"} if st.toggle("Icons") else None
+disabled = st.toggle("Disabled")
+
 if tree == "tree_view":
-    tree_view(data, **kwargs)
+    tree_view(data, icons=icons, **kwargs)
 elif tree == "tree_select":
-    tree_select("Tree", data, **kwargs)
+    tree_select("Tree", data, icons=icons, disabled=disabled, **kwargs)
 else:
-    tree_checkbox("Tree", data, **kwargs)
+    tree_checkbox("Tree", data, icons=icons, disabled=disabled, **kwargs)
 
 st.caption(f"Runs: {st.session_state.runs}")

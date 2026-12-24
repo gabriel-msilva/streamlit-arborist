@@ -11,7 +11,7 @@ import statistics
 
 import pytest
 from helpers import checkbox, component
-from playwright.sync_api import Locator, Page, expect
+from playwright.sync_api import CDPSession, Locator, Page, expect
 from test_performance import record_frames
 
 pytestmark = pytest.mark.app("large_tree.py")
@@ -29,6 +29,23 @@ TIME_CLICK = """async e => {
     await new Promise(resolve => setTimeout(resolve))
     return performance.now() - start
 }"""
+
+
+# The JavaScript time that Chromium has spent in the page, in milliseconds.
+def script_ms(cdp: CDPSession) -> float:
+    metrics = cdp.send("Performance.getMetrics")["metrics"]
+    return next(m["value"] for m in metrics if m["name"] == "ScriptDuration") * 1000
+
+
+# The JavaScript time of a rerun, until the frame after its last element shows.
+def rerun_script_ms(page: Page, cdp: CDPSession, control: Locator, run: int) -> float:
+    start = script_ms(cdp)
+    control.click()
+    expect(page.get_by_text(f"Runs: {run}", exact=True)).to_be_visible()
+    page.evaluate(
+        "new Promise(resolve => requestAnimationFrame(() => setTimeout(resolve)))"
+    )
+    return script_ms(cdp) - start
 
 
 def exact_row(page: Page, label: str) -> Locator:
@@ -69,6 +86,24 @@ def test_benchmark(page: Page, open_app, tree: str, breadth: int, depth: int):
         rerun_ms.append(page.evaluate("performance.now()") - start)
         rerun_bytes.append(sum(len(frame) for frame in frames))
 
+    # The JavaScript time of reruns, by what they change: nothing, or only how the tree
+    # looks. Each control is switched an even number of times, so it ends off.
+    cdp = page.context.new_cdp_session(page)
+    cdp.send("Performance.enable")
+    controls = {"plain": page.get_by_role("button", name="Rerun")}
+    controls["icons"] = page.get_by_text("Icons", exact=True)
+    if tree != "tree_view":
+        controls["disabled"] = page.get_by_text("Disabled", exact=True)
+
+    run = 2 + REPEATS
+    script = {}
+    for name, control in controls.items():
+        times = []
+        for _ in range(REPEATS):
+            times.append(rerun_script_ms(page, cdp, control, run))
+            run += 1
+        script[name] = statistics.median(times)
+
     # Two visible leaves, so each click changes the selection.
     leaves = [first_leaf(depth), first_leaf(depth, 1)]
     if tree == "tree_select":
@@ -87,5 +122,7 @@ def test_benchmark(page: Page, open_app, tree: str, breadth: int, depth: int):
         f"click {click_ms:6.1f} ms | toggle {toggle_ms:6.1f} ms | "
         f"rerun {statistics.median(rerun_ms):6.1f} ms | "
         f"first load {first_bytes / 1e3:6.1f} KB | "
-        f"per rerun {statistics.median(rerun_bytes) / 1e3:6.1f} KB"
+        f"per rerun {statistics.median(rerun_bytes) / 1e3:6.1f} KB\n"
+        f"{'':21} rerun script: "
+        + " | ".join(f"{name} {ms:5.1f} ms" for name, ms in script.items())
     )
