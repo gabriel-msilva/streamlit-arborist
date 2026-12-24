@@ -100,28 +100,20 @@ def tree_view(
         Height of each row in pixels.
 
     width : "stretch" or int, default "stretch"
-        The width of the element.
-        This can be one of the following:
+        The width of the tree:
 
-        - ``"stretch"`` (default): The width of the element matches the width of the
-          parent container.
-        - An integer specifying the width in pixels: The element has a fixed width.
-          If the specified width is greater than the width of the parent container,
-          the width of the element matches the width of the parent container.
+        - ``"stretch"``: The width of the parent container.
+        - An integer: The width in pixels, up to the width of the parent container.
 
     height : "auto", "content", "stretch" or int, default "auto"
-        The height of the element.
-        This can be one of the following:
+        The height of the tree.
+        It scrolls when its height doesn't fit all the visible rows.
 
         - ``"auto"``: The height of the visible rows, up to ten rows.
-        - ``"content"``: The height of the element matches the height of its content,
-          capped at 10,000 pixels.
+        - ``"content"``: The height of the visible rows, up to 10,000 pixels.
           The tree renders every row within its height, so the cap keeps large trees fast.
-        - ``"stretch"``: The height of the element expands to fill the available vertical
-          space in its parent container.
-        - An integer specifying the height in pixels: The element has a fixed height.
-
-        The tree scrolls when its height doesn't fit all the visible rows.
+        - ``"stretch"``: The height of the parent container, with at least three rows.
+        - An integer: The height in pixels, including the label, if any.
 
     indent : int, default 24
         Node indentation in pixels.
@@ -411,27 +403,20 @@ def tree_select(
         Height of each row in pixels.
 
     width : "stretch" or int, default "stretch"
-        The width of the widget.
-        This can be one of the following:
+        The width of the tree:
 
-        - ``"stretch"`` (default): The width of the element matches the width of the
-          parent container.
-        - An integer specifying the width in pixels: The element has a fixed width.
-          If the specified width is greater than the width of the parent container,
-          the width of the element matches the width of the parent container.
+        - ``"stretch"``: The width of the parent container.
+        - An integer: The width in pixels, up to the width of the parent container.
 
     height : "auto", "content", "stretch" or int, default "auto"
-        The height of the widget.
-        This can be one of the following:
+        The height of the tree.
+        It scrolls when its height doesn't fit all the visible rows.
 
         - ``"auto"``: The height of the visible rows, up to ten rows.
-        - ``"content"``: The height of the element matches the height of its content,
-          capped at 10,000 pixels.
+        - ``"content"``: The height of the visible rows, up to 10,000 pixels.
           The tree renders every row within its height, so the cap keeps large trees fast.
-        - ``"stretch"``: The height of the element expands to fill the available vertical space in its parent container.
-        - An integer specifying the height in pixels: The widget has a fixed height.
-
-        The tree scrolls when its height doesn't fit all the visible rows.
+        - ``"stretch"``: The height of the parent container, with at least three rows.
+        - An integer: The height in pixels, including the label, if any.
 
     indent : int, default 24
         Node indentation in pixels.
@@ -764,20 +749,20 @@ def tree_checkbox(
         Height of each row in pixels.
 
     width : "stretch" or int, default "stretch"
-        The width of the widget, like other Streamlit elements:
+        The width of the tree:
 
         - ``"stretch"``: The width of the parent container.
         - An integer: The width in pixels, up to the width of the parent container.
 
     height : "auto", "content", "stretch" or int, default "auto"
-        The height of the widget, like ``st.dataframe``.
-        The tree scrolls when its height doesn't fit all the visible rows.
+        The height of the tree.
+        It scrolls when its height doesn't fit all the visible rows.
 
         - ``"auto"``: The height of the visible rows, up to ten rows.
         - ``"content"``: The height of the visible rows, up to 10,000 pixels.
           The tree renders every row within its height, so the cap keeps large trees fast.
         - ``"stretch"``: The height of the parent container, with at least three rows.
-        - An integer: The height in pixels, including the label, like ``st.text_area``.
+        - An integer: The height in pixels, including the label, if any.
 
     indent : int, default 24
         Node indentation in pixels.
