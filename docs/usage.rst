@@ -26,8 +26,8 @@ Both components share almost all parameters, including appearance and search opt
 Data
 ----
 
-Like other Streamlit widgets, :py:func:`tree_select` and :py:func:`tree_checkbox` take a label
-first, shown above the tree, then the data.
+:py:func:`tree_select` and :py:func:`tree_checkbox` take a label first, shown above the tree, then
+the data.
 All other arguments are keyword-only.
 
 The label also names the tree for screen readers, so it's required even when it isn't shown.
@@ -134,7 +134,7 @@ Select a node when the tree first renders by passing its ID as ``default``:
 
     tree_select("Select a node", data, default="2.1")
 
-Like other Streamlit widgets, ``default`` only sets the starting selection.
+``default`` only sets the starting selection.
 Changing it on a later rerun doesn't change the selection of a widget with a ``key``.
 To change the selection, see :ref:`changing-the-selection`.
 
@@ -236,9 +236,9 @@ superset of what you passed in:
 
 .. note::
 
-    Like other Streamlit widgets, ``default`` only sets the starting checked nodes.
-    Passing a different list on a later rerun doesn't change the checked nodes of a
-    widget with a ``key``.
+    ``default`` only sets the starting checked nodes.
+    Passing a different list on a later rerun doesn't change the checked nodes of a widget with
+    a ``key``.
 
     When ``data`` changes, a widget with a ``key`` cascades its value again, keeping the IDs
     that are still in ``data``.
@@ -272,8 +272,8 @@ Assigning anything but a dict with a list of IDs under ``"selection"`` raises
 Callbacks
 ---------
 
-Like other Streamlit widgets, :py:func:`tree_select` and :py:func:`tree_checkbox` call
-``on_change`` when the user changes their value.
+:py:func:`tree_select` and :py:func:`tree_checkbox` call ``on_change`` when the user changes their
+value.
 Pass arguments to it with ``args`` and ``kwargs``:
 
 .. code-block:: python
@@ -293,8 +293,8 @@ Pass arguments to it with ``args`` and ``kwargs``:
 Disabled trees
 --------------
 
-Like other Streamlit widgets, ``disabled=True`` keeps the user from changing the value of
-:py:func:`tree_select` and :py:func:`tree_checkbox`.
+``disabled=True`` keeps the user from changing the value of :py:func:`tree_select` and
+:py:func:`tree_checkbox`.
 The user can still open and close nodes and see the help tooltip:
 
 .. code-block:: python
@@ -346,18 +346,16 @@ Material Symbols icons are also supported.
         }
     )
 
-Like ``st.dataframe``, the tree is as tall as its visible rows, up to ten rows, and scrolls past
-them.
+The tree is as tall as its visible rows, up to ten rows, and scrolls past them.
 Set ``height="content"`` to show all visible rows, ``height="stretch"`` to fill a container with
-a fixed height, or a height in pixels, which includes the label, like ``st.text_area``:
+a fixed height, or a height in pixels, which includes the label:
 
 .. code-block:: python
 
     with st.container(height=400):
         tree_select("Select a node", data, height="stretch")
 
-Like other Streamlit elements, ``width`` is ``"stretch"``, the width of the parent container, or a
-width in pixels.
+``width`` is ``"stretch"``, the width of the parent container, or a width in pixels.
 
 Customize sizes and padding:
 

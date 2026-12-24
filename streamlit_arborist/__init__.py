@@ -372,8 +372,7 @@ def tree_select(
     ----------
     label : str
         A short label explaining to the user what the tree is for.
-        It's shown above the tree, like the labels of other Streamlit widgets, and names the
-        tree for screen readers.
+        It's shown above the tree and names the tree for screen readers.
 
     data : list of dict
         A list of dictionaries representing the tree data.
@@ -475,7 +474,7 @@ def tree_select(
         - A key in the node data, like ``"locked"``, for the nodes with a truthy value under it.
         - A function of the node data for the nodes it returns ``True`` for.
 
-        They look like the options of Streamlit's disabled widgets.
+        They look faded.
         The user can't select them, and ``default`` can't include them.
 
     initial_open_state : dict[str, bool], optional
@@ -500,10 +499,10 @@ def tree_select(
 
     help : str, optional
         A tooltip that gets displayed next to the widget label.
-        Streamlit only displays the tooltip when ``label_visibility="visible"``.
+        It's only displayed when ``label_visibility="visible"``.
         If this is ``None`` (default), no tooltip is displayed.
 
-        The tooltip is plain text: Streamlit's Markdown isn't available to components.
+        Unlike the tooltips of Streamlit's widgets, it's plain text, without Markdown.
 
     on_change : callable, optional
         An optional callback invoked when the value of this widget changes.
@@ -516,15 +515,15 @@ def tree_select(
 
     disabled : bool, default False
         An optional boolean that disables the widget if set to ``True``.
-        Like other Streamlit widgets, the user can't change its value, but can still open and
-        close nodes and see the help tooltip, like scrolling a disabled ``st.data_editor``.
+        The user can't change its value, but can still open and close nodes and see the help
+        tooltip.
 
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
-        If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
-        which can help keep the widget aligned with other widgets.
-        If this is ``"collapsed"``, Streamlit displays no label or spacer.
+        If this is ``"hidden"``, an empty spacer is displayed instead of the label, which can
+        help keep the widget aligned with other widgets.
+        If this is ``"collapsed"``, no label or spacer is displayed.
 
     Returns
     -------
@@ -719,8 +718,7 @@ def tree_checkbox(
     ----------
     label : str
         A short label explaining to the user what the tree is for.
-        It's shown above the tree, like the labels of other Streamlit widgets, and names the
-        tree for screen readers.
+        It's shown above the tree and names the tree for screen readers.
 
     data : list of dict
         A list of dictionaries representing the tree data.
@@ -825,7 +823,7 @@ def tree_checkbox(
         - A key in the node data, like ``"locked"``, for the nodes with a truthy value under it.
         - A function of the node data for the nodes it returns ``True`` for.
 
-        They look like the options of Streamlit's disabled widgets.
+        They look faded.
         The user can't check or uncheck them, but ``default`` can check them.
         With ``cascade=True``, the descendants of a disabled node are disabled too, and checking
         or unchecking an ancestor leaves them as they are.
@@ -852,10 +850,10 @@ def tree_checkbox(
 
     help : str, optional
         A tooltip that gets displayed next to the widget label.
-        Streamlit only displays the tooltip when ``label_visibility="visible"``.
+        It's only displayed when ``label_visibility="visible"``.
         If this is ``None`` (default), no tooltip is displayed.
 
-        The tooltip is plain text: Streamlit's Markdown isn't available to components.
+        Unlike the tooltips of Streamlit's widgets, it's plain text, without Markdown.
 
     on_change : callable, optional
         An optional callback invoked when the value of this widget changes.
@@ -868,15 +866,15 @@ def tree_checkbox(
 
     disabled : bool, default False
         An optional boolean that disables the widget if set to ``True``.
-        Like other Streamlit widgets, the user can't change its value, but can still open and
-        close nodes and see the help tooltip, like scrolling a disabled ``st.data_editor``.
+        The user can't change its value, but can still open and close nodes and see the help
+        tooltip.
 
     label_visibility : {"visible", "hidden", "collapsed"}, default "visible"
         The visibility of the label.
         The default is ``"visible"``.
-        If this is ``"hidden"``, Streamlit displays an empty spacer instead of the label,
-        which can help keep the widget aligned with other widgets.
-        If this is ``"collapsed"``, Streamlit displays no label or spacer.
+        If this is ``"hidden"``, an empty spacer is displayed instead of the label, which can
+        help keep the widget aligned with other widgets.
+        If this is ``"collapsed"``, no label or spacer is displayed.
 
     Returns
     -------

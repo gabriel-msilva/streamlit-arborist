@@ -21,14 +21,13 @@ Enhancements
   select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
   Shift-click.
   They return a list of IDs.
-* Added ``disabled`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, styled like
-  Streamlit's disabled widgets.
+* Added ``disabled`` to :py:func:`tree_select` and :py:func:`tree_checkbox`.
   The user can't change the value, but can still open and close nodes.
 * Added ``disable_select`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, to disable
   selecting or checking some nodes, like react-arborist's ``disableSelect``: ``True`` for all
   nodes, a key in the node data, or a function of the node.
 * Added ``args`` and ``kwargs`` to :py:func:`tree_select` and :py:func:`tree_checkbox`, to pass
-  arguments to the ``on_change`` callback, like other Streamlit widgets.
+  arguments to the ``on_change`` callback.
 * :py:func:`tree_select` and :py:func:`tree_checkbox` show a selection assigned to
   ``st.session_state[key]["selection"]`` before they render, e.g. in a callback that changes or
   rejects the user's selection.
@@ -42,17 +41,15 @@ API changes
   The name :py:func:`tree_view` now belongs to a display-only tree, which returns ``None``.
   It has no ``on_change`` and no selection parameters, so most calls written for 0.x raise
   :py:exc:`TypeError`, but ``value = tree_view(data)`` silently gets ``None``.
-* :py:func:`tree_select` and :py:func:`tree_checkbox` take a ``label`` as their first argument,
-  like other Streamlit widgets.
+* :py:func:`tree_select` and :py:func:`tree_checkbox` take a ``label`` as their first argument.
   It's shown above the tree and names it for screen readers.
-  Hide it with ``label_visibility``, and add a tooltip next to it with ``help``, like other
-  Streamlit widgets.
+  Hide it with ``label_visibility``, and add a tooltip next to it with ``help``.
   The arguments after ``data`` are keyword-only.
 * Replaced ``select_internal_nodes`` with ``selection_mode`` in :py:func:`tree_select`:
   ``"single-leaf"`` (the default) or ``"single-node"`` instead of ``False`` or ``True``.
 * Replaced ``selection`` with ``default`` in :py:func:`tree_select`.
-  Like other Streamlit widgets, it only sets the starting selection: changing it on a later rerun
-  doesn't change the selection of a widget with a ``key``.
+  It only sets the starting selection: changing it on a later rerun doesn't change the selection
+  of a widget with a ``key``.
 * :py:func:`tree_select` returns the selected node's ID instead of its data.
 * Replaced ``checked`` with ``default`` in :py:func:`tree_checkbox`.
 * With a ``key``, ``st.session_state[key]`` holds a dict instead of the value itself.
@@ -73,11 +70,11 @@ API changes
   closes it.
 * :py:func:`tree_select` raises :py:exc:`ValueError` if ``default`` is an internal node and
   ``selection_mode`` is ``"single-leaf"``, instead of selecting it.
-* ``width`` and ``height`` take Streamlit's values instead of CSS widths and pixels, and Streamlit
-  sizes the widget like its own elements.
-  ``width`` is ``"stretch"`` (the new default) or pixels, up to the width of the parent container.
-  ``height`` is ``"auto"`` (the new default, the visible rows up to ten rows, like
-  ``st.dataframe``), ``"content"``, ``"stretch"`` or pixels, which include the label.
+* ``width`` and ``height`` take new values.
+  ``width`` is ``"stretch"`` (the new default) or pixels, up to the width of the parent container,
+  instead of a CSS width.
+  ``height`` is ``"auto"`` (the new default, the visible rows up to ten rows), ``"content"``,
+  ``"stretch"`` or pixels, which include the label.
 
 Dependencies
 ~~~~~~~~~~~~
