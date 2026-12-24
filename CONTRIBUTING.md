@@ -126,12 +126,12 @@ Results for 1.0.0 with headless Chromium on an Apple M4 Pro:
 
 | Tree            |  Nodes |  Click | Toggle | First load | Per rerun |
 | --------------- | -----: | -----: | -----: | ---------: | --------: |
-| `tree_view`     |  1,364 |      – | 2.0 ms |    68.5 KB |    0.8 KB |
-| `tree_select`   |  1,364 | 1.2 ms | 2.2 ms |    68.5 KB |    0.8 KB |
-| `tree_checkbox` |  1,364 | 1.7 ms | 1.8 ms |    68.6 KB |    0.8 KB |
-| `tree_view`     | 11,110 |      – | 4.0 ms |   489.8 KB |    0.8 KB |
-| `tree_select`   | 11,110 | 1.0 ms | 4.3 ms |   489.8 KB |    0.8 KB |
-| `tree_checkbox` | 11,110 | 2.5 ms | 4.0 ms |   489.9 KB |    0.8 KB |
+| `tree_view`     |  1,364 |      – | 1.5 ms |    68.5 KB |    0.8 KB |
+| `tree_select`   |  1,364 | 1.2 ms | 1.8 ms |    68.5 KB |    0.8 KB |
+| `tree_checkbox` |  1,364 | 0.9 ms | 1.5 ms |    68.6 KB |    0.8 KB |
+| `tree_view`     | 11,110 |      – | 2.1 ms |   489.8 KB |    0.8 KB |
+| `tree_select`   | 11,110 | 1.1 ms | 2.5 ms |   489.8 KB |    0.8 KB |
+| `tree_checkbox` | 11,110 | 1.2 ms | 2.0 ms |   489.9 KB |    0.8 KB |
 
 Clicks and toggles are the JavaScript time until the next task, before the browser paints.
 A rerun takes about 100 ms on localhost, mostly Streamlit's own work.
