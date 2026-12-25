@@ -459,6 +459,8 @@ def tree_select(
         In the ``multi-`` modes, selection works like a file explorer: click to select one node,
         Ctrl-click (Cmd-click on macOS) to add or remove a node, and Shift-click to select a range.
 
+        Space on the focused row works like a click, or like a Ctrl-click in the ``multi-`` modes.
+
     default : str or list of str, optional
         The ID of the node to select when the widget first renders, or a list of IDs in the
         ``multi-`` modes.

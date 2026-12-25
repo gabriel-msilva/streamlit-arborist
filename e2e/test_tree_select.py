@@ -298,6 +298,48 @@ def test_that_multi_leaf_internal_node_click_toggles_open(page: Page, open_app):
     expect_value(page, [])
 
 
+def test_that_space_selects_focused_internal_node_if_allowed(page: Page, open_app):
+    open_app(data=DATA, selection_mode="single-node")
+
+    row(page, "General").click()
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press(" ")
+
+    # Like a click on its row, without opening or closing it
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-selected", "true")
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-expanded", "true")
+    expect_value(page, "3")
+
+
+@pytest.mark.parametrize("selection_mode", ["single-leaf", "multi-leaf"])
+def test_that_space_on_internal_node_toggles_open_in_leaf_modes(
+    page: Page, open_app, selection_mode: str
+):
+    open_app(data=DATA, selection_mode=selection_mode)
+
+    row(page, "General").click()
+    page.keyboard.press("ArrowUp")
+    page.keyboard.press(" ")
+
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-expanded", "false")
+    expect_value(page, "c1" if selection_mode == "single-leaf" else ["c1"])
+
+
+def test_that_multi_mode_space_toggles_focused_node(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-node")
+
+    row(page, "Unread").click()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press(" ")
+
+    # Like Ctrl-click, it keeps the other selected nodes.
+    expect_value(page, ["1", "2"])
+
+    page.keyboard.press(" ")
+
+    expect_value(page, ["1"])
+
+
 def test_that_multi_mode_default_selects_nodes(page: Page, open_app):
     open_app(data=DATA, selection_mode="multi-node", default=["c2", "1"])
 

@@ -124,6 +124,7 @@ Then the user can:
 - Click the chevron to open or close a node.
 - Click the row to select it.
 - Double-click the row to select it and open/close it.
+- Press :kbd:`Space` to select the focused node.
 
 .. code-block:: python
 
@@ -136,6 +137,7 @@ like in a file explorer:
 - Click a node to select only that node.
 - :kbd:`Ctrl`-click (:kbd:`Cmd`-click on macOS) a node to add it to or remove it from the selection.
 - :kbd:`Shift`-click a node to select the range from the last selected node.
+- Press :kbd:`Space` to add the focused node to or remove it from the selection.
 
 It returns the IDs of the selected nodes, in tree order:
 

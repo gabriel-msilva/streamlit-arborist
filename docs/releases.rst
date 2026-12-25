@@ -20,6 +20,7 @@ Enhancements
 * Added the ``"multi-leaf"`` and ``"multi-node"`` selection modes to :py:func:`tree_select`, to
   select several nodes like in a file explorer: click, Ctrl-click (Cmd-click on macOS) and
   Shift-click.
+  Space adds or removes the focused node.
   They return a list of IDs.
 * Added ``disabled`` to :py:func:`tree_select` and :py:func:`tree_checkbox`.
   The user can't change the value, but can still open and close nodes.
@@ -108,6 +109,8 @@ Bug fixes
 * Fixed ``search_term`` matching nodes by any value in their data, like their ID or the keys of
   their children, instead of only by their displayed name.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
+* Fixed Space on an internal node of :py:func:`tree_select` opening or closing it when internal
+  nodes can be selected, instead of selecting it like a click.
 * Fixed clicking a checkbox of :py:func:`tree_checkbox` or an open/close chevron not focusing its
   row, so the keyboard kept acting on the row clicked before, e.g. Space toggled that row.
   Double-clicking a checkbox also checks it and opens or closes the node, like double-clicking its

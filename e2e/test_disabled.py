@@ -200,6 +200,20 @@ def test_that_disabled_node_cant_be_selected(page: Page, open_app):
 
 
 @pytest.mark.app("tree_select.py")
+def test_that_space_doesnt_select_disabled_node(page: Page, open_app):
+    open_app(data=NODES, selection_mode="multi-node", disable_select="locked")
+
+    row(page, "Free").click()
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press(" ")
+    row(page, "Other").click(modifiers=["ControlOrMeta"])
+
+    # The click's rerun shows that Space didn't add the disabled node.
+    expect(row(page, "Locked file")).to_have_attribute("aria-selected", "false")
+    expect_value(page, ["free", "other"])
+
+
+@pytest.mark.app("tree_select.py")
 def test_that_select_all_skips_disabled_nodes(page: Page, open_app):
     open_app(data=NODES, selection_mode="multi-node", disable_select="locked")
 

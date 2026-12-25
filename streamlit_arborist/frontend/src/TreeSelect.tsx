@@ -158,6 +158,25 @@ function TreeSelect({
     [icons, selectInternalNodes, isNodeDisabled],
   )
 
+  // react-arborist's Space opens or closes internal nodes and selects only leaves, replacing the
+  // selection. Like a click, select the focused node, or add or remove it like a Ctrl-click in
+  // the `multi-` modes. react-arborist handles the nodes that can't be selected.
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    const node = treeRef.current?.focusedNode
+    if (e.key !== " " || !node?.isSelectable) return
+
+    e.preventDefault()
+    e.stopPropagation()
+
+    if (!isMulti) {
+      node.select()
+    } else if (node.isSelected) {
+      node.deselect()
+    } else {
+      node.selectMulti()
+    }
+  }
+
   return (
     <div style={rootStyle}>
       <WidgetLabel
@@ -167,7 +186,8 @@ function TreeSelect({
       >
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
-      <div ref={setArea} style={areaStyle}>
+      {/* Capture Space before react-arborist. */}
+      <div ref={setArea} style={areaStyle} onKeyDownCapture={handleKeyDown}>
         <RowContext.Provider value={rowSettings}>
           <Tree
             {...treeProps}
