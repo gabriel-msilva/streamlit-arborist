@@ -1,7 +1,15 @@
 import re
 
 import pytest
-from helpers import checkbox, checkmark, expect_value, native_checkmark, row, style
+from helpers import (
+    checkbox,
+    checkmark,
+    component,
+    expect_value,
+    native_checkmark,
+    row,
+    style,
+)
 from playwright.sync_api import Locator, Page, expect
 
 pytestmark = pytest.mark.app("tree_checkbox.py")
@@ -196,6 +204,21 @@ def test_that_space_toggles_row_whose_chevron_was_clicked(page: Page, open_app):
     page.keyboard.press(" ")
 
     expect_value(page, ["1", *CHAT_ROOMS])
+
+
+def test_that_space_on_help_icon_doesnt_toggle_focused_row(page: Page, open_app):
+    open_app(data=DATA, help="Some help")
+
+    row(page, "Unread").click()
+
+    expect_value(page, ["1"])
+
+    component(page).get_by_role("button", name="Help for Tree").focus()
+    page.keyboard.press(" ")
+    row(page, "Threads").click()
+
+    # The click's rerun shows that Space didn't uncheck Unread.
+    expect_value(page, ["1", "2"])
 
 
 def test_that_internal_row_double_click_checks_and_toggles_open(page: Page, open_app):

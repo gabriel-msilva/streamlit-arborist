@@ -163,8 +163,7 @@ function TreeCheckbox({
   }
 
   return (
-    // Capture Space before react-arborist, which would also open or close internal rows.
-    <div style={rootStyle} onKeyDownCapture={handleKeyDown}>
+    <div style={rootStyle}>
       <WidgetLabel
         label={args.label}
         labelVisibility={labelVisibilityArgToEnum(args.label_visibility)}
@@ -172,7 +171,10 @@ function TreeCheckbox({
       >
         {args.help && <WidgetLabelHelpIcon content={args.help} label={args.label} />}
       </WidgetLabel>
-      <div ref={setArea} style={areaStyle}>
+      {/* Capture Space before react-arborist, which would also open or close internal rows.
+          Only on the tree: react-arborist keeps its focused node when the label's help icon
+          takes the focus. */}
+      <div ref={setArea} style={areaStyle} onKeyDownCapture={handleKeyDown}>
         <RowContext.Provider value={rowState}>
           <Tree
             {...treeProps}
