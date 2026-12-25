@@ -50,6 +50,16 @@ def test_that_content_height_fits_all_rows_and_padding(page: Page, open_app):
 
 
 @pytest.mark.parametrize((), GENERIC_APPS)
+def test_that_padding_overrides_padding_top_and_bottom(page: Page, open_app):
+    # Like react-arborist, which places the rows
+    open_app(
+        data=nodes(3), height="content", padding=10, padding_top=0, padding_bottom=0
+    )
+
+    assert height(page.get_by_role("tree")) == 3 * ROW_HEIGHT + 2 * 10
+
+
+@pytest.mark.parametrize((), GENERIC_APPS)
 def test_that_content_height_follows_opening_and_closing_nodes(page: Page, open_app):
     data = [{"id": "parent", "children": nodes(5)}]
     open_app(data=data, height="content")

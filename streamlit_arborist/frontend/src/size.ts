@@ -23,8 +23,9 @@ export function useTreeHeight(
   args: TreeArgs,
   treeRef: RefObject<TreeApi<NodeData> | undefined>,
 ) {
-  const paddingTop = args.padding_top ?? args.padding ?? 0
-  const paddingBottom = args.padding_bottom ?? args.padding ?? 0
+  // Like react-arborist, `padding` overrides the others.
+  const paddingTop = args.padding ?? args.padding_top ?? 0
+  const paddingBottom = args.padding ?? args.padding_bottom ?? 0
   const rowsHeight = (rows: number) =>
     rows * args.row_height + paddingTop + paddingBottom
 
