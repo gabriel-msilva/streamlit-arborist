@@ -66,15 +66,11 @@ def normalize_default(
     if default is None:
         return []
 
-    if is_multi:
-        if isinstance(default, str):
-            raise TypeError(
-                "In the `multi-` modes, `default` must be a list of IDs, not a string."
-            )
-
-        node_ids = list(default)
-    elif isinstance(default, str):
+    # Like `st.multiselect` and `st.pills`, one ID in the `multi-` modes too
+    if isinstance(default, str):
         node_ids = [default]
+    elif is_multi:
+        node_ids = list(default)
     else:
         raise TypeError(
             f"In the `single-` modes, `default` must be one ID, not {type(default).__name__}."

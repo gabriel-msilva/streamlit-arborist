@@ -282,7 +282,7 @@ def tree_select(
     open_by_default: bool = True,
     # Selection
     selection_mode: Literal["multi-leaf", "multi-node"],
-    default: Iterable[str] | None = None,
+    default: str | Iterable[str] | None = None,
     disable_select: bool | str | Callable[[dict], bool] = False,
     initial_open_state: dict[str, bool] | None = None,
     # Search
@@ -471,8 +471,8 @@ def tree_select(
         Space on the focused row works like a click, or like a Ctrl-click in the ``multi-`` modes.
 
     default : str or list of str, optional
-        The ID of the node to select when the widget first renders, or a list of IDs in the
-        ``multi-`` modes.
+        The ID of the node to select when the widget first renders, or a list of IDs or one ID
+        in the ``multi-`` modes.
         The nodes must be in `data`, and be leaves unless `selection_mode` is a ``-node`` mode.
         Changing it doesn't change the selection of a widget with a `key`.
         To change the selection, assign ``st.session_state[key]["selection"]`` before the
@@ -551,7 +551,7 @@ def tree_select(
         node that `disable_select` disables.
     TypeError
         If a node ID isn't a string, or a node's children aren't a list or tuple.
-        If `default` is a list in the ``single-`` modes, or a string in the ``multi-`` modes.
+        If `default` is a list in the ``single-`` modes.
         If ``st.session_state[key]`` isn't a dict with a list of IDs under ``"selection"``.
     StreamlitAPIException
         If `width`, `height`, `icons` or `label_visibility` has an invalid value.
@@ -718,7 +718,7 @@ def tree_checkbox(
     # Selection
     selection_mode: Literal["multi-node", "multi-leaf"] = "multi-node",
     cascade: bool = True,
-    default: Iterable[str] | None = None,
+    default: str | Iterable[str] | None = None,
     disable_select: bool | str | Callable[[dict], bool] = False,
     initial_open_state: dict[str, bool] | None = None,
     # Search
@@ -827,8 +827,9 @@ def tree_checkbox(
         checks a parent when all its children are checked.
         If False, each node is checked on its own.
 
-    default : list of str, optional
-        The IDs of the nodes to check when the widget first renders, which must be in `data`.
+    default : str or list of str, optional
+        The IDs of the nodes to check when the widget first renders, or one ID, which must be in
+        `data`.
         Checking an internal node checks itself *and* all children.
 
         Changing it doesn't change the checked nodes of a widget with a `key`.
@@ -917,7 +918,6 @@ def tree_checkbox(
         without `cascade`.
     TypeError
         If a node ID isn't a string, or a node's children aren't a list or tuple.
-        If `default` is a string.
         If ``st.session_state[key]`` isn't a dict with a list of IDs under ``"selection"``.
     StreamlitAPIException
         If `width`, `height`, `icons` or `label_visibility` has an invalid value.

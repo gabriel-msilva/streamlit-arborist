@@ -115,9 +115,11 @@ def test_that_tree_select_raises_on_internal_default_in_multi_leaf_mode():
         )
 
 
-def test_that_tree_select_raises_on_single_default_in_multi_mode():
-    with pytest.raises(TypeError, match="list of IDs"):
-        tree_select("Tree", [{"id": "1"}], selection_mode="multi-node", default="1")
+def test_that_tree_select_takes_one_id_as_default_in_multi_mode(mount):
+    # Like `st.multiselect` and `st.pills`
+    data = [{"id": "1"}, {"id": "2"}]
+
+    assert tree_select("Tree", data, selection_mode="multi-node", default="1") == ["1"]
 
 
 def test_that_tree_select_raises_on_list_default_in_single_mode():
@@ -130,9 +132,8 @@ def test_that_tree_checkbox_raises_on_invalid_selection_mode():
         tree_checkbox("Tree", [{"id": "1"}], selection_mode="single-leaf")  # ty: ignore[invalid-argument-type]
 
 
-def test_that_tree_checkbox_raises_on_string_default():
-    with pytest.raises(TypeError, match="list of IDs"):
-        tree_checkbox("Tree", [{"id": "1"}], default="1")
+def test_that_tree_checkbox_takes_one_id_as_default(mount):
+    assert tree_checkbox("Tree", [{"id": "1"}, {"id": "2"}], default="1") == ["1"]
 
 
 def test_that_tree_checkbox_raises_on_internal_default_without_cascade_in_multi_leaf():
