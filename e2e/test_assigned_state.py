@@ -93,3 +93,20 @@ def test_that_tree_checkbox_keeps_checked_nodes_when_data_changes(page: Page, op
     expect(checkbox(page, "general")).to_be_checked()
     expect(checkbox(page, "chats")).to_have_js_property("indeterminate", True)
     expect_value(page, ["general"])
+
+
+def test_that_tree_checkbox_updates_indeterminate_nodes_when_data_changes(
+    page: Page, open_app
+):
+    open_app(tree="tree_checkbox")
+
+    checkbox(page, "general").click()
+
+    expect(checkbox(page, "chats")).to_have_js_property("indeterminate", True)
+
+    # The checked nodes stay the same, but their parent changes.
+    page.get_by_text("Move General").click()
+
+    expect(checkbox(page, "people")).to_have_js_property("indeterminate", True)
+    expect(checkbox(page, "chats")).to_have_js_property("indeterminate", False)
+    expect_value(page, ["general"])

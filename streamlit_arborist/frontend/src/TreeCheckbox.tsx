@@ -95,6 +95,19 @@ function TreeCheckbox({
     setIndeterminate(new Set(argsIndeterminate))
   })
 
+  // New `data` can move checked nodes to other parents without changing them, so also show
+  // Python's indeterminate nodes when it sends the checked nodes shown.
+  useEffect(() => {
+    if (!arraysEqual(argsChecked, currentRef.current)) return
+
+    setIndeterminate((shown) =>
+      shown.size === argsIndeterminate.length &&
+      argsIndeterminate.every((id) => shown.has(id))
+        ? shown
+        : new Set(argsIndeterminate),
+    )
+  }, [argsChecked, argsIndeterminate, currentRef])
+
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
     args,

@@ -7,19 +7,15 @@ from streamlit_arborist import tree_checkbox, tree_select
 # The tree to render, from `open_app(tree=...)`.
 tree = json.loads(st.query_params.get("kwargs", "{}"))["tree"]
 
+chats = [{"id": "general", "name": "General"}, {"id": "random", "name": "Random"}]
 people = [{"id": "alice", "name": "Alice"}]
 if st.toggle("More people"):
     people.append({"id": "bob", "name": "Bob"})
+if st.toggle("Move General"):
+    people.append(chats.pop(0))
 
 data = [
-    {
-        "id": "chats",
-        "name": "Chats",
-        "children": [
-            {"id": "general", "name": "General"},
-            {"id": "random", "name": "Random"},
-        ],
-    },
+    {"id": "chats", "name": "Chats", "children": chats},
     {"id": "people", "name": "People", "children": people},
 ]
 
