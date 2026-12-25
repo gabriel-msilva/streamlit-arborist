@@ -144,6 +144,31 @@ def test_that_tree_checkbox_raises_on_internal_default_without_cascade_in_multi_
         )
 
 
+@pytest.mark.parametrize(
+    "widget, default",
+    [
+        pytest.param(partial(tree_select, "Tree"), "unknown", id="tree_select"),
+        pytest.param(
+            partial(tree_select, "Tree", selection_mode="multi-leaf"),
+            ["1", "unknown"],
+            id="tree_select-multi",
+        ),
+        pytest.param(
+            partial(tree_checkbox, "Tree"), ["1", "unknown"], id="tree_checkbox"
+        ),
+        pytest.param(
+            partial(tree_checkbox, "Tree", cascade=False),
+            ["1", "unknown"],
+            id="tree_checkbox-no-cascade",
+        ),
+    ],
+)
+def test_that_widgets_raise_on_unknown_default(mount, widget, default):
+    # Like `st.multiselect` and `st.pills`
+    with pytest.raises(ValueError, match="Selection 'unknown' is not in `data`"):
+        widget([{"id": "1"}], default=default)
+
+
 @pytest.mark.parametrize("component", [tree_select, tree_checkbox])
 def test_that_components_raise_on_invalid_label_visibility(component):
     with pytest.raises(StreamlitAPIException, match="Unsupported label_visibility"):

@@ -71,6 +71,8 @@ API changes
   closes it.
 * :py:func:`tree_select` raises :py:exc:`ValueError` if ``default`` is an internal node and
   ``selection_mode`` is ``"single-leaf"``, instead of selecting it.
+* :py:func:`tree_select` and :py:func:`tree_checkbox` raise :py:exc:`ValueError` if ``default`` has
+  an ID that isn't in ``data``, instead of ignoring it.
 * ``width`` and ``height`` take new values.
   ``width`` is ``"stretch"`` (the new default) or pixels, up to the width of the parent container,
   instead of a CSS width.

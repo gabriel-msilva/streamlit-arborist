@@ -58,7 +58,11 @@ def validate_selection_mode(selection_mode: str, valid: tuple[str, ...]) -> None
         )
 
 
-def normalize_default(default: str | Iterable[str] | None, is_multi: bool) -> list[str]:
+def normalize_default(
+    default: str | Iterable[str] | None,
+    is_multi: bool,
+    nodes_by_id: dict[str, dict],
+) -> list[str]:
     if default is None:
         return []
 
@@ -68,14 +72,20 @@ def normalize_default(default: str | Iterable[str] | None, is_multi: bool) -> li
                 "In the `multi-` modes, `default` must be a list of IDs, not a string."
             )
 
-        return list(default)
-
-    if not isinstance(default, str):
+        node_ids = list(default)
+    elif isinstance(default, str):
+        node_ids = [default]
+    else:
         raise TypeError(
             f"In the `single-` modes, `default` must be one ID, not {type(default).__name__}."
         )
 
-    return [default]
+    # Like `st.multiselect` and `st.pills`
+    for node_id in node_ids:
+        if node_id not in nodes_by_id:
+            raise ValueError(f"Selection {node_id!r} is not in `data`.")
+
+    return node_ids
 
 
 def validate_selection(

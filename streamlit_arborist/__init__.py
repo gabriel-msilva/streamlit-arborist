@@ -160,6 +160,15 @@ def tree_view(
         Two trees with the same data need different keys, even if one is in the sidebar or
         they're in different forms.
 
+    Raises
+    ------
+    ValueError
+        If a node has no ID, an empty ID, or the same ID as another node.
+    TypeError
+        If a node ID isn't a string, or a node's children aren't a list or tuple.
+    StreamlitAPIException
+        If `width`, `height` or `icons` has an invalid value.
+
     Examples
     --------
     >>> from streamlit_arborist import tree_view
@@ -464,7 +473,7 @@ def tree_select(
     default : str or list of str, optional
         The ID of the node to select when the widget first renders, or a list of IDs in the
         ``multi-`` modes.
-        The nodes must be leaves, unless `selection_mode` is a ``-node`` mode.
+        The nodes must be in `data`, and be leaves unless `selection_mode` is a ``-node`` mode.
         Changing it doesn't change the selection of a widget with a `key`.
         To change the selection, assign ``st.session_state[key]["selection"]`` before the
         widget renders, e.g. in a callback.
@@ -533,6 +542,20 @@ def tree_select(
         In the ``single-`` modes, the ID of the selected node, or `None` if no node is selected.
         In the ``multi-`` modes, the IDs of the selected nodes, in tree order.
 
+    Raises
+    ------
+    ValueError
+        If a node has no ID, an empty ID, or the same ID as another node.
+        If `selection_mode` isn't one of its values.
+        If `default` has an ID that isn't in `data`, an internal node in a ``-leaf`` mode, or a
+        node that `disable_select` disables.
+    TypeError
+        If a node ID isn't a string, or a node's children aren't a list or tuple.
+        If `default` is a list in the ``single-`` modes, or a string in the ``multi-`` modes.
+        If ``st.session_state[key]`` isn't a dict with a list of IDs under ``"selection"``.
+    StreamlitAPIException
+        If `width`, `height`, `icons` or `label_visibility` has an invalid value.
+
     Examples
     --------
     The data should be a list of dictionaries, where each dictionary represents a node
@@ -581,7 +604,7 @@ def tree_select(
         data, disable_select, id_accessor, children_accessor, include_descendants=False
     )
 
-    default_ids = normalize_default(default, is_multi)
+    default_ids = normalize_default(default, is_multi, nodes_by_id)
     for node_id in default_ids:
         validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
 
@@ -589,7 +612,7 @@ def tree_select(
         if node_id in unselectable_ids:
             raise ValueError(f"Selection {node_id!r} is disabled by `disable_select`.")
 
-    # In tree order, like the frontend sends them, and without IDs not in `data`.
+    # In tree order, like the frontend sends them.
     default_ids = [node_id for node_id in nodes_by_id if node_id in set(default_ids)]
     unselectable = [node_id for node_id in nodes_by_id if node_id in unselectable_ids]
 
@@ -805,7 +828,7 @@ def tree_checkbox(
         If False, each node is checked on its own.
 
     default : list of str, optional
-        The IDs of the nodes to check when the widget first renders.
+        The IDs of the nodes to check when the widget first renders, which must be in `data`.
         Checking an internal node checks itself *and* all children.
 
         Changing it doesn't change the checked nodes of a widget with a `key`.
@@ -885,6 +908,20 @@ def tree_checkbox(
         or only leaf nodes in ``"multi-leaf"``.
         Indeterminate nodes are omitted.
 
+    Raises
+    ------
+    ValueError
+        If a node has no ID, an empty ID, or the same ID as another node.
+        If `selection_mode` isn't one of its values.
+        If `default` has an ID that isn't in `data`, or an internal node in ``"multi-leaf"``
+        without `cascade`.
+    TypeError
+        If a node ID isn't a string, or a node's children aren't a list or tuple.
+        If `default` is a string.
+        If ``st.session_state[key]`` isn't a dict with a list of IDs under ``"selection"``.
+    StreamlitAPIException
+        If `width`, `height`, `icons` or `label_visibility` has an invalid value.
+
     Examples
     --------
     >>> from streamlit_arborist import tree_checkbox
@@ -921,7 +958,7 @@ def tree_checkbox(
         include_descendants=cascade,
     )
 
-    default_ids = normalize_default(default, is_multi=True)
+    default_ids = normalize_default(default, is_multi=True, nodes_by_id=nodes_by_id)
 
     # Without cascading, internal nodes have no checkbox in `multi-leaf`.
     if not cascade:
