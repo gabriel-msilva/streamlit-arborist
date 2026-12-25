@@ -95,6 +95,8 @@ Bug fixes
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` showing empty labels for nodes without a
   ``name`` when ``id_accessor`` isn't ``"id"``.
 * Fixed :py:func:`tree_select` returning ``None`` on the first run when ``default`` is set.
+* Fixed :py:func:`tree_select` dropping the selected nodes that aren't visible from its value, like
+  a ``default`` inside a closed node, or nodes hidden by ``search_term``.
 * Fixed :py:func:`tree_checkbox` returning ``default`` as passed on the first run, without the
   cascaded IDs.
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.

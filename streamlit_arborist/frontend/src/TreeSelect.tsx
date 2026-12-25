@@ -116,26 +116,25 @@ function TreeSelect({
   // react-arborist sets its own selection while it mounts, before the selection is applied.
   const readyRef = useRef(false)
 
-  const handleSelect = useCallback(
-    (nodes: NodeApi<NodeData>[]) => {
-      const tree = treeRef.current
-      if (!readyRef.current || !tree) return
+  // react-arborist passes only the selected nodes that are visible, so read all the selected
+  // IDs, including those in closed nodes or hidden by the search.
+  const handleSelect = useCallback(() => {
+    const tree = treeRef.current
+    if (!readyRef.current || !tree) return
 
-      const value = inTreeOrder(new Set(nodes.map((node) => node.id)), tree.root)
-      if (arraysEqual(value, currentRef.current)) return
+    const value = inTreeOrder(tree.selectedIds, tree.root)
+    if (arraysEqual(value, currentRef.current)) return
 
-      // Some react-arborist actions don't check `disableSelect`, like a click below the
-      // rows, which deselects all nodes, so put the selection back.
-      if (latestRef.current.disabled) {
-        setSelection(currentRef.current)
-        return
-      }
+    // Some react-arborist actions don't check `disableSelect`, like a click below the
+    // rows, which deselects all nodes, so put the selection back.
+    if (latestRef.current.disabled) {
+      setSelection(currentRef.current)
+      return
+    }
 
-      record(value)
-      latestRef.current.setStateValue("selection", value)
-    },
-    [currentRef, record, setSelection],
-  )
+    record(value)
+    latestRef.current.setStateValue("selection", value)
+  }, [currentRef, record, setSelection])
 
   useEffect(() => {
     readyRef.current = true

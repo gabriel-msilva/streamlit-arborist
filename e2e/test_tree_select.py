@@ -314,3 +314,30 @@ def test_that_multi_mode_loading_doesnt_rerun_app(page: Page, open_app):
     # The click is the second run, after the first one that loaded the app.
     expect_value(page, ["1", "2"])
     expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
+
+
+# Hide "General" (c1) in Chat Rooms, while Unread and Threads stay visible.
+HIDE_GENERAL = [
+    pytest.param({"open_by_default": False}, id="closed"),
+    pytest.param({"initial_open_state": {"3": False}}, id="initial_open_state"),
+    pytest.param({"search_term": "ead"}, id="search_term"),
+]
+
+
+@pytest.mark.parametrize("hide", HIDE_GENERAL)
+def test_that_selection_keeps_hidden_nodes(page: Page, open_app, hide: dict):
+    open_app(data=DATA, selection_mode="multi-leaf", default=["1", "c1"], **hide)
+
+    row(page, "Threads").click(modifiers=["ControlOrMeta"])
+
+    # The click is the second run, after the first one that loaded the app.
+    expect_value(page, ["1", "2", "c1"])
+    expect(page.get_by_text("Runs: 2", exact=True)).to_be_visible()
+
+
+def test_that_disabled_tree_shows_hidden_default(page: Page, open_app):
+    open_app(data=DATA, default="c1", open_by_default=False, disabled=True)
+
+    # Like the selection of an enabled tree, its parent opens to show it.
+    expect(row(page, "General")).to_have_attribute("aria-selected", "true")
+    expect_value(page, "c1")
