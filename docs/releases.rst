@@ -110,6 +110,8 @@ Bug fixes
   or they're in different forms.
 * Fixed ``search_term`` matching nodes by any value in their data, like their ID or the keys of
   their children, instead of only by their displayed name.
+* Fixed ``icons`` taking ``"spinner"`` and showing it as text.
+  It raises an error, like other invalid icons.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
 * Fixed Space on an internal node of :py:func:`tree_select` opening or closing it when internal
   nodes can be selected, instead of selecting it like a click.

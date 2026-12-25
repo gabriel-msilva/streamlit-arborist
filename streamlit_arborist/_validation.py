@@ -1,6 +1,7 @@
 import reprlib
 from collections.abc import Iterable
 
+from streamlit.errors import StreamlitAPIException
 from streamlit.string_util import validate_icon_or_emoji
 
 
@@ -107,6 +108,14 @@ def normalize_icons(icons: dict) -> dict:
 
     for key in ("open", "closed", "leaf"):
         value = icons.get(key) or None  # `None` over empty string
+
+        # Streamlit also takes "spinner" for the icon of some elements, like `st.info`.
+        if value == "spinner":
+            raise StreamlitAPIException(
+                f'The value "{value}" is not a valid icon for `{key}`.'
+                " Use an emoji or a Material Symbols icon."
+            )
+
         result[key] = validate_icon_or_emoji(value)
 
     return result

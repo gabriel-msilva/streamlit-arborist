@@ -201,3 +201,11 @@ def test_that_trees_raise_on_invalid_width(tree, width):
 def test_that_trees_raise_on_invalid_height(tree, height):
     with pytest.raises(StreamlitInvalidHeightError):
         tree([{"id": "1"}], height=height)
+
+
+@pytest.mark.parametrize("tree", TREES)
+@pytest.mark.parametrize("icon", ["spinner", "not an icon"])
+def test_that_trees_raise_on_invalid_icon(mount, tree, icon: str):
+    # Streamlit's icons also take "spinner", which the trees would show as text.
+    with pytest.raises(StreamlitAPIException, match=f'"{icon}"'):
+        tree([{"id": "1"}], icons={"leaf": icon})
