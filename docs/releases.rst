@@ -112,6 +112,10 @@ Bug fixes
   row, so the keyboard kept acting on the row clicked before, e.g. Space toggled that row.
   Double-clicking a checkbox also checks it and opens or closes the node, like double-clicking its
   row, instead of leaving it unchanged.
+* Fixed checking a node of :py:func:`tree_checkbox` also checking the disabled nodes two or more
+  levels below it.
+* Fixed clicking a parent of disabled nodes in :py:func:`tree_checkbox` always checking its other
+  children, so it couldn't uncheck them, and drawing its indeterminate mark on an unchecked box.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
 * Fixed :py:func:`tree_checkbox`'s checkboxes looking different from ``st.checkbox``.

@@ -4,6 +4,7 @@ import React, {
   useCallback,
   useContext,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -123,7 +124,11 @@ function TreeCheckbox({
 
       const nextChecked = new Set(checked)
       const nextIndeterminate = new Set(indeterminate)
-      const willCheck = !checked.has(node.id)
+
+      // With disabled descendants, a parent stays indeterminate after checking it.
+      const willCheck = cascade
+        ? !enabledLeavesChecked(node, checked, unselectableIds)
+        : !checked.has(node.id)
 
       if (cascade) {
         cascadeDown(node, willCheck, nextChecked, nextIndeterminate, unselectableIds)
@@ -195,15 +200,15 @@ function cascadeDown(
   indeterminate: Set<string>,
   unselectableIds: Set<string>,
 ) {
-  const enabledChildren = (node.children ?? []).filter(
-    (child) => !unselectableIds.has(child.id),
-  )
-  for (const child of enabledChildren) {
-    cascadeDown(child, willCheck, checked, indeterminate, unselectableIds)
+  const children = node.children ?? []
+  for (const child of children) {
+    if (!unselectableIds.has(child.id)) {
+      cascadeDown(child, willCheck, checked, indeterminate, unselectableIds)
+    }
   }
 
-  // With disabled children, the node follows them instead.
-  if (enabledChildren.length < (node.children?.length ?? 0)) {
+  // Internal nodes follow their children, which disabled ones may leave unchanged.
+  if (children.length > 0) {
     updateFromChildren(node, checked, indeterminate)
   } else if (willCheck) {
     checked.add(node.id)
@@ -222,6 +227,23 @@ function cascadeUp(
   for (let parent = node.parent; parent && !parent.isRoot; parent = parent.parent) {
     updateFromChildren(parent, checked, indeterminate)
   }
+}
+
+// Whether all the leaves that checking the node reaches are checked: the leaves under it, except
+// those under disabled nodes. Empty internal nodes count as leaves.
+function enabledLeavesChecked(
+  node: NodeApi<NodeData>,
+  checked: Set<string>,
+  unselectableIds: Set<string>,
+): boolean {
+  const children = node.children ?? []
+  if (children.length === 0) return checked.has(node.id)
+
+  return children.every(
+    (child) =>
+      unselectableIds.has(child.id) ||
+      enabledLeavesChecked(child, checked, unselectableIds),
+  )
 }
 
 // Checked if all children are, indeterminate if some are.
@@ -317,12 +339,14 @@ function CheckboxCell({
   indeterminate: boolean
   disabled: boolean
 }) {
+  // On every render, since a click clears the input's `indeterminate` even when the row doesn't
+  // change it.
   const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (ref.current) {
       ref.current.indeterminate = indeterminate
     }
-  }, [indeterminate, checked])
+  })
 
   return (
     <span className={styles.checkboxWrapper}>

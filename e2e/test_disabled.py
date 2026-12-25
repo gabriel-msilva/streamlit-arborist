@@ -300,6 +300,61 @@ def test_that_checking_parent_skips_disabled_subtree(page: Page, open_app):
 
 
 @pytest.mark.app("tree_checkbox.py")
+@pytest.mark.parametrize(
+    "data, node_id",
+    [
+        pytest.param(NODES, "parent", id="parent"),
+        pytest.param(
+            [{"id": "top", "name": "Top", "children": [NODES[2]]}],
+            "top",
+            id="grandparent",
+        ),
+    ],
+)
+def test_that_clicking_parent_again_unchecks_enabled_descendants(
+    page: Page, open_app, data: list[dict], node_id: str
+):
+    # The disabled subtree keeps the parent indeterminate.
+    open_app(data=data, disable_select="locked")
+
+    checkbox(page, node_id).click()
+
+    expect_value(page, ["other"])
+
+    checkbox(page, node_id).click()
+
+    expect(checkbox(page, "other")).not_to_be_checked()
+    expect(checkbox(page, node_id)).to_have_js_property("indeterminate", False)
+    expect_value(page, [])
+
+
+@pytest.mark.app("tree_checkbox.py")
+def test_that_parent_of_disabled_children_stays_indeterminate_when_clicked(
+    page: Page, open_app
+):
+    open_app(
+        data=[
+            {
+                "id": "parent",
+                "name": "Parent",
+                "children": [
+                    {"id": "a", "name": "A", "locked": True},
+                    {"id": "b", "name": "B", "locked": True},
+                ],
+            }
+        ],
+        default=["a"],
+        disable_select="locked",
+    )
+
+    checkbox(page, "parent").click()
+
+    expect(checkbox(page, "parent")).to_have_js_property("indeterminate", True)
+    expect(checkbox(page, "parent")).not_to_be_checked()
+    expect_value(page, ["a"])
+
+
+@pytest.mark.app("tree_checkbox.py")
 def test_that_unchecking_parent_keeps_disabled_subtree_checked(page: Page, open_app):
     open_app(data=NODES, default=["parent"], disable_select="locked")
 
