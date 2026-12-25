@@ -254,12 +254,9 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
   const isIndeterminate = rowState.indeterminate.has(node.id)
   const onToggle = rowState.toggleNode
 
+  // Clicks on the checkbox reach the row too, so react-arborist focuses the row on any click
+  // and Space toggles it.
   const handleRowClick = (e: React.MouseEvent) => {
-    // Click toggles the check (cascade for internals). We DON'T stop propagation here:
-    // let `react-arborist` handle row focus so Space can target it from the keyboard handler.
-    // The chevron and checkbox each have their own handlers with `stopPropagation()` to
-    // avoid double-firing.
-    //
     // `e.detail` is the click count for this gesture:
     //   1 = single,
     //   2 = the 2nd click of a double-click.
@@ -298,7 +295,6 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
           checked={isChecked}
           indeterminate={isIndeterminate}
           disabled={disabled}
-          onToggle={() => onToggle(node)}
         />
       ) : (
         // Keeps labels aligned with the rows that have a checkbox.
@@ -315,13 +311,11 @@ function CheckboxCell({
   checked,
   indeterminate,
   disabled,
-  onToggle,
 }: {
   nodeId: string
   checked: boolean
   indeterminate: boolean
   disabled: boolean
-  onToggle: () => void
 }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
@@ -339,8 +333,8 @@ function CheckboxCell({
         data-node-id={nodeId}
         checked={checked}
         disabled={disabled}
-        onChange={onToggle}
-        onClick={(e) => e.stopPropagation()}
+        // The row's click toggles it.
+        readOnly
         tabIndex={-1}
         aria-label={`Toggle ${nodeId}`}
       />

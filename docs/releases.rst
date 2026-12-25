@@ -108,6 +108,10 @@ Bug fixes
 * Fixed ``search_term`` matching nodes by any value in their data, like their ID or the keys of
   their children, instead of only by their displayed name.
 * Fixed Space on an internal row of :py:func:`tree_checkbox` also opening or closing it.
+* Fixed clicking a checkbox of :py:func:`tree_checkbox` or an open/close chevron not focusing its
+  row, so the keyboard kept acting on the row clicked before, e.g. Space toggled that row.
+  Double-clicking a checkbox also checks it and opens or closes the node, like double-clicking its
+  row, instead of leaving it unchanged.
 * Fixed the hover color of :py:func:`tree_checkbox`'s open/close chevron not following the app
   theme, e.g. in dark mode.
 * Fixed :py:func:`tree_checkbox`'s checkboxes looking different from ``st.checkbox``.

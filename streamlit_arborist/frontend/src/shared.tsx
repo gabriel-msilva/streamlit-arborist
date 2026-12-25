@@ -143,8 +143,10 @@ export function Chevron({ node }: { node: NodeApi<NodeData> }) {
   return (
     <span
       className={styles.chevron}
+      // Without selecting the node, unlike a click on its row, but moving the focus there.
       onClick={(e) => {
         e.stopPropagation()
+        node.focus()
         node.toggle()
       }}
       role="button"

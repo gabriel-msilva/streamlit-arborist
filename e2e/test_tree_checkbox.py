@@ -163,6 +163,41 @@ def test_that_space_on_internal_row_only_toggles_check(page: Page, open_app):
     expect_value(page, [])
 
 
+def test_that_space_toggles_row_whose_checkbox_was_clicked(page: Page, open_app):
+    open_app(data=DATA)
+
+    row(page, "Unread").click()
+    checkbox(page, "2").click()
+
+    expect_value(page, ["1", "2"])
+
+    page.keyboard.press(" ")
+
+    expect_value(page, ["1"])
+
+    # Also when its row is already focused
+    checkbox(page, "2").click()
+
+    expect_value(page, ["1", "2"])
+
+    page.keyboard.press(" ")
+
+    expect_value(page, ["1"])
+
+
+def test_that_space_toggles_row_whose_chevron_was_clicked(page: Page, open_app):
+    open_app(data=DATA)
+
+    row(page, "Unread").click()
+    row(page, "Chat Rooms").get_by_role("button").click()
+
+    expect(row(page, "Chat Rooms")).to_have_attribute("aria-expanded", "false")
+
+    page.keyboard.press(" ")
+
+    expect_value(page, ["1", *CHAT_ROOMS])
+
+
 def test_that_internal_row_double_click_checks_and_toggles_open(page: Page, open_app):
     open_app(data=DATA)
     direct_messages = row(page, "Direct Messages")
@@ -183,6 +218,16 @@ def test_that_leaf_row_double_click_checks_once(page: Page, open_app):
 
     expect(checkbox(page, "2")).to_be_checked()
     expect_value(page, ["2"])
+
+
+def test_that_checkbox_double_click_works_like_row_double_click(page: Page, open_app):
+    open_app(data=DATA)
+
+    checkbox(page, "4").dblclick()
+
+    expect(checkbox(page, "4")).to_be_checked()
+    expect(row(page, "Direct Messages")).to_have_attribute("aria-expanded", "false")
+    expect_value(page, ["4", "d1", "d2", "d3"])
 
 
 def test_that_chevron_click_only_toggles_open(page: Page, open_app):
