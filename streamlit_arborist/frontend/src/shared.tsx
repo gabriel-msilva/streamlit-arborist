@@ -209,7 +209,7 @@ export function renderIcon(node: NodeApi<NodeData>, icons: Icons) {
     icon = node.isOpen ? icons.open : icons.closed
   }
 
-  const materialMatch = icon?.match(/^:material\/(.+):$/)
+  const materialMatch = icon.match(/^:material\/(.+):$/)
   if (materialMatch) {
     return (
       <span className={`material-symbols-rounded ${styles.icon}`}>
