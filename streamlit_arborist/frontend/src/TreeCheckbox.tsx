@@ -295,20 +295,14 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
   // Clicks on the checkbox reach the row too, so react-arborist focuses the row on any click
   // and Space toggles it.
   const handleRowClick = (e: React.MouseEvent) => {
-    // `e.detail` is the click count for this gesture:
-    //   1 = single,
-    //   2 = the 2nd click of a double-click.
-    // Skipping `detail === 2` means the toggle from click 1 stands and the
-    // double-click handler can add open/close on top of it.
-    // (net effect: double-click toggles check AND open/close)
-    if (e.detail === 2) return
-
-    // Without a checkbox, clicking the row opens or closes the node.
-    if (hasCheckbox) {
-      onToggle(node)
-    } else {
+    // Without a checkbox, each click opens or closes the node, like in `tree_view`.
+    if (!hasCheckbox) {
       node.toggle()
+      return
     }
+
+    // A double-click checks the node once, with its first click, and opens or closes it.
+    if (e.detail !== 2) onToggle(node)
   }
 
   const handleRowDoubleClick = (e: React.MouseEvent) => {

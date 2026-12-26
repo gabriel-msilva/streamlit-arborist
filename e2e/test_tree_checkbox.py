@@ -439,6 +439,16 @@ def test_that_multi_leaf_without_cascade_has_no_internal_checkboxes(
     expect_value(page, [])
 
 
+def test_that_row_without_checkbox_opens_or_closes_on_each_click(page: Page, open_app):
+    # Like the rows of `tree_view`, so a double-click closes and opens it again
+    open_app(data=DATA, selection_mode="multi-leaf", cascade=False)
+    chat_rooms = row(page, "Chat Rooms")
+
+    chat_rooms.dblclick()
+
+    expect(chat_rooms).to_have_attribute("aria-expanded", "true")
+
+
 CHECKBOX_STYLE = [
     "background-color",
     "border-color",
