@@ -10,9 +10,10 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 │   ├── __init__.py      # Python API
 │   └── frontend/src/    # React components
 ├── demo/                # Demo app
-├── tests/               # Unit tests
-├── e2e/                 # End-to-end tests
-│   └── apps/            # Streamlit apps the end-to-end tests open
+├── tests/
+│   ├── unit/            # Unit tests
+│   └── e2e/             # End-to-end tests
+│       └── apps/        # Streamlit apps the end-to-end tests open
 └── docs/                # Sphinx documentation and release notes
 ```
 
@@ -37,13 +38,13 @@ Read [CONTRIBUTING.md](./CONTRIBUTING.md) first.
 
 - Prefer the [headless test run](./CONTRIBUTING.md#testing) to `mise run tests`.
 - Run `mise run frontend:build` after frontend changes, or the tests use stale assets.
-- Test Python logic, like validation and cascading, with unit tests in [tests/](./tests/).
+- Test Python logic, like validation and cascading, with unit tests in [tests/unit/](./tests/unit/).
 - In end-to-end tests, pass the component's arguments to `open_app()`,
-  like [test_tree_select.py](./e2e/test_tree_select.py).
-  Add a small app to `e2e/apps/` only for scenarios that rerun the app,
-  like [test_tree_select_data.py](./e2e/test_tree_select_data.py).
+  like [test_tree_select.py](./tests/e2e/test_tree_select.py).
+  Add a small app to `tests/e2e/apps/` only for scenarios that rerun the app,
+  like [test_tree_select_data.py](./tests/e2e/test_tree_select_data.py).
   See [Writing end-to-end tests](./CONTRIBUTING.md#writing-end-to-end-tests).
-- Locate elements with [helpers.py](./e2e/helpers.py), by label or text, never by position.
+- Locate elements with [helpers.py](./tests/e2e/helpers.py), by label or text, never by position.
 - Wait with `expect()`, never with `wait_for_timeout()` or `time.sleep()`.
 - Large trees must stay fast: run the [benchmark](./CONTRIBUTING.md#benchmarking) before and after
   changing what Python sends on each run or the props of react-arborist's `Tree`.

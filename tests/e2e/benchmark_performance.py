@@ -3,7 +3,7 @@ Time clicks and reruns of large trees.
 
 Not collected with the tests, since timings vary by machine. Run it with:
 
-    uv run pytest e2e/benchmark_performance.py -s
+    uv run pytest tests/e2e/benchmark_performance.py -s
 """
 
 import re

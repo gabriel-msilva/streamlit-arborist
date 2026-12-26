@@ -51,13 +51,13 @@ directory exists when it starts.
 
 ## Testing
 
-Unit tests in [tests/](./tests/) cover the Python logic without a browser:
+Unit tests in [tests/unit/](./tests/unit/) cover the Python logic without a browser:
 
 ```sh
-uv run pytest tests
+uv run pytest tests/unit
 ```
 
-End-to-end tests in [e2e/](./e2e/) use `pytest` and Playwright.
+End-to-end tests in [tests/e2e/](./tests/e2e/) use `pytest` and Playwright.
 They use the built frontend assets, so keep `mise run frontend` running, and run all tests with:
 
 ```sh
@@ -76,14 +76,15 @@ uv run pytest --browser firefox --browser chromium
 
 ### Writing end-to-end tests
 
-Each test module opens a Streamlit app from [e2e/apps/](./e2e/apps/), named by the `app` marker.
+Each test module opens a Streamlit app from [e2e/apps/](./tests/e2e/apps/), named by the `app` marker.
 The `open_app` fixture starts the app's server once per session and opens it in the browser.
 Servers use a pinned light theme, so colors don't change with Streamlit's defaults.
 Test the dark theme with `pytest.mark.app("tree_select.py", theme="dark")`.
 
-The [tree_view.py](./e2e/apps/tree_view.py), [tree_select.py](./e2e/apps/tree_select.py) and
-[tree_checkbox.py](./e2e/apps/tree_checkbox.py) apps pass the arguments of `open_app()` to their
-component and show its value as `Value: ...`, so each test states its inputs:
+The [tree_view.py](./tests/e2e/apps/tree_view.py),
+[tree_select.py](./tests/e2e/apps/tree_select.py) and
+[tree_checkbox.py](./tests/e2e/apps/tree_checkbox.py) apps pass the arguments of `open_app()` to
+their component and show its value as `Value: ...`, so each test states its inputs:
 
 ```python
 pytestmark = pytest.mark.app("tree_select.py")
@@ -97,10 +98,10 @@ def test_that_returns_selected_id(page: Page, open_app):
     expect_value(page, "1")
 ```
 
-For scenarios that rerun the app, like changing `data`, add a small app to `e2e/apps/`.
+For scenarios that rerun the app, like changing `data`, add a small app to `tests/e2e/apps/`.
 Show its values in captions like `Value: ...`, so tests can find them with `expect_value()`.
 
-[helpers.py](./e2e/helpers.py) locates rows by label and values by text, never by position.
+[helpers.py](./tests/e2e/helpers.py) locates rows by label and values by text, never by position.
 The [demo app](./demo/streamlit_app.py) only has a smoke test, so changing its layout doesn't break
 tests.
 
@@ -108,15 +109,16 @@ tests.
 
 Staying fast with large trees is what sets streamlit-arborist apart
 ([#5](https://github.com/gabriel-msilva/streamlit-arborist/issues/5)).
-[test_performance.py](./e2e/test_performance.py) checks that a rerun doesn't send an unchanged tree
-again: Streamlit sends a cached reference instead of messages of 10 KB or more that didn't change.
+[test_performance.py](./tests/e2e/test_performance.py) checks that a rerun doesn't send an unchanged
+tree again: Streamlit sends a cached reference instead of messages of 10 KB or more that didn't
+change.
 
-[benchmark_performance.py](./e2e/benchmark_performance.py) times clicks, toggles and reruns of
+[benchmark_performance.py](./tests/e2e/benchmark_performance.py) times clicks, toggles and reruns of
 trees with 1,364 and 11,110 nodes, and measures how much each rerun sends.
 It isn't collected with the tests, since timings vary by machine:
 
 ```sh
-uv run pytest e2e/benchmark_performance.py -s
+uv run pytest tests/e2e/benchmark_performance.py -s
 ```
 
 Run it before and after changing what Python sends on each run or the props of react-arborist's

@@ -66,10 +66,10 @@ versionfile-sdist = "streamlit_arborist/_version.py"
 versionfile-wheel = "streamlit_arborist/_version.py"
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "e2e"]
+testpaths = ["tests"]
 addopts = "-vv --strict-markers"
 markers = [
-  "app(path, theme='light'): Streamlit app for `open_app` to open, relative to `e2e/apps/`",
+  "app(path, theme='light'): Streamlit app for `open_app` to open, relative to `tests/e2e/apps/`",
 ]
 
 [tool.ruff]
