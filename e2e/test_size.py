@@ -1,5 +1,5 @@
 import pytest
-from helpers import GENERIC_APPS, component
+from helpers import GENERIC_APPS, chevron, component
 from playwright.sync_api import Locator, Page, expect
 
 ROW_HEIGHT = 24
@@ -67,7 +67,7 @@ def test_that_content_height_follows_opening_and_closing_nodes(page: Page, open_
 
     assert height(tree) == 6 * ROW_HEIGHT
 
-    tree.get_by_role("treeitem", name="parent").get_by_role("button").click()
+    chevron(page, "parent").click()
 
     expect(tree.get_by_role("treeitem")).to_have_count(1)
     assert height(tree) == ROW_HEIGHT

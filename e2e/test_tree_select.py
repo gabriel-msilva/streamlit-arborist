@@ -1,7 +1,7 @@
 import re
 
 import pytest
-from helpers import component, expect_value, row
+from helpers import chevron, component, expect_value, row
 from playwright.sync_api import Page, expect
 
 pytestmark = pytest.mark.app("tree_select.py")
@@ -91,7 +91,7 @@ def test_that_chevron_toggles_internal_node(page: Page, open_app):
     open_app(data=DATA)
     chat_rooms = row(page, "Chat Rooms")
 
-    chat_rooms.get_by_role("button").click()
+    chevron(page, "Chat Rooms").click()
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "false")
     expect_value(page, None)
@@ -102,7 +102,7 @@ def test_that_internal_node_chevron_toggles_and_row_selects(page: Page, open_app
     open_app(data=DATA, selection_mode="single-node")
     chat_rooms = row(page, "Chat Rooms")
 
-    chat_rooms.get_by_role("button").click()
+    chevron(page, "Chat Rooms").click()
 
     # The chevron opens and closes without selecting
     expect(chat_rooms).to_have_attribute("aria-expanded", "false")

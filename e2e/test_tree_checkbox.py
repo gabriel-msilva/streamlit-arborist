@@ -4,6 +4,7 @@ import pytest
 from helpers import (
     checkbox,
     checkmark,
+    chevron,
     component,
     expect_value,
     native_checkmark,
@@ -133,7 +134,9 @@ def test_that_rows_are_named_once(page: Page, open_app):
 def test_that_rows_without_checkbox_are_named_by_their_text(page: Page, open_app):
     open_app(data=DATA, selection_mode="multi-leaf", cascade=False)
 
-    expect(component(page).get_by_role("treeitem", name="Chat Rooms")).to_be_visible()
+    expect(
+        component(page).get_by_role("treeitem", name="Chat Rooms", exact=True)
+    ).to_be_visible()
 
 
 def test_that_leaf_row_click_toggles_check(page: Page, open_app):
@@ -221,7 +224,7 @@ def test_that_space_toggles_row_whose_chevron_was_clicked(page: Page, open_app):
     open_app(data=DATA)
 
     row(page, "Unread").click()
-    row(page, "Chat Rooms").get_by_role("button").click()
+    chevron(page, "Chat Rooms").click()
 
     expect(row(page, "Chat Rooms")).to_have_attribute("aria-expanded", "false")
 
@@ -280,26 +283,26 @@ def test_that_checkbox_double_click_works_like_row_double_click(page: Page, open
 def test_that_chevron_click_only_toggles_open(page: Page, open_app):
     open_app(data=DATA)
     chat_rooms = row(page, "Chat Rooms")
-    chevron = chat_rooms.get_by_role("button")
+    toggle = chevron(page, "Chat Rooms")
 
-    chevron.click()
+    toggle.click()
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "false")
     expect(checkbox(page, "3")).not_to_be_checked()
     expect_value(page, [])
 
-    chevron.click()
+    toggle.click()
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "true")
 
 
 def test_that_hovered_chevron_is_highlighted(page: Page, open_app):
     open_app(data=DATA)
-    chevron = row(page, "Chat Rooms").get_by_role("button")
+    toggle = chevron(page, "Chat Rooms")
 
-    chevron.hover()
+    toggle.hover()
 
-    expect(chevron).to_have_css("background-color", COLORS["selected"])
+    expect(toggle).to_have_css("background-color", COLORS["selected"])
 
 
 def test_that_hovered_row_is_highlighted(page: Page, open_app):
@@ -324,8 +327,8 @@ def test_that_clicked_row_is_highlighted(page: Page, open_app):
 
 def test_that_chevron_turns_when_open(page: Page, open_app):
     open_app(data=DATA, initial_open_state={"4": False})
-    open_chevron = row(page, "Chat Rooms").get_by_role("button").locator("span")
-    closed_chevron = row(page, "Direct Messages").get_by_role("button").locator("span")
+    open_chevron = chevron(page, "Chat Rooms").locator("span")
+    closed_chevron = chevron(page, "Direct Messages").locator("span")
 
     expect(open_chevron).to_have_css("transform", re.compile(r"^matrix"))
     expect(closed_chevron).to_have_css("transform", "none")
@@ -334,11 +337,11 @@ def test_that_chevron_turns_when_open(page: Page, open_app):
 @pytest.mark.app("tree_checkbox.py", theme="dark")
 def test_that_chevron_highlight_follows_dark_theme(page: Page, open_app):
     open_app(data=DATA)
-    chevron = row(page, "Chat Rooms").get_by_role("button")
+    toggle = chevron(page, "Chat Rooms")
 
-    chevron.hover()
+    toggle.hover()
 
-    expect(chevron).to_have_css("background-color", DARK_COLORS["selected"])
+    expect(toggle).to_have_css("background-color", DARK_COLORS["selected"])
 
 
 @pytest.mark.app("two_components.py")

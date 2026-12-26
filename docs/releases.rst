@@ -74,8 +74,8 @@ Bug fixes
 * Fixed :kbd:`Space` on internal nodes: :py:func:`tree_checkbox` also opened or closed them,
   and :py:func:`tree_select` didn't select them when internal nodes can be selected.
   After a click on a checkbox, :kbd:`Space` acted on the row clicked before.
-* Fixed screen readers announcing :py:func:`tree_checkbox`'s checkboxes by node ID instead
-  of label.
+* Fixed screen readers reading the icons, "Collapse" or "Expand", and the node IDs of
+  :py:func:`tree_checkbox`'s checkboxes in the rows, instead of only their labels.
 * Fixed :py:func:`tree_checkbox`'s checkboxes looking different from ``st.checkbox()``,
   and the hover color of its chevrons in dark themes.
 

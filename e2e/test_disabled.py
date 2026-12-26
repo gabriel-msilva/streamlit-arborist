@@ -2,6 +2,7 @@ import pytest
 from helpers import (
     checkbox,
     checkmark,
+    chevron,
     component,
     expect_value,
     native_checkmark,
@@ -106,7 +107,7 @@ def test_that_disabled_tree_still_opens_and_closes(page: Page, open_app):
 
     # Opening and closing nodes doesn't change the value, like scrolling a disabled
     # `st.data_editor`.
-    chat_rooms.get_by_role("button").click()
+    chevron(page, "Chat Rooms").click()
 
     expect(chat_rooms).to_have_attribute("aria-expanded", "false")
 

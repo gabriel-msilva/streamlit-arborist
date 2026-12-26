@@ -26,6 +26,11 @@ def row(page: Page, label: str) -> Locator:
     return component(page).get_by_role("treeitem", name=label)
 
 
+def chevron(page: Page, label: str) -> Locator:
+    # Screen readers skip it, so find it by the Material icon that it shows as text.
+    return row(page, label).get_by_text("chevron_forward", exact=True).locator("..")
+
+
 def checkbox(page: Page, node_id: str) -> Locator:
     return component(page).locator(f'input[data-node-id="{node_id}"]')
 

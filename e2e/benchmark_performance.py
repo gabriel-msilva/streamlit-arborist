@@ -115,7 +115,9 @@ def test_benchmark(page: Page, open_app, tree: str, breadth: int, depth: int):
     else:
         click_ms = float("nan")
 
-    toggle_ms = median_click_ms(exact_row(page, "Node 0").get_by_role("button"))
+    toggle_ms = median_click_ms(
+        exact_row(page, "Node 0").get_by_text("chevron_forward", exact=True)
+    )
 
     print(
         f"\n{tree:14} {node_count(breadth, depth):>6} nodes | "

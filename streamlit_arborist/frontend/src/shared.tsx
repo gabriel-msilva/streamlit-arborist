@@ -152,6 +152,8 @@ export function Chevron({ node }: { node: NodeApi<NodeData> }) {
     return <span className={styles.chevronSpacer} aria-hidden="true" />
   }
 
+  // Only for the mouse, like the arrows in react-arborist's demos: screen readers hear whether
+  // the row is open, and the arrow keys open and close it.
   return (
     <span
       className={styles.chevron}
@@ -161,8 +163,7 @@ export function Chevron({ node }: { node: NodeApi<NodeData> }) {
         node.focus()
         node.toggle()
       }}
-      role="button"
-      aria-label={node.isOpen ? "Collapse" : "Expand"}
+      aria-hidden="true"
     >
       <span className="material-symbols-rounded">chevron_forward</span>
     </span>
@@ -209,14 +210,20 @@ export function renderIcon(node: NodeApi<NodeData>, icons: Icons) {
     icon = node.isOpen ? icons.open : icons.closed
   }
 
+  // Hidden from screen readers, which would read a Material icon by its name, like Streamlit's
+  // emoji icons.
   const materialMatch = icon.match(/^:material\/(.+):$/)
   if (materialMatch) {
     return (
-      <span className={`material-symbols-rounded ${styles.icon}`}>
+      <span className={`material-symbols-rounded ${styles.icon}`} aria-hidden="true">
         {materialMatch[1]}
       </span>
     )
   }
 
-  return <span className={styles.icon}>{icon}</span>
+  return (
+    <span className={styles.icon} aria-hidden="true">
+      {icon}
+    </span>
+  )
 }
