@@ -127,22 +127,12 @@ function TreeCheckbox({
   const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
     useTreeHeight(args, treeRef)
 
-  // Python sends the current state, so only send changes from it to avoid reruns.
-  useEffect(() => {
-    const root = treeRef.current?.root
-    if (!root) return
-
-    const checkedIds = inTreeOrder(checked, root)
-    if (arraysEqual(checkedIds, currentRef.current)) return
-
-    record(checkedIds)
-
-    // In `multi-leaf`, checked internal nodes are shown but not part of the value.
-    setStateValue(
-      "selection",
-      inTreeOrder(checked, root, (node) => !leavesOnly || node.isLeaf),
-    )
-  }, [checked, leavesOnly, setStateValue, currentRef, record])
+  // Streamlit passes a new `setStateValue` whenever the arguments change, so read it from a
+  // ref, or the rows would render again on every rerun.
+  const setStateValueRef = useRef(setStateValue)
+  useLayoutEffect(() => {
+    setStateValueRef.current = setStateValue
+  })
 
   const toggleNode = useCallback(
     (node: NodeApi<NodeData>) => {
@@ -172,10 +162,32 @@ function TreeCheckbox({
         nextChecked.delete(node.id)
       }
 
+      // Python sends the current state, so only send changes from it to avoid reruns.
+      const root = node.tree.root
+      const checkedIds = inTreeOrder(nextChecked, root)
+      if (arraysEqual(checkedIds, currentRef.current)) return
+
       setChecked(nextChecked)
       setIndeterminate(nextIndeterminate)
+      record(checkedIds)
+
+      // In `multi-leaf`, checked internal nodes are shown but not part of the value.
+      setStateValueRef.current(
+        "selection",
+        inTreeOrder(nextChecked, root, (n) => !leavesOnly || n.isLeaf),
+      )
     },
-    [checked, indeterminate, cascade, isNodeDisabled, unselectableIds, leaflessIds],
+    [
+      checked,
+      indeterminate,
+      cascade,
+      leavesOnly,
+      isNodeDisabled,
+      unselectableIds,
+      leaflessIds,
+      currentRef,
+      record,
+    ],
   )
 
   const rowState = useMemo(
