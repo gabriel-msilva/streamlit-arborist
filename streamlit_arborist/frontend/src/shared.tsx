@@ -110,6 +110,9 @@ export function useSyncedState(
     applyRef.current = apply
   })
 
+  // React renders the new arguments from Streamlit synchronously, and then runs this effect in
+  // the same task, so the browser never paints them with the old state. That depends on how
+  // Streamlit calls the renderer: if a frame ever shows the old state, use `useLayoutEffect`.
   useEffect(() => {
     const pending = pendingRef.current
     const index = pending.findIndex((sent) => arraysEqual(sent, state))
