@@ -4,6 +4,9 @@ import streamlit as st
 
 from streamlit_arborist import tree_checkbox, tree_select
 
+st.session_state.setdefault("runs", 0)
+st.session_state.runs += 1
+
 # The tree to render, from `open_app(tree=...)`.
 tree = json.loads(st.query_params.get("kwargs", "{}"))["tree"]
 
@@ -48,3 +51,4 @@ else:
     value = tree_checkbox("Tree", data, key="tree", on_change=on_change, args=([],))
 
 st.caption(f"Value: {value!r}")
+st.caption(f"Runs: {st.session_state.runs}")

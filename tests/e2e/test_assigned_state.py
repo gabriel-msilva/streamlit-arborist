@@ -110,3 +110,19 @@ def test_that_tree_checkbox_updates_indeterminate_nodes_when_data_changes(
     expect(checkbox(page, "people")).to_have_js_property("indeterminate", True)
     expect(checkbox(page, "chats")).to_have_js_property("indeterminate", False)
     expect_value(page, ["general"])
+
+
+@pytest.mark.parametrize("tree", ["tree_select", "tree_checkbox"])
+def test_that_assigned_selection_doesnt_rerun_app(page: Page, open_app, tree: str):
+    # The tree doesn't send back the selection that the app assigned (#13).
+    open_app(tree=tree)
+
+    page.get_by_role("button", name="Pick General").click()
+
+    expect_value(page, ["general"])
+
+    page.get_by_role("button", name="Clear").click()
+
+    # The clicks are the second and third runs, after the first one that loaded the app.
+    expect_value(page, [])
+    expect(page.get_by_text("Runs: 3", exact=True)).to_be_visible()
