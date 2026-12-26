@@ -34,6 +34,8 @@ Enhancements
   rejects the user's selection.
 * Added ``selection_mode`` and ``cascade`` to :py:func:`tree_checkbox`.
   ``"multi-leaf"`` returns only checked leaves, and ``cascade=False`` checks each node on its own.
+* The trees show "empty" when they have no node to show, like when ``data`` is empty or
+  ``search_term`` matches no node.
 
 API changes
 ~~~~~~~~~~~

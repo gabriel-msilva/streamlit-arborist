@@ -63,11 +63,15 @@ export function useTreeHeight(
     return () => observer.disconnect()
   }, [fillsElement, area])
 
+  // Without rows, like an empty `st.table`, the tree keeps a row for its empty message.
+  const isEmpty = visibleRows === 0
+  const shownRows = Math.max(visibleRows, 1)
+
   let height: number
   if (args.height === "auto") {
-    height = rowsHeight(Math.min(visibleRows, AUTO_MAX_ROWS))
+    height = rowsHeight(Math.min(shownRows, AUTO_MAX_ROWS))
   } else if (args.height === "content") {
-    height = Math.min(rowsHeight(visibleRows), CONTENT_MAX_HEIGHT)
+    height = Math.min(rowsHeight(shownRows), CONTENT_MAX_HEIGHT)
   } else if (args.height === "stretch") {
     height = Math.max(areaHeight, rowsHeight(STRETCH_MIN_ROWS))
   } else {
@@ -79,12 +83,22 @@ export function useTreeHeight(
     : undefined
 
   // Without a parent of fixed height, `"stretch"` keeps its minimum height.
-  const areaStyle: CSSProperties | undefined = fillsElement
+  // The empty message is placed over the tree.
+  const areaStyle: CSSProperties = fillsElement
     ? {
+        position: "relative",
         flex: "1 1 0",
         minHeight: args.height === "stretch" ? rowsHeight(STRETCH_MIN_ROWS) : 0,
       }
-    : undefined
+    : { position: "relative" }
 
-  return { height, handleToggle, rootStyle, setArea, areaStyle }
+  return {
+    height,
+    handleToggle,
+    rootStyle,
+    setArea,
+    areaStyle,
+    isEmpty,
+    emptyHeight: rowsHeight(1),
+  }
 }

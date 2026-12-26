@@ -15,6 +15,7 @@ import { CheckboxArgs, Icons, NodeData } from "./args"
 import {
   arraysEqual,
   Chevron,
+  EmptyMessage,
   ComponentProps,
   inTreeOrder,
   NO_ICONS,
@@ -109,10 +110,8 @@ function TreeCheckbox({
   }, [argsChecked, argsIndeterminate, currentRef])
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
-  const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
-    args,
-    treeRef,
-  )
+  const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
+    useTreeHeight(args, treeRef)
 
   // Python sends the current state, so only send changes from it to avoid reruns.
   useEffect(() => {
@@ -201,6 +200,7 @@ function TreeCheckbox({
             {NodeRow}
           </Tree>
         </RowContext.Provider>
+        {isEmpty && <EmptyMessage height={emptyHeight} />}
       </div>
     </div>
   )

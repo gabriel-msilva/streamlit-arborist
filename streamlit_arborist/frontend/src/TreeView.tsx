@@ -5,6 +5,7 @@ import { NodeApi, NodeRendererProps, Tree, TreeApi } from "react-arborist"
 import { Icons, NodeData, ViewArgs } from "./args"
 import {
   Chevron,
+  EmptyMessage,
   ComponentProps,
   NO_ICONS,
   nodeLabel,
@@ -26,10 +27,8 @@ function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
   const treeProps = useSharedTreeProps(args)
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
-  const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
-    args,
-    treeRef,
-  )
+  const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
+    useTreeHeight(args, treeRef)
 
   // react-arborist activates a node on click.
   const handleActivate = useCallback((node: NodeApi<NodeData>) => {
@@ -52,6 +51,7 @@ function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
             {NodeRow}
           </Tree>
         </IconsContext.Provider>
+        {isEmpty && <EmptyMessage height={emptyHeight} />}
       </div>
     </div>
   )

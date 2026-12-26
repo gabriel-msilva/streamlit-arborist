@@ -109,6 +109,21 @@
   margin-right: 0.25rem;
 }
 
+/* Like the empty cell of `st.table`, in Streamlit's `gray70`, which doesn't follow the theme.
+   It lets clicks through to the tree. */
+.empty {
+  align-items: center;
+  color: #808495;
+  display: flex;
+  font-style: italic;
+  justify-content: center;
+  left: 0;
+  pointer-events: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+}
+
 .label {
   flex: 1;
   min-width: 0;

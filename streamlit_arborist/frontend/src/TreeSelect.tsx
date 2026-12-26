@@ -15,6 +15,7 @@ import { Icons, NodeData, SelectArgs } from "./args"
 import {
   arraysEqual,
   Chevron,
+  EmptyMessage,
   ComponentProps,
   inTreeOrder,
   NO_ICONS,
@@ -97,10 +98,8 @@ function TreeSelect({
   )
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
-  const { height, handleToggle, rootStyle, setArea, areaStyle } = useTreeHeight(
-    args,
-    treeRef,
-  )
+  const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
+    useTreeHeight(args, treeRef)
 
   const setSelection = useCallback((ids: string[]) => {
     const last = ids.at(-1) ?? null
@@ -205,6 +204,7 @@ function TreeSelect({
             {NodeRow}
           </Tree>
         </RowContext.Provider>
+        {isEmpty && <EmptyMessage height={emptyHeight} />}
       </div>
     </div>
   )

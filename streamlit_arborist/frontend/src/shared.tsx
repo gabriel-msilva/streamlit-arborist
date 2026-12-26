@@ -134,6 +134,15 @@ export function useSyncedState(
   return { currentRef, record }
 }
 
+// Like an empty `st.table`, over the tree's first row, when no row is shown.
+export function EmptyMessage({ height }: { height: number }) {
+  return (
+    <div className={styles.empty} style={{ height }}>
+      empty
+    </div>
+  )
+}
+
 // Opens or closes internal nodes, and keeps leaf labels aligned with a spacer.
 export function Chevron({ node }: { node: NodeApi<NodeData> }) {
   if (!node.isInternal) {
