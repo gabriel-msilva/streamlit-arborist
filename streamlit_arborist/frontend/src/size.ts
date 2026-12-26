@@ -21,6 +21,7 @@ const CONTENT_MAX_HEIGHT = 10_000
 // react-arborist only renders the rows in view, so it needs the tree's height in pixels.
 export function useTreeHeight(
   args: TreeArgs,
+  data: NodeData[],
   treeRef: RefObject<TreeApi<NodeData> | undefined>,
 ) {
   // Like react-arborist, `padding` overrides the others.
@@ -30,21 +31,15 @@ export function useTreeHeight(
     rows * args.row_height + paddingTop + paddingBottom
 
   // Opening and closing nodes, searching and new data change the visible rows, so count
-  // them after those renders. react-arborist only reports opening and closing.
+  // them after those renders. react-arborist only reports opening and closing, and reads
+  // `initialOpenState` only when it mounts.
   const [visibleRows, setVisibleRows] = useState(0)
   const [toggleCount, setToggleCount] = useState(0)
   const handleToggle = useCallback(() => setToggleCount((count) => count + 1), [])
 
   useLayoutEffect(() => {
     setVisibleRows(treeRef.current?.visibleNodes.length ?? 0)
-  }, [
-    treeRef,
-    toggleCount,
-    args.data,
-    args.search_term,
-    args.open_by_default,
-    args.initial_open_state,
-  ])
+  }, [treeRef, toggleCount, data, args.search_term, args.open_by_default])
 
   // With `"stretch"` and pixels, Streamlit sizes the element, and the tree fills it under the
   // label.

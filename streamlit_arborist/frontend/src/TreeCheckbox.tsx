@@ -125,7 +125,7 @@ function TreeCheckbox({
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
-    useTreeHeight(args, treeRef)
+    useTreeHeight(args, data, treeRef)
 
   // Streamlit passes a new `setStateValue` whenever the arguments change, so read it from a
   // ref, or the rows would render again on every rerun.

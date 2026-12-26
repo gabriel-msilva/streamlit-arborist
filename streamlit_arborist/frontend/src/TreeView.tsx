@@ -28,7 +28,7 @@ function TreeView({ args }: ComponentProps<ViewArgs>): React.ReactElement {
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
-    useTreeHeight(args, treeRef)
+    useTreeHeight(args, data, treeRef)
 
   // react-arborist activates a node on click.
   const handleActivate = useCallback((node: NodeApi<NodeData>) => {

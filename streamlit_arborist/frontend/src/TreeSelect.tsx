@@ -99,7 +99,7 @@ function TreeSelect({
 
   const treeRef = useRef<TreeApi<NodeData> | undefined>(undefined)
   const { height, handleToggle, rootStyle, setArea, areaStyle, isEmpty, emptyHeight } =
-    useTreeHeight(args, treeRef)
+    useTreeHeight(args, data, treeRef)
 
   const setSelection = useCallback((ids: string[]) => {
     const last = ids.at(-1) ?? null
