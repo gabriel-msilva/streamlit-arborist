@@ -290,6 +290,7 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
   const isChecked = rowState.checked.has(node.id)
   const isIndeterminate = rowState.indeterminate.has(node.id)
   const onToggle = rowState.toggleNode
+  const label = nodeLabel(node)
 
   // Clicks on the checkbox reach the row too, so react-arborist focuses the row on any click
   // and Space toggles it.
@@ -329,6 +330,7 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
       {hasCheckbox ? (
         <CheckboxCell
           nodeId={node.id}
+          label={label}
           checked={isChecked}
           indeterminate={isIndeterminate}
           disabled={disabled}
@@ -338,18 +340,23 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
         <span className={styles.checkboxWrapper} aria-hidden="true" />
       )}
       {renderIcon(node, rowState.icons)}
-      {nodeLabel(node)}
+      {/* A checkbox names its row for screen readers. */}
+      <span className={styles.label} aria-hidden={hasCheckbox}>
+        {label}
+      </span>
     </div>
   )
 }
 
 function CheckboxCell({
   nodeId,
+  label,
   checked,
   indeterminate,
   disabled,
 }: {
   nodeId: string
+  label: string
   checked: boolean
   indeterminate: boolean
   disabled: boolean
@@ -375,7 +382,8 @@ function CheckboxCell({
         // The row's click toggles it.
         readOnly
         tabIndex={-1}
-        aria-label={`Toggle ${nodeId}`}
+        // Like the label of a native checkbox
+        aria-label={label}
       />
       {(checked || indeterminate) && (
         <svg

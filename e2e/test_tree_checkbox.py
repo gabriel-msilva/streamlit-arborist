@@ -112,6 +112,30 @@ def test_that_unchecking_all_children_unchecks_parent(page: Page, open_app):
     expect_value(page, [])
 
 
+def test_that_checkboxes_are_named_after_their_row(page: Page, open_app):
+    # The label that the row shows, or the ID without a name
+    open_app(data=[{"id": "1", "name": "Unread"}, {"id": "2"}])
+    tree = component(page)
+
+    expect(tree.get_by_role("checkbox", name="Unread", exact=True)).to_be_visible()
+    expect(tree.get_by_role("checkbox", name="2", exact=True)).to_be_visible()
+
+
+def test_that_rows_are_named_once(page: Page, open_app):
+    # Through the checkbox, without the row's text
+    open_app(data=DATA)
+
+    expect(
+        component(page).get_by_role("treeitem", name="Unread", exact=True)
+    ).to_be_visible()
+
+
+def test_that_rows_without_checkbox_are_named_by_their_text(page: Page, open_app):
+    open_app(data=DATA, selection_mode="multi-leaf", cascade=False)
+
+    expect(component(page).get_by_role("treeitem", name="Chat Rooms")).to_be_visible()
+
+
 def test_that_leaf_row_click_toggles_check(page: Page, open_app):
     open_app(data=DATA)
     unread = row(page, "Unread")
