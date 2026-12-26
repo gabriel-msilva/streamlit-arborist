@@ -10,12 +10,16 @@ run = [
   "npm --prefix streamlit_arborist/frontend run build",
 ]
 
+# Streamlit finds the frontend assets only if they exist when the server starts.
 [tasks.backend]
 description = "Run the Streamlit backend"
+depends = ["frontend:build"]
 run = "uv run streamlit run demo/streamlit_app.py"
 
+# Also after the build, so the two don't write the assets at the same time.
 [tasks.frontend]
 description = "Rebuild the frontend assets on changes"
+depends = ["frontend:build"]
 dir = "streamlit_arborist/frontend"
 run = "npm run dev"
 
