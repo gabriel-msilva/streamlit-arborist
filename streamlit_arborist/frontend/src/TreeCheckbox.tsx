@@ -76,10 +76,24 @@ function TreeCheckbox({
     [disabled, unselectableIds],
   )
 
-  // Without cascading, checking an internal node in `multi-leaf` would select nothing.
+  // In `multi-leaf`, checking an internal node without leaves below it would select nothing,
+  // so cascading ignores it.
+  const idAccessor = args.id_accessor
+  const childrenAccessor = args.children_accessor
+  const leaflessIds = useMemo(
+    () =>
+      leavesOnly && cascade
+        ? findLeaflessIds(data, idAccessor, childrenAccessor)
+        : new Set<string>(),
+    [leavesOnly, cascade, data, idAccessor, childrenAccessor],
+  )
+
+  // Checking an internal node in `multi-leaf` would select nothing without cascading, or
+  // without leaves below it.
   const hasCheckbox = useCallback(
-    (node: NodeApi<NodeData>) => !(leavesOnly && !cascade && node.isInternal),
-    [leavesOnly, cascade],
+    (node: NodeApi<NodeData>) =>
+      !(leavesOnly && node.isInternal && (!cascade || leaflessIds.has(node.id))),
+    [leavesOnly, cascade, leaflessIds],
   )
 
   // Python sends the nodes that the current selection checks, cascaded and in tree order,
@@ -139,12 +153,19 @@ function TreeCheckbox({
 
       // With disabled descendants, a parent stays indeterminate after checking it.
       const willCheck = cascade
-        ? !enabledLeavesChecked(node, checked, unselectableIds)
+        ? !enabledLeavesChecked(node, checked, unselectableIds, leaflessIds)
         : !checked.has(node.id)
 
       if (cascade) {
-        cascadeDown(node, willCheck, nextChecked, nextIndeterminate, unselectableIds)
-        cascadeUp(node, nextChecked, nextIndeterminate)
+        cascadeDown(
+          node,
+          willCheck,
+          nextChecked,
+          nextIndeterminate,
+          unselectableIds,
+          leaflessIds,
+        )
+        cascadeUp(node, nextChecked, nextIndeterminate, leaflessIds)
       } else if (willCheck) {
         nextChecked.add(node.id)
       } else {
@@ -154,7 +175,7 @@ function TreeCheckbox({
       setChecked(nextChecked)
       setIndeterminate(nextIndeterminate)
     },
-    [checked, indeterminate, cascade, isNodeDisabled, unselectableIds],
+    [checked, indeterminate, cascade, isNodeDisabled, unselectableIds, leaflessIds],
   )
 
   const rowState = useMemo(
@@ -206,6 +227,28 @@ function TreeCheckbox({
   )
 }
 
+// The internal nodes without leaves below them, like empty ones.
+function findLeaflessIds(
+  data: NodeData[],
+  idAccessor: string,
+  childrenAccessor: string,
+): Set<string> {
+  const result = new Set<string>()
+
+  const visit = (node: NodeData): boolean => {
+    const children = node[childrenAccessor]
+    if (!Array.isArray(children)) return true
+
+    // Not `some()`, which would skip the children after the first one with leaves.
+    const hasLeaves = children.map(visit).includes(true)
+    if (!hasLeaves) result.add(node[idAccessor] as string)
+    return hasLeaves
+  }
+
+  data.forEach(visit)
+  return result
+}
+
 // react-arborist builds `children` for collapsed and filtered-out nodes too.
 // Like react-checkbox-tree, disabled nodes keep their state.
 function cascadeDown(
@@ -214,17 +257,25 @@ function cascadeDown(
   checked: Set<string>,
   indeterminate: Set<string>,
   unselectableIds: Set<string>,
+  leaflessIds: Set<string>,
 ) {
   const children = node.children ?? []
   for (const child of children) {
-    if (!unselectableIds.has(child.id)) {
-      cascadeDown(child, willCheck, checked, indeterminate, unselectableIds)
+    if (!unselectableIds.has(child.id) && !leaflessIds.has(child.id)) {
+      cascadeDown(
+        child,
+        willCheck,
+        checked,
+        indeterminate,
+        unselectableIds,
+        leaflessIds,
+      )
     }
   }
 
   // Internal nodes follow their children, which disabled ones may leave unchanged.
   if (children.length > 0) {
-    updateFromChildren(node, checked, indeterminate)
+    updateFromChildren(node, checked, indeterminate, leaflessIds)
   } else if (willCheck) {
     checked.add(node.id)
     indeterminate.delete(node.id)
@@ -238,18 +289,20 @@ function cascadeUp(
   node: NodeApi<NodeData>,
   checked: Set<string>,
   indeterminate: Set<string>,
+  leaflessIds: Set<string>,
 ) {
   for (let parent = node.parent; parent && !parent.isRoot; parent = parent.parent) {
-    updateFromChildren(parent, checked, indeterminate)
+    updateFromChildren(parent, checked, indeterminate, leaflessIds)
   }
 }
 
 // Whether all the leaves that checking the node reaches are checked: the leaves under it, except
-// those under disabled nodes. Empty internal nodes count as leaves.
+// those under disabled nodes. Empty internal nodes count as leaves, except in `multi-leaf`.
 function enabledLeavesChecked(
   node: NodeApi<NodeData>,
   checked: Set<string>,
   unselectableIds: Set<string>,
+  leaflessIds: Set<string>,
 ): boolean {
   const children = node.children ?? []
   if (children.length === 0) return checked.has(node.id)
@@ -257,17 +310,20 @@ function enabledLeavesChecked(
   return children.every(
     (child) =>
       unselectableIds.has(child.id) ||
-      enabledLeavesChecked(child, checked, unselectableIds),
+      leaflessIds.has(child.id) ||
+      enabledLeavesChecked(child, checked, unselectableIds, leaflessIds),
   )
 }
 
-// Checked if all children are, indeterminate if some are.
+// Checked if all children are, indeterminate if some are, ignoring the children without leaves
+// below them in `multi-leaf`.
 function updateFromChildren(
   node: NodeApi<NodeData>,
   checked: Set<string>,
   indeterminate: Set<string>,
+  leaflessIds: Set<string>,
 ) {
-  const children = node.children ?? []
+  const children = (node.children ?? []).filter((child) => !leaflessIds.has(child.id))
   const allChecked = children.every((child) => checked.has(child.id))
   const anyChecked = children.some(
     (child) => checked.has(child.id) || indeterminate.has(child.id),

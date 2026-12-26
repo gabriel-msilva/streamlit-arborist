@@ -1,3 +1,4 @@
+from streamlit_arborist import tree_checkbox
 from streamlit_arborist._cascade import cascade_checked, find_indeterminate
 
 DATA = [
@@ -79,3 +80,52 @@ def test_that_checked_nodes_arent_indeterminate():
 def test_that_nothing_is_indeterminate_without_checked_nodes():
     assert indeterminate([]) == set()
     assert indeterminate(["leaf"]) == set()
+
+
+# A parent with internal nodes that have no leaves below them
+WITH_EMPTY = [
+    {
+        "id": "parent",
+        "children": [
+            {"id": "leaf"},
+            {"id": "empty", "children": []},
+            {"id": "folder", "children": [{"id": "inner", "children": []}]},
+        ],
+    },
+]
+
+
+def cascade_leaves(checked: list[str]) -> set[str]:
+    return cascade_checked(
+        WITH_EMPTY,
+        checked,
+        id_accessor="id",
+        children_accessor="children",
+        leaves_only=True,
+    )
+
+
+def test_that_leaves_only_checks_parent_when_its_leaves_are_checked():
+    # Checking the others would select no leaf.
+    assert cascade_leaves(["leaf"]) == {"parent", "leaf"}
+
+
+def test_that_leaves_only_never_checks_internal_nodes_without_leaves():
+    assert cascade_leaves(["parent"]) == {"parent", "leaf"}
+    assert cascade_leaves(["empty", "folder", "inner"]) == set()
+
+
+def test_that_tree_checkbox_ignores_internal_nodes_without_leaves_in_multi_leaf(mount):
+    tree_checkbox("Tree", WITH_EMPTY, selection_mode="multi-leaf", default=["leaf"])
+
+    sent = mount.call_args.kwargs["data"]
+    assert sent["checked"] == ["parent", "leaf"]
+    assert sent["indeterminate"] == []
+
+
+def test_that_tree_checkbox_checks_empty_internal_nodes_in_multi_node(mount):
+    tree_checkbox("Tree", WITH_EMPTY, default=["leaf"])
+
+    sent = mount.call_args.kwargs["data"]
+    assert sent["checked"] == ["leaf"]
+    assert sent["indeterminate"] == ["parent"]

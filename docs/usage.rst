@@ -202,6 +202,7 @@ with ``cascade``:
     * - ``"multi-leaf"``
       - Checking a parent checks its children.
         Returns only checked leaves.
+        Internal nodes without leaves below them, like empty ones, have no checkbox.
       - Only leaves have checkboxes.
         Clicking an internal row opens or closes it.
 

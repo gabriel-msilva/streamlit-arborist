@@ -449,6 +449,55 @@ def test_that_row_without_checkbox_opens_or_closes_on_each_click(page: Page, ope
     expect(chat_rooms).to_have_attribute("aria-expanded", "true")
 
 
+# A parent with internal nodes that have no leaves below them
+WITH_EMPTY = [
+    {
+        "id": "p",
+        "name": "Projects",
+        "children": [
+            {"id": "l", "name": "Notes"},
+            {"id": "e", "name": "Empty", "children": []},
+            {
+                "id": "f",
+                "name": "Archive",
+                "children": [{"id": "i", "name": "Old", "children": []}],
+            },
+        ],
+    },
+]
+
+
+@pytest.mark.parametrize(
+    "selection_mode, count", [("multi-leaf", 0), ("multi-node", 1)]
+)
+def test_that_internal_nodes_without_leaves_have_checkbox_only_in_multi_node(
+    page: Page, open_app, selection_mode: str, count: int
+):
+    # In `multi-leaf`, checking them would select nothing.
+    open_app(data=WITH_EMPTY, selection_mode=selection_mode)
+
+    expect(checkbox(page, "p")).to_be_visible()
+    for node_id in ("e", "f", "i"):
+        expect(checkbox(page, node_id)).to_have_count(count)
+
+
+def test_that_multi_leaf_parent_of_empty_folders_checks_and_unchecks(
+    page: Page, open_app
+):
+    open_app(data=WITH_EMPTY, selection_mode="multi-leaf")
+    projects = row(page, "Projects")
+
+    projects.click()
+
+    expect_value(page, ["l"])
+    expect(checkbox(page, "p")).to_be_checked()
+
+    projects.click()
+
+    expect_value(page, [])
+    expect(checkbox(page, "p")).not_to_be_checked()
+
+
 CHECKBOX_STYLE = [
     "background-color",
     "border-color",

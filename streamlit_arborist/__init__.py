@@ -821,6 +821,7 @@ def tree_checkbox(
         - ``"multi-node"``: every checked node, leaf or internal.
         - ``"multi-leaf"``: only checked leaf nodes.
           Without `cascade`, internal nodes have no checkbox.
+          Nor do internal nodes without leaves below them, like empty ones.
 
     cascade : bool, default True
         Whether checking or unchecking a node also checks or unchecks all its children, and
@@ -982,7 +983,11 @@ def tree_checkbox(
 
         if cascade:
             checked_ids = cascade_checked(
-                data, node_ids, id_accessor, children_accessor
+                data,
+                node_ids,
+                id_accessor,
+                children_accessor,
+                leaves_only=selection_mode == "multi-leaf",
             )
             indeterminate_ids = find_indeterminate(
                 data, checked_ids, id_accessor, children_accessor
