@@ -63,7 +63,7 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
   return (
     <div
       // Only internal rows react to clicks, to open or close them.
-      className={clsx(styles.node, node.isLeaf && styles.staticNode, node.state)}
+      className={clsx(styles.node, node.isLeaf && styles.staticNode)}
       ref={dragHandle}
       style={style}
     >

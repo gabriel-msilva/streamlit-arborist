@@ -382,7 +382,7 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
 
   return (
     <div
-      className={clsx(styles.node, disabled && styles.disabledNode, node.state)}
+      className={clsx(styles.node, disabled && styles.disabledNode)}
       ref={dragHandle}
       style={style}
       onClick={handleRowClick}

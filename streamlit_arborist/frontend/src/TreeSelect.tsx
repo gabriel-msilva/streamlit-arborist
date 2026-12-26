@@ -231,7 +231,6 @@ function NodeRow({ node, style, dragHandle }: NodeRendererProps<NodeData>) {
         styles.node,
         styles.selectNode,
         isDisabled && styles.disabledNode,
-        node.state,
       )}
       ref={dragHandle}
       style={style}
