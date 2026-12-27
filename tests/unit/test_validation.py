@@ -172,7 +172,8 @@ def test_that_widgets_raise_on_unknown_default(mount, widget, default):
 
 @pytest.mark.parametrize("component", [tree_select, tree_checkbox])
 def test_that_components_raise_on_invalid_label_visibility(component):
-    with pytest.raises(StreamlitAPIException, match="Unsupported label_visibility"):
+    # Streamlit raises it, and its wording changes between versions.
+    with pytest.raises(StreamlitAPIException, match="label_visibility"):
         component("Tree", [{"id": "1"}], label_visibility="none")  # ty: ignore[invalid-argument-type]
 
 
