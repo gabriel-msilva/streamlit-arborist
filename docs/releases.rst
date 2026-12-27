@@ -66,7 +66,9 @@ Bug fixes
 * Fixed nodes without a ``name`` showing an empty label when ``id_accessor`` isn't ``"id"``.
 * Fixed the value of the first run: :py:func:`tree_select` returned ``None`` instead of its
   selection, and :py:func:`tree_checkbox` returned its checked nodes without cascading them.
-* Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load.
+* Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` rerunning the app once after they load,
+  or after the app changes their selection
+  (`#13 <https://github.com/gabriel-msilva/streamlit-arborist/issues/13>`_).
 * Fixed :py:func:`tree_select` and :py:func:`tree_checkbox` without a ``key`` losing their
   selection when an argument like ``search_term`` or ``icons`` changes.
 * Fixed ``search_term`` matching nodes by any value in their data, like their ID, instead
@@ -99,7 +101,8 @@ Enhancements
 ~~~~~~~~~~~~
 
 * Added :py:func:`tree_checkbox` component for checkbox-based multi-select with cascading
-  parent/child semantics.
+  parent/child semantics
+  (`#5 <https://github.com/gabriel-msilva/streamlit-arborist/issues/5>`_).
 
 Version 0.3.0 (2026-02-11)
 --------------------------
@@ -107,7 +110,8 @@ Version 0.3.0 (2026-02-11)
 Enhancements
 ~~~~~~~~~~~~
 
-* Added support to select internal nodes in ``tree_view()``.
+* Added support to select internal nodes in ``tree_view()``
+  (`#3 <https://github.com/gabriel-msilva/streamlit-arborist/issues/3>`_).
   When ``select_internal_nodes=True``, the behavior of internal nodes changes:
 
   - Click the icon to toggle open/closed
