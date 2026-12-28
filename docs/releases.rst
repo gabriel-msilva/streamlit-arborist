@@ -80,6 +80,7 @@ Bug fixes
   :py:func:`tree_checkbox`'s checkboxes in the rows, instead of only their labels.
 * Fixed :py:func:`tree_checkbox`'s checkboxes looking different from ``st.checkbox()``,
   and the hover color of its chevrons in dark themes.
+* Fixed the rows moving sideways when the icon font loads, like on the first visit to an app.
 
 Version 0.4.1 (2026-10-14)
 --------------------------

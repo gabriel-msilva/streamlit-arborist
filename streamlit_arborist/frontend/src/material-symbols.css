@@ -18,4 +18,8 @@
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
   font-feature-settings: "liga";
+  /* Not from the package: the size of the icon before the font loads too, when the icon is its
+     name in another font, so the rows don't move when it loads. */
+  width: 1em;
+  overflow: hidden;
 }
