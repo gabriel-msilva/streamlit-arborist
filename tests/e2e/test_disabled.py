@@ -6,6 +6,7 @@ from helpers import (
     component,
     expect_value,
     native_checkmark,
+    native_look,
     row,
     style,
 )
@@ -19,6 +20,9 @@ DATA = [
 
 TEXT_STYLE = ["color", "cursor"]
 CHECKBOX_STYLE = ["background-color", "border-color", "border-width", "cursor"]
+
+# The nodes of the disabled trees and of the locked nodes in `disabled_style.py`
+DISABLED_NAMES = ["checked", "unchecked", "locked checked", "locked unchecked"]
 
 
 # Waits for a rerun to disable or enable a node, before clicking it.
@@ -123,6 +127,7 @@ def test_that_disabled_tree_still_opens_and_closes(page: Page, open_app):
     expect(component(page).get_by_role("tooltip")).to_be_visible()
 
 
+@native_look
 @pytest.mark.parametrize(
     (),
     [
@@ -142,20 +147,12 @@ def test_that_disabled_trees_and_nodes_look_like_disabled_native_widgets(
 
         assert style(ours_label, ["color"]) == style(native_label, ["color"])
 
-    for name in ("checked", "unchecked", "locked checked", "locked unchecked"):
-        node = row(page, name).nth(0)
-        text = node.get_by_text(name, exact=True)
+    for name in DISABLED_NAMES:
+        text = row(page, name).nth(0).get_by_text(name, exact=True)
 
         assert style(text, TEXT_STYLE) == style(native_option, TEXT_STYLE)
 
-        # No hover highlight, like disabled native options.
-        text.hover()
-
-        expect(node.locator("div").first).to_have_css(
-            "background-color", "rgba(0, 0, 0, 0)"
-        )
-
-    for name in ("checked", "unchecked", "locked checked", "locked unchecked"):
+    for name in DISABLED_NAMES:
         native_name = name.removeprefix("locked ")
         native_box = (
             page.get_by_test_id("stCheckbox")
@@ -168,6 +165,21 @@ def test_that_disabled_trees_and_nodes_look_like_disabled_native_widgets(
             native_box, CHECKBOX_STYLE
         )
         assert checkmark(page, name) == native_checkmark(native_box)
+
+
+@pytest.mark.app("disabled_style.py")
+def test_that_disabled_nodes_have_no_hover_highlight(page: Page, open_app):
+    # Like disabled native options.
+    open_app()
+
+    for name in DISABLED_NAMES:
+        node = row(page, name).nth(0)
+
+        node.get_by_text(name, exact=True).hover()
+
+        expect(node.locator("div").first).to_have_css(
+            "background-color", "rgba(0, 0, 0, 0)"
+        )
 
 
 # Nodes that the user can't select or check, with `disable_select="locked"`

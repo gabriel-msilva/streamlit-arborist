@@ -1,5 +1,5 @@
 import pytest
-from helpers import WIDGET_APPS, component, style
+from helpers import WIDGET_APPS, component, native_look, style
 from playwright.sync_api import Locator, Page, expect
 
 ICON_STYLE = ["stroke", "stroke-width", "width", "height", "cursor"]
@@ -60,6 +60,23 @@ def test_that_help_is_hidden_with_the_label(page: Page, open_app):
     expect(component(page).get_by_role("button", name="Help for Files")).to_be_hidden()
 
 
+@pytest.mark.parametrize((), WIDGET_APPS)
+def test_that_help_icon_is_at_the_right_end_of_the_label(page: Page, open_app):
+    # Like the help icon of native widgets.
+    open_app(label="Files", data=[{"id": "a"}], help="Pick a file")
+    label = component(page).locator("label", has_text="Files")
+    icon = component(page).get_by_role("button", name="Help for Files").locator("svg")
+
+    label_box, icon_box = label.bounding_box(), icon.bounding_box()
+
+    assert label_box is not None and icon_box is not None
+    assert (
+        abs((label_box["x"] + label_box["width"]) - (icon_box["x"] + icon_box["width"]))
+        <= 1
+    )
+
+
+@native_look
 @pytest.mark.parametrize(
     (),
     [
@@ -70,27 +87,16 @@ def test_that_help_is_hidden_with_the_label(page: Page, open_app):
 @pytest.mark.parametrize("label", ["Select", "Checkbox"])
 def test_that_help_looks_like_native_help(page: Page, open_app, label: str):
     open_app()
-    native = page.get_by_test_id("stTextInput")
-    native_label = native.get_by_test_id("stWidgetLabel")
-    native_icon = native.get_by_test_id("stTooltipIcon").locator("svg")
-    ours_label = component(page).locator("label", has_text=label)
+    native_icon = (
+        page.get_by_test_id("stTextInput")
+        .get_by_test_id("stTooltipIcon")
+        .locator("svg")
+    )
     ours_icon = (
         component(page).get_by_role("button", name=f"Help for {label}").locator("svg")
     )
 
     assert style(ours_icon, ICON_STYLE) == style(native_icon, ICON_STYLE)
-
-    # The icon is at the right end of the label row.
-    for label_locator, icon in ((native_label, native_icon), (ours_label, ours_icon)):
-        label_box, icon_box = label_locator.bounding_box(), icon.bounding_box()
-        assert label_box is not None and icon_box is not None
-        assert (
-            abs(
-                (label_box["x"] + label_box["width"])
-                - (icon_box["x"] + icon_box["width"])
-            )
-            <= 1
-        )
 
     native_icon.hover()
     native_tooltip = page.get_by_test_id("stTooltipContent")

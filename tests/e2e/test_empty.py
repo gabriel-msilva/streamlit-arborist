@@ -1,5 +1,5 @@
 import pytest
-from helpers import GENERIC_APPS, component, style
+from helpers import GENERIC_APPS, component, native_look, style
 from playwright.sync_api import Page, expect
 from test_size import ROW_HEIGHT, height, nodes
 
@@ -30,6 +30,7 @@ def test_that_tree_with_rows_has_no_empty_message(page: Page, open_app):
     expect(component(page).get_by_text("empty", exact=True)).to_have_count(0)
 
 
+@native_look
 @pytest.mark.parametrize(
     (),
     [

@@ -8,6 +8,7 @@ from helpers import (
     component,
     expect_value,
     native_checkmark,
+    native_look,
     row,
     style,
 )
@@ -514,6 +515,7 @@ CHECKBOX_STYLE = [
 ]
 
 
+@native_look
 @pytest.mark.parametrize(
     (),
     [

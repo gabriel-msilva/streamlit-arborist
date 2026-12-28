@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import pytest
+import streamlit
 from playwright.sync_api import Locator, Page, expect
 
 DEMO_APP = Path(__file__).parents[2] / "demo" / "streamlit_app.py"
@@ -16,6 +17,13 @@ GENERIC_APPS = [
 
 # The generic apps of the widgets, which have a label.
 WIDGET_APPS = GENERIC_APPS[1:]
+
+# For tests that compare the trees with Streamlit's widgets.
+# The trees look like the widgets of Streamlit 1.52, which newer versions restyle.
+native_look = pytest.mark.skipif(
+    tuple(int(part) for part in streamlit.__version__.split(".")[:2]) > (1, 52),
+    reason="The trees look like the widgets of Streamlit 1.52",
+)
 
 
 def component(page: Page) -> Locator:

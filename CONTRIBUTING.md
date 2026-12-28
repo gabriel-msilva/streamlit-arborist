@@ -101,6 +101,11 @@ def test_that_returns_selected_id(page: Page, open_app):
 For scenarios that rerun the app, like changing `data`, add a small app to `tests/e2e/apps/`.
 Show its values in captions like `Value: ...`, so tests can find them with `expect_value()`.
 
+The trees look like the widgets of Streamlit 1.52, which newer versions restyle.
+Mark tests that compare them with Streamlit's widgets with `native_look` from
+[helpers.py](./tests/e2e/helpers.py), so they run only on Streamlit 1.52: locally and in the CI
+jobs with the lowest dependencies.
+
 [helpers.py](./tests/e2e/helpers.py) locates rows by label and values by text, never by position.
 The [demo app](./demo/streamlit_app.py) only has a smoke test, so changing its layout doesn't break
 tests.
