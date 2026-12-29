@@ -76,7 +76,8 @@ uv run pytest --browser firefox --browser chromium
 
 ### Writing end-to-end tests
 
-Each test module opens a Streamlit app from [e2e/apps/](./tests/e2e/apps/), named by the `app` marker.
+Each test module opens a Streamlit app from [tests/e2e/apps/](./tests/e2e/apps/), named by the
+`app` marker.
 The `open_app` fixture starts the app's server once per session and opens it in the browser.
 Servers use a pinned light theme, so colors don't change with Streamlit's defaults.
 Test the dark theme with `pytest.mark.app("tree_select.py", theme="dark")`.
@@ -186,8 +187,9 @@ The same file is read by `mise`, the GitHub Actions workflow, and Read the Docs.
 ## Continuous integration
 
 The [GitHub Actions workflow](./.github/workflows/test-build-release.yaml) runs the `pre-commit`
-hooks, the end-to-end tests on every supported Python version, and the documentation build on each
-pull request and push to `main`.
+hooks, the tests, and the documentation build on each pull request and push to `main`.
+The tests run on the oldest and newest supported Python versions, each with the lowest versions of
+the direct dependencies, locked in `uv.lock`, and with the highest versions.
 Pull requests also build the package.
 
 ## Commit messages
