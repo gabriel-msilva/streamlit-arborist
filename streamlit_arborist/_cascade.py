@@ -49,9 +49,10 @@ def find_indeterminate(
     result: set[str] = set()
 
     def visit(node: dict) -> bool:
-        # A list, not a generator, so `any()` doesn't skip the remaining children.
+        # Visit every child before `any()`, which would stop at the first `True`.
         children = node.get(children_accessor) or []
-        has_checked_descendant = any([visit(child) for child in children])
+        are_children_checked = [visit(child) for child in children]
+        has_checked_descendant = any(are_children_checked)
 
         node_id = node[id_accessor]
         if has_checked_descendant and node_id not in checked:

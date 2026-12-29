@@ -262,7 +262,7 @@ function findLeaflessIds(
 }
 
 // react-arborist builds `children` for collapsed and filtered-out nodes too.
-// Like react-checkbox-tree, disabled nodes keep their state.
+// Disabled nodes keep their state.
 function cascadeDown(
   node: NodeApi<NodeData>,
   willCheck: boolean,

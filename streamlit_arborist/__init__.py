@@ -184,14 +184,17 @@ def tree_view(
     """
     validate_width(width)
     validate_height(height, allow_content=True, additional_allowed=["auto"])
+
     index_nodes(data, id_accessor, children_accessor)
 
     if key is None:
-        key = _generated_key(
+        key = _generate_key(
             "view",
-            data=data,
-            id_accessor=id_accessor,
-            children_accessor=children_accessor,
+            {
+                "data": data,
+                "id_accessor": id_accessor,
+                "children_accessor": children_accessor,
+            },
         )
 
     _get_component()(
@@ -223,7 +226,6 @@ def tree_view(
     )
 
 
-# Like `st.pills`, the return type depends on `selection_mode`.
 @overload
 def tree_select(
     label: str,
@@ -252,7 +254,7 @@ def tree_select(
     search_term: str | None = None,
     # Streamlit
     key: Key | None = None,
-    help: str | None = None,  # noqa: A002
+    help: str | None = None,
     on_change: WidgetCallback | None = None,
     args: WidgetArgs | None = None,
     kwargs: WidgetKwargs | None = None,
@@ -289,7 +291,7 @@ def tree_select(
     search_term: str | None = None,
     # Streamlit
     key: Key | None = None,
-    help: str | None = None,  # noqa: A002
+    help: str | None = None,
     on_change: WidgetCallback | None = None,
     args: WidgetArgs | None = None,
     kwargs: WidgetKwargs | None = None,
@@ -298,7 +300,6 @@ def tree_select(
 ) -> list[str]: ...
 
 
-# For a `selection_mode` known only at runtime.
 @overload
 def tree_select(
     label: str,
@@ -327,7 +328,7 @@ def tree_select(
     search_term: str | None = None,
     # Streamlit
     key: Key | None = None,
-    help: str | None = None,  # noqa: A002
+    help: str | None = None,
     on_change: WidgetCallback | None = None,
     args: WidgetArgs | None = None,
     kwargs: WidgetKwargs | None = None,
@@ -591,20 +592,21 @@ def tree_select(
     >>> tree_select("Select a node", data)
     """
     maybe_raise_label_warnings(label, label_visibility)
+
     validate_width(width)
     validate_height(height, allow_content=True, additional_allowed=["auto"])
-    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
-
     validate_selection_mode(
         selection_mode, ("single-leaf", "single-node", "multi-leaf", "multi-node")
     )
+
+    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
     is_multi = selection_mode.startswith("multi-")
+    default_ids = normalize_default(default, is_multi, nodes_by_id)
 
     unselectable_ids = find_unselectable(
         data, disable_select, id_accessor, children_accessor, include_descendants=False
     )
 
-    default_ids = normalize_default(default, is_multi, nodes_by_id)
     for node_id in default_ids:
         validate_selection(node_id, nodes_by_id, children_accessor, selection_mode)
 
@@ -617,16 +619,18 @@ def tree_select(
     unselectable = [node_id for node_id in nodes_by_id if node_id in unselectable_ids]
 
     if key is None:
-        key = _generated_key(
+        key = _generate_key(
             "select",
-            label=label,
-            data=data,
-            id_accessor=id_accessor,
-            children_accessor=children_accessor,
-            selection_mode=selection_mode,
-            default=default_ids,
-            disable_select=unselectable,
-            help=help,
+            {
+                "label": label,
+                "data": data,
+                "id_accessor": id_accessor,
+                "children_accessor": children_accessor,
+                "selection_mode": selection_mode,
+                "default": default_ids,
+                "disable_select": unselectable,
+                "help": help,
+            },
         )
 
     # Show a selection that the app assigned through `st.session_state[key]`.
@@ -668,7 +672,7 @@ def tree_select(
             # Search
             "search_term": search_term,
             # Streamlit
-            "help": dedent(help) if help is not None else None,
+            "help": None if help is None else dedent(help),
             "disabled": disabled,
             "label_visibility": label_visibility,
             "revision": _revision(key),
@@ -944,13 +948,15 @@ def tree_checkbox(
     ['1', '1.1', '1.2']
     """
     maybe_raise_label_warnings(label, label_visibility)
+
     validate_width(width)
     validate_height(height, allow_content=True, additional_allowed=["auto"])
-    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
-
     validate_selection_mode(selection_mode, ("multi-node", "multi-leaf"))
 
-    # Like react-checkbox-tree, cascading disables the descendants of disabled nodes.
+    nodes_by_id = index_nodes(data, id_accessor, children_accessor)
+    default_ids = normalize_default(default, is_multi=True, nodes_by_id=nodes_by_id)
+
+    # Cascading disables the descendants of disabled nodes.
     unselectable_ids = find_unselectable(
         data,
         disable_select,
@@ -958,8 +964,6 @@ def tree_checkbox(
         children_accessor,
         include_descendants=cascade,
     )
-
-    default_ids = normalize_default(default, is_multi=True, nodes_by_id=nodes_by_id)
 
     # Without cascading, internal nodes have no checkbox in `multi-leaf`.
     if not cascade:
@@ -989,6 +993,7 @@ def tree_checkbox(
                 children_accessor,
                 leaves_only=selection_mode == "multi-leaf",
             )
+
             indeterminate_ids = find_indeterminate(
                 data, checked_ids, id_accessor, children_accessor
             )
@@ -1012,18 +1017,20 @@ def tree_checkbox(
     default_checked, _ = checked_state(default_ids)
 
     if key is None:
-        key = _generated_key(
+        key = _generate_key(
             "checkbox",
-            label=label,
-            data=data,
-            id_accessor=id_accessor,
-            children_accessor=children_accessor,
-            selection_mode=selection_mode,
-            cascade=cascade,
-            # The checked nodes, in tree order
-            default=default_checked,
-            disable_select=unselectable,
-            help=help,
+            {
+                "label": label,
+                "data": data,
+                "id_accessor": id_accessor,
+                "children_accessor": children_accessor,
+                "selection_mode": selection_mode,
+                "cascade": cascade,
+                # The checked nodes, in tree order
+                "default": default_checked,
+                "disable_select": unselectable,
+                "help": help,
+            },
         )
 
     # Show a selection that the app assigned through `st.session_state[key]`.
@@ -1064,7 +1071,7 @@ def tree_checkbox(
             # Search
             "search_term": search_term,
             # Streamlit
-            "help": dedent(help) if help is not None else None,
+            "help": None if help is None else dedent(help),
             "disabled": disabled,
             "label_visibility": label_visibility,
             "revision": _revision(key),
@@ -1079,8 +1086,8 @@ def tree_checkbox(
     )
 
     # The result is empty when there's no script run context.
-    # An assigned selection isn't cascaded yet, and the frontend may not have sent the IDs for
-    # changed `data` yet.
+    # An assigned selection isn't cascaded yet, and the frontend may not have sent the
+    # IDs for changed `data` yet.
     result_checked, _ = checked_state(result.get("selection", value_of(checked)))
 
     return value_of(result_checked)
@@ -1124,7 +1131,7 @@ def _shown_selection(
     return shown if selection_mode.startswith("multi-") else shown[:1]
 
 
-def _generated_key(tree: str, **identity: object) -> str:
+def _generate_key(tree: str, identity: dict) -> str:
     # Without a key, Streamlit identifies a component by all its arguments, so changing a
     # display option, like `search_term`, would start the tree over.
     # Like native widgets, only the arguments that define the tree identify it.

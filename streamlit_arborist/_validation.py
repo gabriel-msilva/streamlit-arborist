@@ -35,9 +35,9 @@ def index_nodes(
                 raise ValueError(f"Duplicate node ID {node_id!r}.")
 
             nodes_by_id[node_id] = node
+            children = node.get(children_accessor)
 
             # Tuples are serialized as JSON arrays too
-            children = node.get(children_accessor)
             if children is not None and not isinstance(children, (list, tuple)):
                 raise TypeError(
                     f"The {children_accessor!r} of node {node_id!r} must be a list or tuple,"
@@ -103,7 +103,7 @@ def validate_selection(
         )
 
 
-def normalize_icons(icons: dict) -> dict:
+def normalize_icons(icons: dict[str, str]) -> dict[str, str]:
     result = {}
 
     for key in ("open", "closed", "leaf"):

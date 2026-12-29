@@ -312,7 +312,7 @@ def test_that_disabled_node_cant_be_checked(page: Page, open_app):
 
 @pytest.mark.app("tree_checkbox.py")
 def test_that_checking_parent_skips_disabled_subtree(page: Page, open_app):
-    # Like react-checkbox-tree, the children of a disabled node are disabled too.
+    # The children of a disabled node are disabled too.
     open_app(data=NODES, disable_select="locked")
 
     expect(checkbox(page, "inside")).to_be_disabled()

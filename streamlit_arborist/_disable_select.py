@@ -6,10 +6,11 @@ def find_unselectable(
     disable_select: bool | str | Callable[[dict], bool],
     id_accessor: str,
     children_accessor: str,
+    *,
     include_descendants: bool,
 ) -> set[str]:
-    # Like react-arborist's `disableSelect`: all nodes or none, a key in the node data, or a
-    # function of it.
+    # Like react-arborist's `disableSelect`:
+    # All nodes or none, a key in the node data, or a function of it.
     def is_unselectable(node: dict) -> bool:
         if isinstance(disable_select, bool):
             return disable_select
