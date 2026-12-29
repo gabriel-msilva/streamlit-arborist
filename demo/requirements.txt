@@ -1,1 +1,1 @@
-streamlit-arborist==0.4.1
+streamlit-arborist==1.0.0

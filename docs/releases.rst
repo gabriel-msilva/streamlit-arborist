@@ -6,7 +6,7 @@ Release Notes
 
 .. currentmodule:: streamlit_arborist
 
-Version 1.0.0 (unreleased)
+Version 1.0.0 (2026-12-29)
 --------------------------
 
 Enhancements
